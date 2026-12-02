@@ -6,12 +6,11 @@
 #
 # at your option. This file may not be copied, modified, or distributed except according to those terms.
 
-## License header linter.
-## Require a configured license header at the start of a source file.
+## Stock checks shipped with Lint.
 
 import std/strutils
 import compiler/ast
-import lint
+import ../lint
 
 type HeaderSettings* = object ## Settings for the `header`_ check.
   header*: string
