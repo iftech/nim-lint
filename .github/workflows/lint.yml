@@ -13,4 +13,4 @@ jobs:
         with:
           fetch-depth: 2
       - name: Run Lint
-        uses: iftech/nim-lint@feature/semantic_checks
+        uses: iftech/nim-lint@feature/license_check
