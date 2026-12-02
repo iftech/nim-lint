@@ -12,8 +12,7 @@
 ## with a config block. Compiling that file produces the project's lint
 ## executable.
 
-import ./lint/private/types
-import ./lint/private/config
+import ./lint/private/[types, config]
 
 # What a linter author needs: the types and helpers for declaring checks.
 export types.Linter, types.Check, types.SemCheck, types.Finding
