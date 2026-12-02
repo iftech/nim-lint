@@ -78,7 +78,6 @@ Semantic checks are disabled unless the executable is run with `--semantic` (or 
 
 # Linters
 
-Lint ships no linters of its own: a linter is a Nim module you import, whether it comes from your repository or from a Nimble package. The repository's `tests/namelinter.nim` is just an example to start from.
+Lint ships with some stock checks that you enable by importing `lint/checks` and adding them in your config. See [Stock Checks](./stock_checks.html) for the available checks and their settings.
 
-See [Writing a Linter](./writing_a_linter.html) for the details.
-
+You can also import custom linters from your repository or from a Nimble package. The repository's `tests/namelinter.nim` is an example to start from. See [Writing a Linter](./writing_a_linter.html) for the details.
