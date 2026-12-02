@@ -13,6 +13,7 @@ requires "glob >= 0.11.3"
 
 task apidocs, "Generate the API docs":
   exec "nim doc --outdir:htmldocs/api --project src/lint.nim"
+  exec "nim doc --outdir:htmldocs/api/lint --project src/lint/checks.nim"
 
 task bookIndex, "Generate the book index":
   exec "nim book --index:only docs"
