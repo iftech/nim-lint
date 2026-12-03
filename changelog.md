@@ -10,6 +10,7 @@
 ## 1.2.0 (WIP)
 
 - `[f]` Ship header check with Lint.
+- `[!]` Targeted linter runs (e.g. `./linter path/to/target`) now respect config and step level `ignoredPatterns`.
 
 ## 1.1.1 (November 25, 2026)
 
