@@ -1,0 +1,18 @@
+name: Action Major Tag
+
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: write
+
+jobs:
+  major-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update major tag
+        uses: discoverygarden/action-major-tag@v1
+        with:
+          prefix: v
