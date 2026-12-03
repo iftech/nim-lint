@@ -16,10 +16,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAA3XAAAN1wFCKJt4AAAAB3RJTUUH4QQQEwksSS9ZWwAAAk1JREFUWMPtll2ITVEUx39nn/O7Y5qR8f05wtCUUr6ZIS++8pEnkZInPImneaCQ5METNdOkeFBKUhMPRIkHKfEuUZSUlGlKPN2TrgfncpvmnntnmlEyq1Z7t89/rf9a6+y99oZxGZf/XeIq61EdtgKXgdXA0xrYAvBjOIF1AI9zvjcC74BSpndrJPkBWDScTF8Aa4E3wDlgHbASaANmVqlcCnwHvgDvgVfAJ+AikAAvgfVZwLnSVZHZaOuKoQi3ZOMi4NkYkpe1p4J7A8BpYAD49hfIy/oqG0+hLomiKP2L5L+1ubn5115S+3OAn4EnwBlgMzCjyt6ZAnQCJ4A7wOs88iRJHvw50HoujuPBoCKwHWiosy8MdfZnAdcHk8dxXFJ3VQbQlCTJvRBCGdRbD4M6uc5glpY3eAihpN5S5w12diSEcCCEcKUO4ljdr15T76ur1FDDLIQQ3qv71EdDOe3Kxj3leRXyk+pxdWnFWod6Wt2bY3de3aSuUHcPBVimHs7mK9WrmeOF6lR1o9qnzskh2ar2qm1qizpfXaPeVGdlmGN5pb09qMxz1Xb1kLqgzn1RyH7JUXW52lr5e/Kqi9qpto7V1atuUzfnARrV7jEib1T76gG2qxdGmXyiekkt1GswPTtek0aBfJp6YySGBfWg2tPQ0FAYgf1stUfdmdcjarbYJEniKIq6gY/Aw+zWHAC+p2labGpqiorFYgGYCEzN7oQdQClN07O1/EfDyGgC0ALMBdYAi4FyK+4H3gLPsxfR1zRNi+NP7nH5J+QntnXe5B5mpfQAAAAASUVORK5CYII=">
 
 <!-- CSS -->
-<link rel="stylesheet" type="text/css" href="../../nimdoc.out.css?v=2.4.0">
+<link rel="stylesheet" type="text/css" href="../nimdoc.out.css?v=2.4.0">
 
 <!-- JS -->
-<script type="text/javascript" src="../../dochack.js?v=2.4.0"></script>
+<script type="text/javascript" src="../dochack.js?v=2.4.0"></script>
 </head>
 <body>
   <div class="document" id="documentId">
@@ -42,7 +42,7 @@
     <div id="global-links">
   
   <ul class="simple">
-  <li><a id="indexLink" href="../../theindex.html">Index</a></li>
+  <li><a id="indexLink" href="../theindex.html">Index</a></li>
 </ul>
 
 </div>
@@ -85,8 +85,8 @@
     <ul class="simple simple-toc-section">
       <li><a class="reference" href="#helpText" title="helpText = &quot;&quot;&quot;Usage: linter [options] [target...]
 
-Lint the files selected by the config's `sources`, or the targets given on the
-command line.
+Lint the files selected by the config's `sources`, optionally narrowed to the
+command-line targets.
 
 Targets:
   path/to/file.nim        a single file
@@ -94,8 +94,10 @@ Targets:
   path/to/dir/*.nim       a glob pattern, expanded by Lint
   path/to/file.nim:10-12  a file, restricted to line ranges
 
-  Targets replace the config's `sources` and every `ignoredPatterns`, including
-  step-level ones. Quote glob patterns so the shell does not expand them first.
+  Targets narrow the config's `sources` and respect global and step-level
+  `ignoredPatterns`. Files outside `sources` are skipped with a notice.
+  Quote glob patterns so the shell does not expand them first.
+  Fully skipped files are reported on stdout; --verbose also names skipped steps.
 
   Glob patterns are always written in UNIX form, with `/` as the separator, even
   on Windows.
@@ -105,7 +107,7 @@ Options:
   -f, --format=github     GitHub Actions workflow commands, for inline
                           annotations on a pull request
   -s, --semantic          run semantic checks in addition to ordinary checks
-  -v, --verbose           report analysis and checking progress per file
+  -v, --verbose           report progress and skipped steps per file
   -h, --help              show this message and exit
 
 Exit codes:
@@ -150,7 +152,7 @@ Exit codes:
     <div id="tocRoot"></div>
     
     <p class="module-desc"><p>Command-line arguments.</p>
-<p>The executable takes optional positional arguments that override the config's <tt class="docutils literal"><span class="pre"><span class="Identifier">sources</span></span></tt> and <tt class="docutils literal"><span class="pre"><span class="Identifier">ignoredPatterns</span></span></tt> for this run. Each argument is one of:</p>
+<p>The executable takes optional positional arguments that narrow the config's <tt class="docutils literal"><span class="pre"><span class="Identifier">sources</span></span></tt> for this run, while respecting <tt class="docutils literal"><span class="pre"><span class="Identifier">ignoredPatterns</span></span></tt>. Each argument is one of:</p>
 <p>src/foo.nim          a file src/module/*         a glob pattern src/foo.nim:10-12    a file, restricted to line ranges</p>
 <p>With no arguments the config's sources are used.</p>
 Command-line usage, supported options, and exit codes.</p>
@@ -163,8 +165,8 @@ Command-line usage, supported options, and exit codes.</p>
   <dd>
     
     Output encoding for findings and run summaries.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L62" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L62" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L63" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L63" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -178,8 +180,8 @@ Command-line usage, supported options, and exit codes.</p>
   <dd>
     
     Everything the command line can say.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L66" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L66" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L67" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L67" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -190,8 +192,8 @@ Command-line usage, supported options, and exit codes.</p>
   <dd>
     
     One thing to lint.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L58" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L58" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L59" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L59" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -204,8 +206,8 @@ Command-line usage, supported options, and exit codes.</p>
     <div id="helpText">
   <dt><pre><a href="#helpText"><span class="Identifier">helpText</span></a> <span class="Other">=</span> <span class="StringLit">&quot;&quot;&quot;Usage: linter [options] [target...]
 
-Lint the files selected by the config's `sources`, or the targets given on the
-command line.
+Lint the files selected by the config's `sources`, optionally narrowed to the
+command-line targets.
 
 Targets:
   path/to/file.nim        a single file
@@ -213,8 +215,10 @@ Targets:
   path/to/dir/*.nim       a glob pattern, expanded by Lint
   path/to/file.nim:10-12  a file, restricted to line ranges
 
-  Targets replace the config's `sources` and every `ignoredPatterns`, including
-  step-level ones. Quote glob patterns so the shell does not expand them first.
+  Targets narrow the config's `sources` and respect global and step-level
+  `ignoredPatterns`. Files outside `sources` are skipped with a notice.
+  Quote glob patterns so the shell does not expand them first.
+  Fully skipped files are reported on stdout; --verbose also names skipped steps.
 
   Glob patterns are always written in UNIX form, with `/` as the separator, even
   on Windows.
@@ -224,7 +228,7 @@ Options:
   -f, --format=github     GitHub Actions workflow commands, for inline
                           annotations on a pull request
   -s, --semantic          run semantic checks in addition to ordinary checks
-  -v, --verbose           report analysis and checking progress per file
+  -v, --verbose           report progress and skipped steps per file
   -h, --help              show this message and exit
 
 Exit codes:
@@ -237,8 +241,8 @@ Exit codes:
   <dd>
     
     
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L24" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L24" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L23" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L23" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -255,8 +259,8 @@ Exit codes:
   <dd>
     
     True when <tt class="docutils literal"><span class="pre"><span class="Identifier">line</span></span></tt> falls in any of <tt class="docutils literal"><span class="pre"><span class="Identifier">ranges</span></span></tt>. An empty list matches everything.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L143" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L143" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L144" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L144" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -269,8 +273,8 @@ Exit codes:
   <dd>
     
     Parses the command line. Accepts <tt class="docutils literal"><span class="pre"><span class="Operator">--</span><span class="Identifier">format</span><span class="Operator">=</span><span class="Identifier">github</span></span></tt> and <tt class="docutils literal"><span class="pre"><span class="Operator">--</span><span class="Identifier">format</span><span class="Punctuation">:</span><span class="Identifier">github</span></span></tt>.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L120" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L120" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L121" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L121" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -284,8 +288,8 @@ Exit codes:
     <p>Splits an argument into a path and optional line ranges.</p>
 <p>The split is on the last <tt class="docutils literal"><span class="pre"><span class="Punctuation">:</span></span></tt>, and only when the suffix parses as ranges, so paths containing colons (Windows drive letters) are left alone.</p>
 
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L100" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L100" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/cli.nim#L101" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/cli.nim#L101" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -301,7 +305,7 @@ Exit codes:
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-26 07:42:18 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-03 13:11:10 UTC</small>
       </div>
     </div>
   </div>

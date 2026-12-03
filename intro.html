@@ -40,7 +40,7 @@
 </div>
 
     <div id="global-links">
-  <ul class="simple simple-toc-section"><li><details open><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="current">Intro</a></li><li><a href="config.html" class="">Config File</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_a_linter.html" class="">Writing a Linter</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="">Changelog</a></li><li><a href="/api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
+  <ul class="simple simple-toc-section"><li><details open><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="current">Intro</a></li><li><a href="config.html" class="">Config File</a></li><li><a href="stock_checks.html" class="">Stock Checks</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_a_linter.html" class="">Writing a Linter</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="">Changelog</a></li><li><a href="/api/lint/checks.html" class="">Stock Checks</a></li><li><a href="/api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
   <ul class="simple">
   <li><a id="indexLink" href="theindex.html">Index</a></li>
 </ul>
@@ -72,7 +72,7 @@
 <ul class="simple"><li>you can write a standalone Nim module with your linting checks and ship it as part of your project</li>
 <li>or you can publish it as a Nimble package so that anyone could use in in their projects</li>
 </ul>
-<p>Lint ships with an accompanying GitHub action to make it easy to enable linting in your CI process.</p>
+<p>Lint ships with some built-in checks and an accompanying GitHub action to make it easy to enable linting in your CI process.</p>
 
 <h2><a class="toc-backref" id="lint-quickstart" href="#lint-quickstart">Quickstart</a></h2><ol class="simple"><li>Install lint with nimble:</li>
 </ol>
@@ -87,12 +87,15 @@
 <span class="Identifier">runLint</span><span class="Punctuation">:</span>
   <span class="Comment">#ANCHOR: globalConfig</span>
   <span class="Identifier">sources</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src&quot;</span><span class="Punctuation">]</span>
-  <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src/skip/skipped.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/skip2/**/*&quot;</span><span class="Punctuation">]</span>
+  <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src/skip/skipped.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/ignored.nim&quot;</span><span class="Punctuation">]</span>
   <span class="Comment">#ANCHOR_END: globalConfig</span>
 
   <span class="Comment">#ANCHOR: stepConfig</span>
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check naming&quot;</span><span class="Punctuation">:</span>
-    <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src/skip/skipped2.nim&quot;</span><span class="Punctuation">]</span>
+    <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span>
+      <span class="StringLit">&quot;./src/skip/skipped2.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span>
+      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span>
+    <span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">varNames</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
       <span class="Identifier">settings</span><span class="Punctuation">:</span>
@@ -104,10 +107,13 @@
         <span class="Identifier">prefix</span> <span class="Operator">=</span> <span class="StringLit">&quot;k&quot;</span>
   <span class="Comment">#ANCHOR_END: stepConfig</span>
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check comments&quot;</span><span class="Punctuation">:</span>
+    <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">todoComments</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
 
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check string representations&quot;</span><span class="Punctuation">:</span>
+    <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
+      <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
     <span class="Identifier">semCheck</span> <span class="Identifier">customDollar</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
 </pre><div class="admonition admonition-info"><span class="admonition-info-text"><b>Note:</b></span>
@@ -135,7 +141,7 @@ $ ./linter dir/s*.nim     # or a glob pattern</pre><p>Full docs are at <a class=
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-26 07:42:24 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-03 13:11:21 UTC</small>
       </div>
     </div>
   </div>

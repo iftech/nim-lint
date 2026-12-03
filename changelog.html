@@ -40,7 +40,7 @@
 </div>
 
     <div id="global-links">
-  <ul class="simple simple-toc-section"><li><details><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="">Intro</a></li><li><a href="config.html" class="">Config File</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_a_linter.html" class="">Writing a Linter</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details open><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="current">Changelog</a></li><li><a href="/api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
+  <ul class="simple simple-toc-section"><li><details><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="">Intro</a></li><li><a href="config.html" class="">Config File</a></li><li><a href="stock_checks.html" class="">Stock Checks</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_a_linter.html" class="">Writing a Linter</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details open><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="current">Changelog</a></li><li><a href="/api/lint/checks.html" class="">Stock Checks</a></li><li><a href="/api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
   <ul class="simple">
   <li><a id="indexLink" href="theindex.html">Index</a></li>
 </ul>
@@ -54,7 +54,8 @@
     
     <ul class="simple simple-toc" id="toc-list">
   <li><a class="reference" id="changelog_toc" href="#changelog">Changelog</a></li>
-<ul class="simple"><li><a class="reference" id="changelog-Z1dot1dot1-november-25-2026_toc" href="#changelog-Z1dot1dot1-november-25-2026">1.1.1 (November 25, 2026)</a></li>
+<ul class="simple"><li><a class="reference" id="changelog-Z1dot2dot0-wip_toc" href="#changelog-Z1dot2dot0-wip">1.2.0 (WIP)</a></li>
+<li><a class="reference" id="changelog-Z1dot1dot1-november-25-2026_toc" href="#changelog-Z1dot1dot1-november-25-2026">1.1.1 (November 25, 2026)</a></li>
 <li><a class="reference" id="changelog-Z1dot1dot0-november-23-2026_toc" href="#changelog-Z1dot1dot0-november-23-2026">1.1.0 (November 23, 2026)</a></li>
 <li><a class="reference" id="changelog-Z1dot0dot0-november-9-2026_toc" href="#changelog-Z1dot0dot0-november-9-2026">1.0.0 (November 9, 2026)</a></li>
 </ul>
@@ -74,6 +75,14 @@
 <li><tt class="docutils literal"><span class="pre">[r]</span></tt>—refactoring</li>
 <li><tt class="docutils literal"><span class="pre">[t]</span></tt>—test suite improvement</li>
 <li><tt class="docutils literal"><span class="pre">[d]</span></tt>—docs improvement</li>
+</ul>
+
+<h2><a class="toc-backref" id="changelog-Z1dot2dot0-wip" href="#changelog-Z1dot2dot0-wip">1.2.0 (WIP)</a></h2><ul class="simple"><li><tt class="docutils literal"><span class="pre">[!]</span></tt> Targeted linter runs (e.g. <tt class="docutils literal"><span class="pre">./linter path/to/target</span></tt>) now respect config and step level <tt class="docutils literal"><span class="pre">ignoredPatterns</span></tt>.</li>
+<li><tt class="docutils literal"><span class="pre">[!]</span></tt> Targeted linter runs (e.g. <tt class="docutils literal"><span class="pre">./linter path/to/target</span></tt>) now respect config <tt class="docutils literal"><span class="pre">sources</span></tt>, i.e. you can't lint what's not in the sources.</li>
+<li><tt class="docutils literal"><span class="pre">[+]</span></tt> Ship header check with Lint.</li>
+<li><tt class="docutils literal"><span class="pre">[f]</span></tt> Targeted run on glob pattern would include non .nim files. Now only .nim files are linted in all targeted run cases: file, directory, and glob.</li>
+<li><tt class="docutils literal"><span class="pre">[f]</span></tt> Targeted run on glob pattern would include non .nim files. Now only .nim files are linted in all targeted run cases: file, directory, and glob.</li>
+<li><tt class="docutils literal"><span class="pre">[f]</span></tt> Fixed line ranges on Windows.</li>
 </ul>
 
 <h2><a class="toc-backref" id="changelog-Z1dot1dot1-november-25-2026" href="#changelog-Z1dot1dot1-november-25-2026">1.1.1 (November 25, 2026)</a></h2><ul class="simple"><li><tt class="docutils literal"><span class="pre">[f]</span></tt> Preserve Windows drive-letter paths when parsing CLI targets instead of truncating them at the drive colon.</li>
@@ -106,7 +115,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-26 07:42:24 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-03 13:11:21 UTC</small>
       </div>
     </div>
   </div>

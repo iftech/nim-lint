@@ -1,8 +1,8 @@
-nimTitle	cli	lint/private/cli.html	module src/lint/private/cli		0
-nim	helpText	lint/private/cli.html#helpText	const helpText		24
-nim	Target	lint/private/cli.html#Target	object Target		58
-nim	Format	lint/private/cli.html#Format	enum Format		62
-nim	Options	lint/private/cli.html#Options	object Options		66
-nim	parseTarget	lint/private/cli.html#parseTarget,string	proc parseTarget(arg: string): Target		100
-nim	parseOptions	lint/private/cli.html#parseOptions,seq[string]	proc parseOptions(args: seq[string]): Options		120
-nim	inRanges	lint/private/cli.html#inRanges,int,seq[tuple[int,int]]	proc inRanges(line: int; ranges: seq[tuple[first, last: int]]): bool		143
+nimTitle	cli	private/cli.html	module src/lint/private/cli		0
+nim	helpText	private/cli.html#helpText	const helpText		23
+nim	Target	private/cli.html#Target	object Target		59
+nim	Format	private/cli.html#Format	enum Format		63
+nim	Options	private/cli.html#Options	object Options		67
+nim	parseTarget	private/cli.html#parseTarget,string	proc parseTarget(arg: string): Target		101
+nim	parseOptions	private/cli.html#parseOptions,seq[string]	proc parseOptions(args: seq[string]): Options		121
+nim	inRanges	private/cli.html#inRanges,int,seq[tuple[int,int]]	proc inRanges(line: int; ranges: seq[tuple[first, last: int]]): bool		144

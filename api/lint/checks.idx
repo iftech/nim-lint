@@ -1,0 +1,3 @@
+nimTitle	checks	checks.html	module src/lint/checks		0
+nim	HeaderSettings	checks.html#HeaderSettings	object HeaderSettings		15
+nim	header	checks.html#header	let header		27
