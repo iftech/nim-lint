@@ -1,4 +1,4 @@
-name: Action Major Tag
+name: Add Major Tag
 
 on:
   push:
