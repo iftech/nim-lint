@@ -71,17 +71,8 @@ proc nimFiles(pattern: string): seq[string] =
     if splitFile(path).ext == ".nim":
       result.add(normalize(path))
 
-proc collectFiles(config: Config, targets: seq[Target]): seq[string] =
-  ## Returns the files to lint in ascending path order.
-  ##
-  ## Targets replace the config's sources. Applicability is checked before
-  ## parsing so excluded files can be reported without running any checks.
-
-  let paths =
-    if len(targets) == 0:
-      config.sources
-    else:
-      targets.mapIt(it.path)
+proc collectFiles(paths: seq[string]): seq[string] =
+  ## Expands file, directory, and glob paths in ascending path order.
 
   for path in paths:
     if dirExists(path):
@@ -164,11 +155,18 @@ proc run*(
 ) =
   ## Runs the config and exits with the code for the resulting exit mode.
   ##
-  ## `targets` come from the command line and override the config's sources.
+  ## `targets` narrow the config's sources; they cannot expand the scope.
 
   var exitCode = ExitMode.emClean
 
-  let files = collectFiles(config, targets)
+  let
+    sources = collectFiles(config.sources)
+    files =
+      if len(targets) == 0:
+        sources
+      else:
+        collectFiles(targets.mapIt(it.path))
+    sourcePaths = sources.mapIt(normalizedPath(absolutePath(it)))
   if len(files) == 0:
     stderr.writeLine("no sources to lint")
     quit(ord(ExitMode.emNoSources))
@@ -194,6 +192,9 @@ proc run*(
       rangesByPath[target.path] = target.lines
 
   for file in files:
+    if normalizedPath(absolutePath(file)) notin sourcePaths:
+      stdout.writeLine("Skipped: " & file & " (outside configured sources)")
+      continue
     if isIgnored(file, config.ignoredPatterns):
       stdout.writeLine("Skipped: " & file & " (ignored by config)")
       continue

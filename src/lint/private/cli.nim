@@ -8,7 +8,7 @@
 
 ## Command-line arguments.
 ##
-## The executable takes optional positional arguments that override the config's
+## The executable takes optional positional arguments that narrow the config's
 ## `sources` for this run, while respecting `ignoredPatterns`. Each argument is one of:
 ##
 ##   src/foo.nim          a file
@@ -22,8 +22,8 @@ import std/[parseopt, strutils]
 ## Command-line usage, supported options, and exit codes.
 const helpText* = """Usage: linter [options] [target...]
 
-Lint the files selected by the config's `sources`, or the targets given on the
-command line.
+Lint the files selected by the config's `sources`, optionally narrowed to the
+command-line targets.
 
 Targets:
   path/to/file.nim        a single file
@@ -31,8 +31,9 @@ Targets:
   path/to/dir/*.nim       a glob pattern, expanded by Lint
   path/to/file.nim:10-12  a file, restricted to line ranges
 
-  Targets replace the config's `sources`, but respect global and step-level
-  `ignoredPatterns`. Quote glob patterns so the shell does not expand them first.
+  Targets narrow the config's `sources` and respect global and step-level
+  `ignoredPatterns`. Files outside `sources` are skipped with a notice.
+  Quote glob patterns so the shell does not expand them first.
   Fully skipped files are reported on stdout; --verbose also names skipped steps.
 
   Glob patterns are always written in UNIX form, with `/` as the separator, even
