@@ -2,6 +2,8 @@
 
 The repository ships a GitHub Action that lints only the files a pull request changes. Findings appear as inline annotations on the diff, so review focuses on new code rather than on everything that was already wrong.
 
+Changed-file targets still respect global and step-level `ignoredPatterns` in the linter config. Fully skipped files are reported as plain-text notices in the action log, not annotations.
+
 # Usage
 
 Add a workflow that checks out the repository and runs the action:

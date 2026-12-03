@@ -31,7 +31,7 @@ The top of the block configures global settings for the run:
 .. note::
   Paths are resolved relative to the current working directory, so run the executable from your project root.
 
-`ignoredPatterns` lists glob patterns for files to skip everywhere. `*` matches within a path segment, `**` crosses segments, and `?` matches one character.
+`ignoredPatterns` lists glob patterns for files to skip everywhere, including explicit command-line targets. `*` matches within a path segment, `**` crosses segments, and `?` matches one character.
 
 .. important::
   Patterns are always written in UNIX form, with `/` as the separator, even on Windows: `src/generated/**/*`, never `src\generated\**\*`.
