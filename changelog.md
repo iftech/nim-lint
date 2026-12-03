@@ -7,7 +7,7 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
-## 1.2.0 (WIP)
+## 1.2.0 (December 3, 2026)
 
 - `[!]` Targeted linter runs (e.g. `./linter path/to/target`) now respect config and step level `ignoredPatterns`.
 - `[!]` Targeted linter runs (e.g. `./linter path/to/target`) now respect config `sources`, i.e. you can't lint what's not in the sources.
