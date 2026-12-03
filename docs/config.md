@@ -26,7 +26,7 @@ The top of the block configures global settings for the run:
   :start-after: #ANCHOR: globalConfig
   :end-before: #ANCHOR_END: globalConfig
 
-`sources` lists the locations of the `.nim` files to lint. Each entry is either path to a file, a path to a directory, or a glob pattern.
+`sources` defines the scope of `.nim` files this config can lint. Each entry is either a path to a file, a path to a directory, or a glob pattern. Command-line targets select a subset of this scope; files outside it are skipped, even when explicitly targeted.
 
 .. note::
   Paths are resolved relative to the current working directory, so run the executable from your project root.

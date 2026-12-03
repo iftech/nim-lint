@@ -26,7 +26,7 @@ The *config file* describes a *config*, which defines:
 
 Source paths and ignored patterns are resolved relative to the current working directory (CWD). Ignored patterns declared on a step extend the top-level ones; they do not replace them.
 
-The executable accepts optional positional arguments that replace `sources` for that run while respecting global and step-level `ignoredPatterns`. Each argument is a file path, a directory, a glob pattern, or a file path followed by line ranges. With no targets, the config's sources are used.
+The executable accepts optional positional arguments that narrow `sources` for that run while respecting global and step-level `ignoredPatterns`. Each argument is a file path, a directory, a glob pattern, or a file path followed by line ranges. With no targets, the config's sources are used.
 
 The config declares which checks are available. The command line determines whether semantic checks participate in this invocation; declaring a semantic check does not itself enable semantic analysis.
 

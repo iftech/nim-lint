@@ -77,7 +77,7 @@ Line ranges and `#nolint` filter check findings, not compiler diagnostics or not
 
 ## Linting a subset
 
-Arguments replace `sources`, but still respect global and step-level `ignoredPatterns`. Files ignored globally are reported on stdout as `Skipped: <file> (ignored by config)`. If every step ignores a file, Lint reports `Skipped: <file> (no applicable steps)` instead. These files are not parsed or semantically analyzed.
+Arguments narrow `sources` and respect global and step-level `ignoredPatterns`. A target cannot expand the configured scope: files outside `sources` are reported on stdout as `Skipped: <file> (outside configured sources)` and are not parsed or checked. A run containing only skipped files succeeds with no findings. Files ignored globally are reported on stdout as `Skipped: <file> (ignored by config)`. If every step ignores a file, Lint reports `Skipped: <file> (no applicable steps)` instead. These files are not parsed or semantically analyzed.
 
 When only some steps ignore a file, the remaining steps run without a skip notice by default. With `--verbose`, each ignored step is reported on stdout as `Skipped step: [<label>] <file> (ignored)`. Skip notices are also emitted with `--format=github`; they are plain text, not finding annotations.
 
