@@ -20,7 +20,7 @@ runLint:
         exceptions = ["inc", "dec", "close", "echo"]
 
   step "License header":
-    ignoredPatterns = ["./tests/*", "./tools/*", "linter.nim"]
+    ignoredPatterns = ["./tests/**/*", "./tools/**/", "linter.nim"]
     check header:
       severity = error
       settings:
