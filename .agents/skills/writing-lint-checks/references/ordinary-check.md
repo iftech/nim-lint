@@ -106,7 +106,7 @@ Lint parses the file before running ordinary checks; parse-invalid input does
 not reach the callback. Nim rejects tabs in some source positions, so this rule
 does not replace the parser's diagnostics. Findings point to the original source,
 not a transformed string. The runner handles `#nolint` suppression and line-range
-filtering. Explicit CLI targets replace sources but respect global and step-level ignored patterns.
+filtering. Explicit CLI targets narrow configured sources and respect global and step-level ignored patterns.
 
 Compile and try the linter against existing project sources. Do not add tests or
 fixtures for these framework behaviors; tests for custom rule logic are optional
