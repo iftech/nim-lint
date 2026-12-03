@@ -39,14 +39,17 @@ suite "Run options":
     check "pass --semantic" in output
     check "has no custom `$` overload" notin output
 
-  test "Directory and quoted glob targets discover files outside default sources":
-    let (output, exitCode) =
-      runLinter("src/ignores " & quoteShell("src/skip2/comment*.nim"))
+  test "Discovery selects only Nim sources, including shell-expanded targets":
+    let (output, exitCode) = runLinter(
+      "--verbose src/ignores src/ignores/* " & quoteShell("src/skip2/comment*.nim")
+    )
     check exitCode == 0
     check "variable `y` is shorter than 3 characters" in output
     check "src/skip2/comments.nim:5:4] unfinished comment: TODO" in output
     check "hints: 4, errors: 0" in output
     check "constant `invalid`" notin output
+    check "not_source.nims" notin output
+    check output.count("Checking: src/ignores/naming.nim") == 1
 
   test "Repeated file targets apply line ranges":
     block findingInsideRange:

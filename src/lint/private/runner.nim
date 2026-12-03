@@ -84,9 +84,7 @@ proc collectFiles(config: Config, targets: seq[Target]): seq[string] =
       targets.mapIt(it.path)
 
   for path in paths:
-    if fileExists(path):
-      result.addUnique(path)
-    elif dirExists(path):
+    if dirExists(path):
       for file in nimFiles("$#/**" % path):
         result.addUnique(file)
     else:
