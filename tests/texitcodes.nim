@@ -17,7 +17,7 @@ proc runLinter(targets = ""): tuple[output: string, exitCode: int] =
   execCmdEx(command, workingDir = testsDir)
 
 proc removeLinterExecutable() =
-  removeFile findExe(testsDir / linterExecutable)
+  removeFile(findExe(testsDir / linterExecutable))
 
 suite "Exit codes":
   compileLinter()
