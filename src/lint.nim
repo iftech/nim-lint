@@ -1,5 +1,4 @@
-# lint
-# Copyright 2025-2026 Status Research & Development GmbH
+# Copyright 2026 Status Research & Development GmbH
 # Licensed under either of
 #
 #  * Apache License, version 2.0, ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
@@ -13,8 +12,7 @@
 ## with a config block. Compiling that file produces the project's lint
 ## executable.
 
-import ./lint/private/types
-import ./lint/private/config
+import ./lint/private/[types, config]
 
 # What a linter author needs: the types and helpers for declaring checks.
 export types.Linter, types.Check, types.SemCheck, types.Finding

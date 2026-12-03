@@ -1,6 +1,7 @@
 - User Guide
   - [Intro](./intro.md)
   - [Config File](./config.md)
+  - [Stock Checks](./stock_checks.md)
   - [CLI](./cli.md)
   - [Suppressing Findings](./suppression.md)
   - [GitHub Action](./github_action.md)
@@ -12,4 +13,5 @@
 
 - References
   - [Changelog](./changelog.md)
+  - [Stock Checks](/api/lint/checks.html)
   - [API Index](/api/theindex.html)

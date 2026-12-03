@@ -17,7 +17,7 @@ proc runLinter(targets = ""): tuple[output: string, exitCode: int] =
   execCmdEx(command, workingDir = testsDir)
 
 proc removeLinterExecutable() =
-  removeFile findExe(testsDir / linterExecutable)
+  removeFile(findExe(testsDir / linterExecutable))
 
 suite "Exit codes":
   compileLinter()
@@ -37,11 +37,5 @@ suite "Exit codes":
   test "Non-CatchableError bug in check":
     let (_, exitCode) = runLinter("src/skip2/bug2.nim")
     check exitCode == 4
-
-  test "Compiler diagnostics alone do not fail the run":
-    let (output, exitCode) = runLinter("--semantic src/skip2/broken_stringify.nim:7")
-    check exitCode == 0
-    check "type mismatch" in output
-    check "hints: 0, errors: 0" in output
 
   removeLinterExecutable()

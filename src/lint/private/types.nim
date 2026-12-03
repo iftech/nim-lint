@@ -1,5 +1,4 @@
-# lint
-# Copyright 2025-2026 Status Research & Development GmbH
+# Copyright 2026 Status Research & Development GmbH
 # Licensed under either of
 #
 #  * Apache License, version 2.0, ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)

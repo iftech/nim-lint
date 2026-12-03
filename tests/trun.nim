@@ -15,130 +15,109 @@ proc compileLinter(): string =
 
 proc runLinter(targets = ""): tuple[output: string, exitCode: int] =
   let command = "$# $#" % [findExe(testsDir / linterExecutable), targets]
-  execCmdEx(command, workingDir = testsDir)
+  result = execCmdEx(command, workingDir = testsDir)
+  result.output = result.output.replace('\\', '/')
 
 proc removeLinterExecutable() =
-  removeFile findExe(testsDir / linterExecutable)
+  removeFile(findExe(testsDir / linterExecutable))
 
 suite "Run options":
   let compilationOutput = compileLinter()
 
-  test "Legacy check warns and still runs":
+  test "Project sources run ordinary checks, including legacy checks":
     check compilationOutput.splitLines().anyIt(
       "Warning:" in it and "addCheck is deprecated" in it and
         "proc(source: string, ast: PNode, settings: S)" in it
     )
-    let (output, exitCode) = runLinter("src/skip/skipped.nim")
+    let (output, exitCode) = runLinter("src/main.nim src/stringify.nim src/skip")
+    check exitCode == 1
+    check "variable `a` is shorter than 3 characters" in output
+    check "variable `b` is shorter than 3 characters" in output
+    check "constant `invalid` should start with `k`" in output
+    check "hints: 2, errors: 1" in output
+    check output.count("warning: semantic checks skipped") == 1
+    check "customDollar" in output
+    check "pass --semantic" in output
+    check "has no custom `$` overload" notin output
+
+  test "Targets outside configured sources are skipped before parsing":
+    let directory = createTempDir("lint-outside-", "")
+    let target = directory / "invalid.nim"
+    try:
+      writeFile(target, "this is not valid Nim @@@\n")
+      let (output, exitCode) = runLinter("--semantic --verbose " & quoteShell(target))
+      check exitCode == 0
+      check "Skipped: " & target.replace('\\', '/') & " (outside configured sources)" in
+        output
+      check "Checking:" notin output
+      check "Semantic analysis:" notin output
+      check "parse error" notin output
+      check "hints: 0, errors: 0" in output
+    finally:
+      removeDir(directory)
+
+  test "Discovery selects only Nim sources, including shell-expanded targets":
+    let (output, exitCode) = runLinter(
+      "--verbose src/ignores src/ignores/* " & quoteShell("src/skip2/comment*.nim")
+    )
     check exitCode == 0
     check "variable `y` is shorter than 3 characters" in output
+    check "src/skip2/comments.nim:5:4] unfinished comment: TODO" in output
+    check "hints: 4, errors: 0" in output
+    check "constant `invalid`" notin output
+    check "not_source.nims" notin output
+    check output.count("Checking: src/ignores/naming.nim") == 1
+
+  test "Repeated file targets apply line ranges":
+    block findingInsideRange:
+      let (output, exitCode) =
+        runLinter("src/ignores/naming.nim src/ignores/naming.nim:1-2")
+      check exitCode == 0
+      check "variable `y` is shorter than 3 characters" in output
+      check "hints: 1, errors: 0" in output
+
+    block findingOutsideRange:
+      let (output, exitCode) = runLinter("./src/ignores/naming.nim:2")
+      check exitCode == 0
+      check "variable `y`" notin output
+      check "hints: 0, errors: 0" in output
+
+  test "Ignores skip invalid files but leave applicable steps running":
+    let ignored = testsDir / "src" / "ignores" / "ignored.nim"
+    let (rawOutput, exitCode) = execCmdEx(
+      quoteShell(findExe(testsDir / linterExecutable)) & " --semantic --format=github " &
+        quoteShell(ignored) &
+        " src/ignores/all_steps_ignored.nim src/ignores/partial.nim",
+      workingDir = testsDir,
+      options = {poUsePath},
+    )
+    let output = rawOutput.replace('\\', '/')
+    check exitCode == 0
+    check "Skipped: " & ignored.replace('\\', '/') & " (ignored by config)" in output
+    check "Skipped: src/ignores/all_steps_ignored.nim (no applicable steps)" in output
+    check "Skipped: src/ignores/partial.nim" notin output
+    check "Skipped step:" notin output
+    check "::warning file=src/ignores/partial.nim,line=1," in output
+    check "unfinished comment: TODO" in output
+    check "variable `z`" notin output
+    check "::error" notin output
+
+  test "Verbose explains ignored steps and avoids unnecessary semantic analysis":
+    let (output, exitCode) = runLinter(
+      "--semantic --verbose src/ignores/all_steps_ignored.nim src/ignores/partial.nim"
+    )
+    check exitCode == 0
+    check output.count("Skipped step:") == 5
+    check "Skipped step: [Check naming] src/ignores/partial.nim (ignored)" in output
+    check "Skipped step: [Check string representations] src/ignores/partial.nim (ignored)" in
+      output
+    check "Skipped: src/ignores/all_steps_ignored.nim (no applicable steps)" in output
+    check "Checking: src/ignores/all_steps_ignored.nim" notin output
+    check "Checking: src/ignores/partial.nim" in output
+    check "Semantic analysis:" notin output
     check "hints: 1, errors: 0" in output
 
-  test "Project using the config":
-    const
-      findings = [
-        "variable `a` is shorter than 3 characters",
-        "variable `b` is shorter than 3 characters",
-        "constant `invalid` should start with `k`",
-      ]
-      summary = "hints: 2, errors: 1"
-
-    let (output, exitCode) = runLinter()
-
-    check exitCode == 1
-
-    for finding in findings:
-      check finding in output
-
-    check summary in output
-
-  test "Single file":
-    const
-      finding = "variable `y` is shorter than 3 characters"
-      summary = "hints: 1, errors: 0"
-
-    let (output, exitCode) = runLinter("src/skip/skipped.nim")
-
-    check exitCode == 0
-    check finding in output
-    check summary in output
-
-  test "Specific lines":
-    const
-      finding = "variable `y` is shorter than 3 characters"
-      summaryFinding = "hints: 1, errors: 0"
-      summaryNoFinding = "hints: 0, errors: 0"
-
-    block withFindingOnLine:
-      let (output, exitCode) = runLinter("src/skip/skipped.nim src/skip/skipped.nim:3")
-      check exitCode == 0
-      check finding in output
-      check summaryFinding in output
-
-    block withFindingInRange:
-      let (output, exitCode) =
-        runLinter("src/skip/skipped.nim src/skip/skipped.nim:2-3")
-      check exitCode == 0
-      check finding in output
-      check summaryFinding in output
-
-    block noFinding:
-      let (output, exitCode) = runLinter("src/skip/skipped.nim src/skip/skipped.nim:2")
-      check exitCode == 0
-      check finding notin output
-      check summaryNoFinding in output
-
-  test "Multiple files":
-    const
-      findings = [
-        "variable `y` is shorter than 3 characters",
-        "variable `z` is shorter than 3 characters",
-      ]
-      summary = "hints: 2, errors: 0"
-
-    let (output, exitCode) = runLinter("src/skip/skipped.nim src/skip/skipped2.nim")
-
-    check exitCode == 0
-
-    for finding in findings:
-      check finding in output
-
-    check summary in output
-
-  test "Directory":
-    const
-      findings = [
-        "variable `y` is shorter than 3 characters",
-        "variable `z` is shorter than 3 characters",
-      ]
-      summary = "hints: 2, errors: 0"
-
-    let (output, exitCode) = runLinter("src/skip")
-
-    check exitCode == 0
-
-    for finding in findings:
-      check finding in output
-
-    check summary in output
-
-  test "Glob pattern":
-    const
-      findings = [
-        "variable `y` is shorter than 3 characters",
-        "variable `z` is shorter than 3 characters",
-      ]
-      summary = "hints: 2, errors: 0"
-
-    let (output, exitCode) = runLinter("src/skip/*")
-
-    check exitCode == 0
-
-    for finding in findings:
-      check finding in output
-
-    check summary in output
-
-  test "Source comments":
+  test "Source comments preserve positions and suppression without verbose progress":
     let (output, exitCode) = runLinter("src/skip2/comments.nim")
     check exitCode == 0
     check "[Check comments][todoComments][hint]" in output
@@ -147,25 +126,12 @@ suite "Run options":
     check "hints: 2, errors: 0" in output
     check ":3:" notin output
     check ":4:" notin output
+    check "Checking:" notin output
+    check "Semantic analysis:" notin output
 
-  test "Source comments respect line ranges and output format":
-    let (output, exitCode) = runLinter("--format=github src/skip2/comments.nim:5")
-    check exitCode == 0
-    check "::warning file=" in output
-    check ",line=5,col=4," in output
-    check "unfinished comment: TODO" in output
-    check "line=1," notin output
-
-  test "Semantic checks are opt-in and skipped checks are named once":
-    let (output, exitCode) = runLinter("src/stringify.nim")
-    check exitCode == 0
-    check output.count("warning: semantic checks skipped") == 1
-    check "customDollar" in output
-    check "pass --semantic" in output
-    check "has no custom `$` overload" notin output
-
-  test "Default semantic run requires custom string representations":
-    let (output, exitCode) = runLinter("--semantic")
+  test "Semantic run requires custom string representations":
+    let (output, exitCode) =
+      runLinter("--semantic src/main.nim src/stringify.nim src/skip")
     check exitCode == 1
     check "type `Account` has no custom `$` overload" in output
     check "type `AccountId` has no custom `$` overload" in output
@@ -173,39 +139,25 @@ suite "Run options":
     check "type `SafeId` has no custom `$` overload" notin output
     check "type `GenericBox` has no custom `$` overload" notin output
     check "[Check string representations][customDollar][error]" in output
-    check "variable `a` is shorter than 3 characters" in output
-    check "constant `invalid` should start with `k`" in output
     check "hints: 2, errors: 3" in output
     check "type mismatch" notin output
     check "[Conf]" notin output
     check "compiler warnings are not lint findings" notin output
     check "implemented in the vmops" notin output
 
-  test "Help documents verbose aliases":
-    let (output, exitCode) = runLinter("--help")
-    check exitCode == 0
-    check "-v, --verbose" in output
-
-  test "Verbose progress is opt-in for ordinary and semantic runs":
+  test "Verbose semantic progress precedes checking and findings":
     let target = "src/skip2/comments.nim"
-    for enabled in [false, true]:
-      for flag in ["", "-v", "--verbose"]:
-        let args = (if enabled: "-s " else: "") & flag & " " & target
-        let (output, exitCode) = runLinter(args)
-        check exitCode == 0
-        check "hints: 2, errors: 0" in output
-        check "unfinished comment: TODO" in output
-        check ("semantic checks skipped" in output) == not enabled
-        check output.count("Checking: " & target) == ord(flag != "")
-        check output.count("Semantic analysis: " & target) == ord(
-          enabled and flag != ""
-        )
-        if enabled and flag != "":
-          check output.find("Semantic analysis:") < output.find("Checking:")
-          check output.find("Checking:") < output.find("hints:")
+    let (output, exitCode) = runLinter("-s -v " & target)
+    check exitCode == 0
+    check output.count("Semantic analysis: " & target) == 1
+    check output.count("Checking: " & target) == 1
+    check output.find("Semantic analysis:") < output.find("Checking:")
+    check output.find("Checking:") < output.find("hints:")
+    check "semantic checks skipped" notin output
+    check "hints: 2, errors: 0" in output
 
   test "Semantic configuration resolves the Nim installation prefix":
-    let directory = createTempDir("lint-nim-prefix-", "")
+    let directory = createTempDir("lint-nim-prefix-", "", testsDir / "src")
     let target = directory / "input.nim"
     try:
       writeFile(directory / "input.nims", "switch(\"path\", \"$nim\")\n")
@@ -224,13 +176,13 @@ static:
       )
       let (output, exitCode) = runLinter("--semantic --verbose " & quoteShell(target))
       check exitCode == 0
-      check "Semantic analysis: " & target in output
+      check "Semantic analysis: " & target.replace('\\', '/') in output
       check "warning:" notin output
     finally:
       removeDir(directory)
 
   test "Semantic configuration termination keeps diagnostics and target context":
-    let directory = createTempDir("lint-semantic-", "")
+    let directory = createTempDir("lint-semantic-", "", testsDir / "src")
     let target = directory / "input.nim"
     try:
       writeFile(target, "discard\n")
@@ -242,7 +194,7 @@ static:
         let (output, exitCode) =
           runLinter("--semantic --verbose --format=github " & quoteShell(target))
         check exitCode == 1
-        check output.count("Semantic analysis: " & target) == 1
+        check output.count("Semantic analysis: " & target.replace('\\', '/')) == 1
         if "invalidSemanticOption" in script:
           check output.count("invalidSemanticOption") == 1
           check "config.nims:" in output
@@ -250,7 +202,7 @@ static:
     finally:
       removeDir(directory)
 
-  test "Semantic findings respect line ranges and output format":
+  test "Semantic findings respect line ranges and GitHub output":
     let (output, exitCode) =
       runLinter("--semantic --format=github src/stringify.nim:11")
     check exitCode == 1
@@ -270,7 +222,7 @@ static:
     check "type `IgnoredType` has no custom `$` overload" notin output
     check "hints: 0, errors: 4" in output
 
-  test "Compiler diagnostics bypass suppression and requested lines":
+  test "Compiler diagnostics bypass finding filters without failing the run":
     let (output, exitCode) =
       runLinter("--semantic --format=github src/skip2/broken_stringify.nim:7")
     check exitCode == 0

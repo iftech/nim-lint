@@ -1,5 +1,4 @@
-# lint
-# Copyright 2025-2026 Status Research & Development GmbH
+# Copyright 2026 Status Research & Development GmbH
 # Licensed under either of
 #
 #  * Apache License, version 2.0, ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
@@ -9,8 +8,8 @@
 
 ## Command-line arguments.
 ##
-## The executable takes optional positional arguments that override the config's
-## `sources` and `ignoredPatterns` for this run. Each argument is one of:
+## The executable takes optional positional arguments that narrow the config's
+## `sources` for this run, while respecting `ignoredPatterns`. Each argument is one of:
 ##
 ##   src/foo.nim          a file
 ##   src/module/*         a glob pattern
@@ -23,8 +22,8 @@ import std/[parseopt, strutils]
 ## Command-line usage, supported options, and exit codes.
 const helpText* = """Usage: linter [options] [target...]
 
-Lint the files selected by the config's `sources`, or the targets given on the
-command line.
+Lint the files selected by the config's `sources`, optionally narrowed to the
+command-line targets.
 
 Targets:
   path/to/file.nim        a single file
@@ -32,8 +31,10 @@ Targets:
   path/to/dir/*.nim       a glob pattern, expanded by Lint
   path/to/file.nim:10-12  a file, restricted to line ranges
 
-  Targets replace the config's `sources` and every `ignoredPatterns`, including
-  step-level ones. Quote glob patterns so the shell does not expand them first.
+  Targets narrow the config's `sources` and respect global and step-level
+  `ignoredPatterns`. Files outside `sources` are skipped with a notice.
+  Quote glob patterns so the shell does not expand them first.
+  Fully skipped files are reported on stdout; --verbose also names skipped steps.
 
   Glob patterns are always written in UNIX form, with `/` as the separator, even
   on Windows.
@@ -43,7 +44,7 @@ Options:
   -f, --format=github     GitHub Actions workflow commands, for inline
                           annotations on a pull request
   -s, --semantic          run semantic checks in addition to ordinary checks
-  -v, --verbose           report analysis and checking progress per file
+  -v, --verbose           report progress and skipped steps per file
   -h, --help              show this message and exit
 
 Exit codes:

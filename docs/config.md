@@ -26,12 +26,12 @@ The top of the block configures global settings for the run:
   :start-after: #ANCHOR: globalConfig
   :end-before: #ANCHOR_END: globalConfig
 
-`sources` lists the locations of the `.nim` files to lint. Each entry is either path to a file, a path to a directory, or a glob pattern.
+`sources` defines the scope of `.nim` files this config can lint. Each entry is either a path to a file, a path to a directory, or a glob pattern. Command-line targets select a subset of this scope; files outside it are skipped, even when explicitly targeted.
 
 .. note::
   Paths are resolved relative to the current working directory, so run the executable from your project root.
 
-`ignoredPatterns` lists glob patterns for files to skip everywhere. `*` matches within a path segment, `**` crosses segments, and `?` matches one character.
+`ignoredPatterns` lists glob patterns for files to skip everywhere, including explicit command-line targets. `*` matches within a path segment, `**` crosses segments, and `?` matches one character.
 
 .. important::
   Patterns are always written in UNIX form, with `/` as the separator, even on Windows: `src/generated/**/*`, never `src\generated\**\*`.
@@ -78,7 +78,6 @@ Semantic checks are disabled unless the executable is run with `--semantic` (or 
 
 # Linters
 
-Lint ships no linters of its own: a linter is a Nim module you import, whether it comes from your repository or from a Nimble package. The repository's `tests/namelinter.nim` is just an example to start from.
+Lint ships with some stock checks that you enable by importing `lint/checks` and adding them in your config. See [Stock Checks](./stock_checks.html) for the available checks and their settings.
 
-See [Writing a Linter](./writing_a_linter.html) for the details.
-
+You can also import custom linters from your repository or from a Nimble package. The repository's `tests/namelinter.nim` is an example to start from. See [Writing a Linter](./writing_a_linter.html) for the details.
