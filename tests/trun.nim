@@ -47,7 +47,8 @@ suite "Run options":
       writeFile(target, "this is not valid Nim @@@\n")
       let (output, exitCode) = runLinter("--semantic --verbose " & quoteShell(target))
       check exitCode == 0
-      check "Skipped: " & target.replace('\\', '/') & " (outside configured sources)" in output
+      check "Skipped: " & target.replace('\\', '/') & " (outside configured sources)" in
+        output
       check "Checking:" notin output
       check "Semantic analysis:" notin output
       check "parse error" notin output
