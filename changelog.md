@@ -7,6 +7,10 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
+## 1.2.0 (WIP)
+
+- `[f]` Ship header check with Lint.
+
 ## 1.1.1 (November 25, 2026)
 
 - `[f]` Preserve Windows drive-letter paths when parsing CLI targets instead of truncating them at the drive colon.
