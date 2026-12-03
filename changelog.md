@@ -9,10 +9,12 @@
 
 ## 1.2.0 (WIP)
 
-- `[f]` Ship header check with Lint.
 - `[!]` Targeted linter runs (e.g. `./linter path/to/target`) now respect config and step level `ignoredPatterns`.
 - `[!]` Targeted linter runs (e.g. `./linter path/to/target`) now respect config `sources`, i.e. you can't lint what's not in the sources.
+- `[+]` Ship header check with Lint.
 - `[f]` Targeted run on glob pattern would include non .nim files. Now only .nim files are linted in all targeted run cases: file, directory, and glob.
+- `[f]` Targeted run on glob pattern would include non .nim files. Now only .nim files are linted in all targeted run cases: file, directory, and glob.
+- `[f]` Fixed line ranges on Windows.
 
 ## 1.1.1 (November 25, 2026)
 

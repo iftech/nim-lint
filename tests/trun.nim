@@ -15,7 +15,8 @@ proc compileLinter(): string =
 
 proc runLinter(targets = ""): tuple[output: string, exitCode: int] =
   let command = "$# $#" % [findExe(testsDir / linterExecutable), targets]
-  execCmdEx(command, workingDir = testsDir)
+  result = execCmdEx(command, workingDir = testsDir)
+  result.output = result.output.replace('\\', '/')
 
 proc removeLinterExecutable() =
   removeFile(findExe(testsDir / linterExecutable))
@@ -46,7 +47,7 @@ suite "Run options":
       writeFile(target, "this is not valid Nim @@@\n")
       let (output, exitCode) = runLinter("--semantic --verbose " & quoteShell(target))
       check exitCode == 0
-      check "Skipped: " & target & " (outside configured sources)" in output
+      check "Skipped: " & target.replace('\\', '/') & " (outside configured sources)" in output
       check "Checking:" notin output
       check "Semantic analysis:" notin output
       check "parse error" notin output
@@ -75,22 +76,23 @@ suite "Run options":
       check "hints: 1, errors: 0" in output
 
     block findingOutsideRange:
-      let (output, exitCode) = runLinter("src/ignores/naming.nim:2")
+      let (output, exitCode) = runLinter("./src/ignores/naming.nim:2")
       check exitCode == 0
       check "variable `y`" notin output
       check "hints: 0, errors: 0" in output
 
   test "Ignores skip invalid files but leave applicable steps running":
-    let ignored = testsDir / "src/ignores/ignored.nim"
-    let (output, exitCode) = execCmdEx(
-      quoteShell(testsDir / linterExecutable) & " --semantic --format=github " &
+    let ignored = testsDir / "src" / "ignores" / "ignored.nim"
+    let (rawOutput, exitCode) = execCmdEx(
+      quoteShell(findExe(testsDir / linterExecutable)) & " --semantic --format=github " &
         quoteShell(ignored) &
         " src/ignores/all_steps_ignored.nim src/ignores/partial.nim",
       workingDir = testsDir,
       options = {poUsePath},
     )
+    let output = rawOutput.replace('\\', '/')
     check exitCode == 0
-    check "Skipped: " & ignored & " (ignored by config)" in output
+    check "Skipped: " & ignored.replace('\\', '/') & " (ignored by config)" in output
     check "Skipped: src/ignores/all_steps_ignored.nim (no applicable steps)" in output
     check "Skipped: src/ignores/partial.nim" notin output
     check "Skipped step:" notin output
@@ -173,7 +175,7 @@ static:
       )
       let (output, exitCode) = runLinter("--semantic --verbose " & quoteShell(target))
       check exitCode == 0
-      check "Semantic analysis: " & target in output
+      check "Semantic analysis: " & target.replace('\\', '/') in output
       check "warning:" notin output
     finally:
       removeDir(directory)
@@ -191,7 +193,7 @@ static:
         let (output, exitCode) =
           runLinter("--semantic --verbose --format=github " & quoteShell(target))
         check exitCode == 1
-        check output.count("Semantic analysis: " & target) == 1
+        check output.count("Semantic analysis: " & target.replace('\\', '/')) == 1
         if "invalidSemanticOption" in script:
           check output.count("invalidSemanticOption") == 1
           check "config.nims:" in output

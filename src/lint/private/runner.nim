@@ -189,7 +189,7 @@ proc run*(
   var rangesByPath: Table[string, seq[tuple[first, last: int]]]
   for target in targets:
     if len(target.lines) > 0:
-      rangesByPath[target.path] = target.lines
+      rangesByPath[normalizedPath(absolutePath(target.path))] = target.lines
 
   for file in files:
     if normalizedPath(absolutePath(file)) notin sourcePaths:
@@ -210,6 +210,7 @@ proc run*(
       stdout.writeLine("Skipped: " & file & " (no applicable steps)")
       continue
 
+    let fileRanges = rangesByPath.getOrDefault(normalizedPath(absolutePath(file)))
     var
       fileReport = FileReport(file: file)
       ast: PNode
@@ -292,7 +293,7 @@ proc run*(
             )
             quit(ord(ExitMode.emCheckError))
           for f in findings:
-            if rangesByPath.hasKey(file) and not inRanges(f.line, rangesByPath[file]):
+            if len(fileRanges) > 0 and not inRanges(f.line, fileRanges):
               continue
             if isSuppressed(sourceLines, f.line):
               continue
