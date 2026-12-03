@@ -23,12 +23,12 @@ proc removeLinterExecutable() =
 suite "Run options":
   let compilationOutput = compileLinter()
 
-  test "Default sources run ordinary checks, including legacy checks":
+  test "Project sources run ordinary checks, including legacy checks":
     check compilationOutput.splitLines().anyIt(
       "Warning:" in it and "addCheck is deprecated" in it and
         "proc(source: string, ast: PNode, settings: S)" in it
     )
-    let (output, exitCode) = runLinter()
+    let (output, exitCode) = runLinter("src/main.nim src/stringify.nim src/skip")
     check exitCode == 1
     check "variable `a` is shorter than 3 characters" in output
     check "variable `b` is shorter than 3 characters" in output
@@ -38,6 +38,21 @@ suite "Run options":
     check "customDollar" in output
     check "pass --semantic" in output
     check "has no custom `$` overload" notin output
+
+  test "Targets outside configured sources are skipped before parsing":
+    let directory = createTempDir("lint-outside-", "")
+    let target = directory / "invalid.nim"
+    try:
+      writeFile(target, "this is not valid Nim @@@\n")
+      let (output, exitCode) = runLinter("--semantic --verbose " & quoteShell(target))
+      check exitCode == 0
+      check "Skipped: " & target & " (outside configured sources)" in output
+      check "Checking:" notin output
+      check "Semantic analysis:" notin output
+      check "parse error" notin output
+      check "hints: 0, errors: 0" in output
+    finally:
+      removeDir(directory)
 
   test "Discovery selects only Nim sources, including shell-expanded targets":
     let (output, exitCode) = runLinter(
@@ -111,8 +126,9 @@ suite "Run options":
     check "Checking:" notin output
     check "Semantic analysis:" notin output
 
-  test "Default semantic run requires custom string representations":
-    let (output, exitCode) = runLinter("--semantic")
+  test "Semantic run requires custom string representations":
+    let (output, exitCode) =
+      runLinter("--semantic src/main.nim src/stringify.nim src/skip")
     check exitCode == 1
     check "type `Account` has no custom `$` overload" in output
     check "type `AccountId` has no custom `$` overload" in output
@@ -138,7 +154,7 @@ suite "Run options":
     check "hints: 2, errors: 0" in output
 
   test "Semantic configuration resolves the Nim installation prefix":
-    let directory = createTempDir("lint-nim-prefix-", "")
+    let directory = createTempDir("lint-nim-prefix-", "", testsDir / "src")
     let target = directory / "input.nim"
     try:
       writeFile(directory / "input.nims", "switch(\"path\", \"$nim\")\n")
@@ -163,7 +179,7 @@ static:
       removeDir(directory)
 
   test "Semantic configuration termination keeps diagnostics and target context":
-    let directory = createTempDir("lint-semantic-", "")
+    let directory = createTempDir("lint-semantic-", "", testsDir / "src")
     let target = directory / "input.nim"
     try:
       writeFile(target, "discard\n")

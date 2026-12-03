@@ -6,7 +6,7 @@ import stringifylinter
 
 runLint:
   #ANCHOR: globalConfig
-  sources = ["./src/*.nim", "./src/skip"]
+  sources = ["./src"]
   ignoredPatterns = ["./src/skip/skipped.nim", "./src/ignores/ignored.nim"]
   #ANCHOR_END: globalConfig
 
