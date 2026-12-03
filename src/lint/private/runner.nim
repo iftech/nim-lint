@@ -55,10 +55,13 @@ proc normalize(path: string): string =
     path
 
 proc isIgnored(file: string, patterns: seq[string]): bool =
-  let f = normalize(file)
-
-  for p in patterns:
-    if f.matches(normalize(p)):
+  for pattern in patterns:
+    let path =
+      if pattern.isAbsolute:
+        absolutePath(file)
+      else:
+        relativePath(file, getCurrentDir())
+    if normalize(path).matches(normalize(pattern)):
       return true
 
 proc nimFiles(pattern: string): seq[string] =
@@ -71,8 +74,8 @@ proc nimFiles(pattern: string): seq[string] =
 proc collectFiles(config: Config, targets: seq[Target]): seq[string] =
   ## Returns the files to lint in ascending path order.
   ##
-  ## With `targets`, they replace the config's sources and ignored patterns
-  ## entirely: an explicit argument is a request to lint exactly that.
+  ## Targets replace the config's sources. Applicability is checked before
+  ## parsing so excluded files can be reported without running any checks.
 
   let paths =
     if len(targets) == 0:
@@ -89,9 +92,6 @@ proc collectFiles(config: Config, targets: seq[Target]): seq[string] =
     else:
       for file in nimFiles(path):
         result.addUnique(file)
-
-  if len(targets) == 0:
-    result.keepItIf(not it.isIgnored(config.ignoredPatterns))
 
   result.sort()
 
@@ -196,6 +196,21 @@ proc run*(
       rangesByPath[target.path] = target.lines
 
   for file in files:
+    if isIgnored(file, config.ignoredPatterns):
+      stdout.writeLine("Skipped: " & file & " (ignored by config)")
+      continue
+
+    var applicableSteps: seq[Step]
+    for step in config.steps:
+      if isIgnored(file, step.ignoredPatterns):
+        if verbose:
+          stdout.writeLine("Skipped step: [" & step.label & "] " & file & " (ignored)")
+      else:
+        applicableSteps.add(step)
+    if len(applicableSteps) == 0:
+      stdout.writeLine("Skipped: " & file & " (no applicable steps)")
+      continue
+
     var
       fileReport = FileReport(file: file)
       ast: PNode
@@ -228,9 +243,7 @@ proc run*(
       var analyzed: semanalysis.SemResult
       if semantic:
         block analyze:
-          for step in config.steps:
-            if len(targets) == 0 and isIgnored(file, step.ignoredPatterns):
-              continue
+          for step in applicableSteps:
             for check in step.checks:
               if check.isSemantic:
                 if verbose:
@@ -255,12 +268,7 @@ proc run*(
         stderr.writeLine("Checking: " & file)
         stderr.flushFile()
 
-      for step in config.steps:
-        # Explicit targets override every ignore, including step-level ones: a
-        # named file is a request to lint it.
-        if len(targets) == 0 and isIgnored(file, step.ignoredPatterns):
-          continue
-
+      for step in applicableSteps:
         var stepReport = StepReport(label: step.label)
         for check in step.checks:
           if check.isSemantic:
