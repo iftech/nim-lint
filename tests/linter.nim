@@ -31,6 +31,15 @@ runLint:
     ignoredPatterns = ["./src/ignores/all_steps_ignored.nim"]
     check todoComments:
       severity = hint
+#ANCHOR: headerCheck
+    check header:
+      severity = hint
+      settings:
+        header = """# Copyright 2026 Example Authors
+# SPDX-License-Identifier: MIT
+"""
+        findingMsg = "missing or incorrect license header"
+#ANCHOR_END: headerCheck
 #ANCHOR: patternsCheck
     check patterns:
       severity = error

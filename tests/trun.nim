@@ -34,11 +34,23 @@ suite "Run options":
     check "variable `a` is shorter than 3 characters" in output
     check "variable `b` is shorter than 3 characters" in output
     check "constant `invalid` should start with `k`" in output
-    check "hints: 2, errors: 1" in output
+    check "hints: 5, errors: 1" in output
     check output.count("warning: semantic checks skipped") == 1
     check "customDollar" in output
     check "pass --semantic" in output
     check "has no custom `$` overload" notin output
+
+  test "Header check accepts the configured prefix and reports missing headers":
+    let (validOutput, validCode) = runLinter("src/header.nim")
+    check validCode == 0
+    check "missing or incorrect license header" notin validOutput
+    check "hints: 0, errors: 0" in validOutput
+
+    let (output, exitCode) = runLinter("src/ignores/naming.nim")
+    check exitCode == 0
+    check "[header][hint]" in output
+    check ":1:0] missing or incorrect license header" in output
+    check "hints: 2, errors: 0" in output
 
   test "Regex patterns report forbidden matches and exclude whole allowed matches":
     let (output, exitCode) = runLinter("src/patterns.nim")
@@ -54,7 +66,7 @@ suite "Run options":
     check "Forbidden: PeerId.random() " notin output
     check "Forbidden: PeerId.random(42) " notin output
     check "Forbidden: PeerId.random(-7) " notin output
-    check "hints: 1, errors: 7" in output
+    check "hints: 2, errors: 7" in output
 
   test "Targets outside configured sources are skipped before parsing":
     let directory = createTempDir("lint-outside-", "")
@@ -79,7 +91,7 @@ suite "Run options":
     check exitCode == 0
     check "variable `y` is shorter than 3 characters" in output
     check "src/skip2/comments.nim:5:4] unfinished comment: TODO" in output
-    check "hints: 4, errors: 0" in output
+    check "hints: 7, errors: 0" in output
     check "constant `invalid`" notin output
     check "not_source.nims" notin output
     check output.count("Checking: src/ignores/naming.nim") == 1
@@ -90,7 +102,7 @@ suite "Run options":
         runLinter("src/ignores/naming.nim src/ignores/naming.nim:1-2")
       check exitCode == 0
       check "variable `y` is shorter than 3 characters" in output
-      check "hints: 1, errors: 0" in output
+      check "hints: 2, errors: 0" in output
 
     block findingOutsideRange:
       let (output, exitCode) = runLinter("./src/ignores/naming.nim:2")
@@ -131,7 +143,7 @@ suite "Run options":
     check "Checking: src/ignores/all_steps_ignored.nim" notin output
     check "Checking: src/ignores/partial.nim" in output
     check "Semantic analysis:" notin output
-    check "hints: 1, errors: 0" in output
+    check "hints: 2, errors: 0" in output
 
   test "Source comments preserve positions and suppression without verbose progress":
     let (output, exitCode) = runLinter("src/skip2/comments.nim")
@@ -139,7 +151,7 @@ suite "Run options":
     check "[Check comments][todoComments][hint]" in output
     check ":1:2] unfinished comment: TODO" in output
     check ":5:4] unfinished comment: TODO" in output
-    check "hints: 2, errors: 0" in output
+    check "hints: 3, errors: 0" in output
     check ":3:" notin output
     check ":4:" notin output
     check "Checking:" notin output
@@ -155,7 +167,7 @@ suite "Run options":
     check "type `SafeId` has no custom `$` overload" notin output
     check "type `GenericBox` has no custom `$` overload" notin output
     check "[Check string representations][customDollar][error]" in output
-    check "hints: 2, errors: 3" in output
+    check "hints: 5, errors: 3" in output
     check "type mismatch" notin output
     check "[Conf]" notin output
     check "compiler warnings are not lint findings" notin output
@@ -170,7 +182,7 @@ suite "Run options":
     check output.find("Semantic analysis:") < output.find("Checking:")
     check output.find("Checking:") < output.find("hints:")
     check "semantic checks skipped" notin output
-    check "hints: 2, errors: 0" in output
+    check "hints: 3, errors: 0" in output
 
   test "Semantic configuration resolves the Nim installation prefix":
     let directory = createTempDir("lint-nim-prefix-", "", testsDir / "src")
@@ -236,7 +248,7 @@ static:
     check "type `BeforeError` has no custom `$` overload" in output
     check "type `AfterError` has no custom `$` overload" in output
     check "type `IgnoredType` has no custom `$` overload" notin output
-    check "hints: 0, errors: 4" in output
+    check "hints: 2, errors: 4" in output
 
   test "Compiler diagnostics bypass finding filters without failing the run":
     let (output, exitCode) =
