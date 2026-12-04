@@ -7,7 +7,7 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
-## 1.2.1 (WIP)
+## 1.2.1 (December 4, 2026)
 
 - `[+]` Stock checks: Add `patterns` checks.
 - `[f]` Stock checks: Header: Fix Windows compatibility.
