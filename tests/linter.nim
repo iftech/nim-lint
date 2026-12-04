@@ -1,4 +1,5 @@
 import lint
+import lint/checks
 
 import namelinter
 import commentlinter
@@ -30,6 +31,15 @@ runLint:
     ignoredPatterns = ["./src/ignores/all_steps_ignored.nim"]
     check todoComments:
       severity = hint
+#ANCHOR: patternsCheck
+    check patterns:
+      severity = error
+      settings:
+        forbidden =
+          [r"\bPeerId\.random\([^)]*\)", r"\.withTimeout\(\d+\.\w+\)", "regex fixture"]
+        allowed = [r"PeerId\.random\(\s*(?:-?\d+)?\s*\)", "PeerId"]
+        findingMsg = "Forbidden: $forbiddenMatch (pattern: $forbiddenPattern)"
+#ANCHOR_END: patternsCheck
 
   step "Check string representations":
     ignoredPatterns =
