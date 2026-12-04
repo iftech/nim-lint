@@ -7,6 +7,11 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
+## 1.2.1 (WIP)
+
+- `[+]` Stock checks: Add `patterns` checks.
+- `[f]` Stock checks: Header: Fix Windows compatibility.
+
 ## 1.2.0 (December 3, 2026)
 
 - `[!]` Targeted linter runs (e.g. `./linter path/to/target`) now respect config and step level `ignoredPatterns`.
