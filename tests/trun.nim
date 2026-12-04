@@ -40,6 +40,22 @@ suite "Run options":
     check "pass --semantic" in output
     check "has no custom `$` overload" notin output
 
+  test "Regex patterns report forbidden matches and exclude whole allowed matches":
+    let (output, exitCode) = runLinter("src/patterns.nim")
+    check exitCode == 1
+    check output.count("[patterns][error]") == 7
+    check ":1:2] Forbidden: regex fixture (pattern: regex fixture)" in output
+    check ":4:0] Forbidden: PeerId.random(seed) (pattern: " in output
+    check ":4:21] Forbidden: PeerId.random(42 + 1) (pattern: " in output
+    check ":5:6] Forbidden: .withTimeout(1.sec) (pattern: " in output
+    check ":5:33] Forbidden: .withTimeout(25.milliseconds) (pattern: " in output
+    check ":6:7] Forbidden: PeerId.random(comment) (pattern: " in output
+    check ":7:12] Forbidden: PeerId.random(string) (pattern: " in output
+    check "Forbidden: PeerId.random() " notin output
+    check "Forbidden: PeerId.random(42) " notin output
+    check "Forbidden: PeerId.random(-7) " notin output
+    check "hints: 1, errors: 7" in output
+
   test "Targets outside configured sources are skipped before parsing":
     let directory = createTempDir("lint-outside-", "")
     let target = directory / "invalid.nim"
