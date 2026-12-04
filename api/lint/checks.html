@@ -70,6 +70,10 @@
       <li><a class="reference" href="#HeaderSettings" title="HeaderSettings = object
   header*: string
   findingMsg* = &quot;missing or incorrect header&quot;">HeaderSettings</a></li>
+<li><a class="reference" href="#PatternsSettings" title="PatternsSettings = object
+  forbidden*: seq[string]
+  allowed*: seq[string]
+  findingMsg* = &quot;`$forbiddenMatch` matches `$forbiddenPattern`&quot;">PatternsSettings</a></li>
 
     </ul>
   </details>
@@ -80,6 +84,8 @@
     <ul class="simple simple-toc-section">
       <li><a class="reference" href="#header" title="header = addCheck(linter, runHeader,
                   HeaderSettings(findingMsg: &quot;missing or incorrect header&quot;))">header</a></li>
+<li><a class="reference" href="#patterns" title="patterns = addCheck(linter, runPattern, PatternsSettings(
+    findingMsg: &quot;`$forbiddenMatch` matches `$forbiddenPattern`&quot;))">patterns</a></li>
 
     </ul>
   </details>
@@ -111,8 +117,21 @@
   <dd>
     
     Settings for the <a class="reference internal nimdoc" title="let header" href="#header">header</a> check.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/checks.nim#L15" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/checks.nim#L15" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/checks.nim#L17" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/checks.nim#L17" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+
+  </dd>
+</div>
+<div id="PatternsSettings">
+  <dt><pre><a href="#PatternsSettings"><span class="Identifier">PatternsSettings</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">forbidden</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span>
+  <span class="Identifier">allowed</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span>
+  <span class="Identifier">findingMsg</span><span class="Operator">*</span> <span class="Other">=</span> <span class="StringLit">&quot;`$forbiddenMatch` matches `$forbiddenPattern`&quot;</span></pre></dt>
+  <dd>
+    
+    Settings for the <a class="reference internal nimdoc" title="let patterns" href="#patterns">patterns</a> check.
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/checks.nim#L21" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/checks.nim#L21" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -128,8 +147,19 @@
   <dd>
     
     Check that a file starts with the given header.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/checks.nim#L27" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/checks.nim#L27" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/checks.nim#L58" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/checks.nim#L58" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+
+  </dd>
+</div>
+<div id="patterns">
+  <dt><pre><a href="#patterns"><span class="Identifier">patterns</span></a> <span class="Other">=</span> <span class="Identifier">addCheck</span><span class="Other">(</span><span class="Identifier">linter</span><span class="Other">,</span> <span class="Identifier">runPattern</span><span class="Other">,</span> PatternsSettings<span class="Other">(</span>
+    <span class="Identifier">findingMsg</span><span class="Other">:</span> <span class="StringLit">&quot;`$forbiddenMatch` matches `$forbiddenPattern`&quot;</span><span class="Other">)</span><span class="Other">)</span></pre></dt>
+  <dd>
+    
+    Check that a file doesn't contain forbidden regex patterns.
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/checks.nim#L59" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/checks.nim#L59" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -143,7 +173,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-03 13:20:59 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-04 15:12:06 UTC</small>
       </div>
     </div>
   </div>

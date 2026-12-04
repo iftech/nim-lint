@@ -1,3 +1,5 @@
 nimTitle	checks	checks.html	module src/lint/checks		0
-nim	HeaderSettings	checks.html#HeaderSettings	object HeaderSettings		15
-nim	header	checks.html#header	let header		27
+nim	HeaderSettings	checks.html#HeaderSettings	object HeaderSettings		17
+nim	PatternsSettings	checks.html#PatternsSettings	object PatternsSettings		21
+nim	header	checks.html#header	let header		58
+nim	patterns	checks.html#patterns	let patterns		59

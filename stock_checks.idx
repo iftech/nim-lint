@@ -1,3 +1,6 @@
 markupTitle	Stock Checks	stock_checks.html	Stock Checks		0
 heading	header	stock_checks.html#header	 header		0
 heading	Settings	stock_checks.html#header-settings	  Settings		0
+heading	patterns	stock_checks.html#patterns	 patterns		0
+heading	Settings	stock_checks.html#patterns-settings	  Settings		0
+heading	Matching behavior	stock_checks.html#patterns-matching-behavior	  Matching behavior		0

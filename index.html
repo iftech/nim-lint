@@ -79,6 +79,7 @@
 <pre class="listing">$ nimble install lint</pre><ol class="simple" start="2"><li>Write a linter config (see an example in <tt class="docutils literal"><span class="pre">tests/linter.nim &lt;https://github.com/iftech/nim-lint/blob/develop/tests/linter.nim&gt;</span></tt>)_.</li>
 </ol>
 <pre class="listing"><span class="Keyword">import</span> <span class="Identifier">lint</span>
+<span class="Keyword">import</span> <span class="Identifier">lint</span><span class="Operator">/</span><span class="Identifier">checks</span>
 
 <span class="Keyword">import</span> <span class="Identifier">namelinter</span>
 <span class="Keyword">import</span> <span class="Identifier">commentlinter</span>
@@ -110,6 +111,15 @@
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">todoComments</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+<span class="Comment">#ANCHOR: patternsCheck</span>
+    <span class="Identifier">check</span> <span class="Identifier">patterns</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">forbidden</span> <span class="Operator">=</span>
+          <span class="Punctuation">[</span><span class="RawData">r&quot;\bPeerId\.random\([^)]*\)&quot;</span><span class="Punctuation">,</span> <span class="RawData">r&quot;\.withTimeout\(\d+\.\w+\)&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;regex fixture&quot;</span><span class="Punctuation">]</span>
+        <span class="Identifier">allowed</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="RawData">r&quot;PeerId\.random\(\s*(?:-?\d+)?\s*\)&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;PeerId&quot;</span><span class="Punctuation">]</span>
+        <span class="Identifier">findingMsg</span> <span class="Operator">=</span> <span class="StringLit">&quot;Forbidden: $forbiddenMatch (pattern: $forbiddenPattern)&quot;</span>
+<span class="Comment">#ANCHOR_END: patternsCheck</span>
 
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check string representations&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
@@ -141,7 +151,7 @@ $ ./linter dir/s*.nim     # or a glob pattern</pre><p>Full docs are at <a class=
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-03 13:21:00 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-04 15:12:07 UTC</small>
       </div>
     </div>
   </div>
