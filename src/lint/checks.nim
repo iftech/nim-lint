@@ -27,7 +27,7 @@ func runHeader(source: string, ast: PNode, settings: HeaderSettings): seq[Findin
   if not source.replace("\r\n", "\n").startsWith(settings.header.replace("\r\n", "\n")):
     return @[Finding(line: 1, col: 0, msg: settings.findingMsg)]
 
-func runPattern(source: string, ast: PNode, settings: PatternsSettings): seq[Finding] =
+func runPatterns(source: string, ast: PNode, settings: PatternsSettings): seq[Finding] =
   let
     forbiddenRegexes = settings.forbidden.mapIt(re2(it))
     allowedRegexes = settings.allowed.mapIt(re2(it))
@@ -56,5 +56,5 @@ func runPattern(source: string, ast: PNode, settings: PatternsSettings): seq[Fin
 let
   linter = Linter()
   header* = linter.addCheck(runHeader) ## Check that a file starts with the given header.
-  patterns* = linter.addCheck(runPattern)
+  patterns* = linter.addCheck(runPatterns)
     ## Check that a file doesn't contain forbidden regex patterns.
