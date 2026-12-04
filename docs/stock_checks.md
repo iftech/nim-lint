@@ -13,9 +13,9 @@ The [let header] check validates that the source files start with a configured s
 
 Use it to enforce a common file header, such as a copyright or license notice.
 
-The project's own config uses:
+The test config declares:
 
-.. include:: ../linter.nim
+.. include:: ../tests/linter.nim
   :code:
   :start-after: #ANCHOR: headerCheck
   :end-before: #ANCHOR_END: headerCheck
