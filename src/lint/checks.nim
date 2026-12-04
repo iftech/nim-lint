@@ -24,7 +24,7 @@ type
     findingMsg* = "`$forbiddenMatch` matches `$forbiddenPattern`"
 
 func runHeader(source: string, ast: PNode, settings: HeaderSettings): seq[Finding] =
-  if not source.startsWith(settings.header):
+  if not source.replace("\r\n", "\n").startsWith(settings.header.replace("\r\n", "\n")):
     return @[Finding(line: 1, col: 0, msg: settings.findingMsg)]
 
 func runPattern(source: string, ast: PNode, settings: PatternsSettings): seq[Finding] =
