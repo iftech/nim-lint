@@ -111,6 +111,15 @@
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">todoComments</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+<span class="Comment">#ANCHOR: headerCheck</span>
+    <span class="Identifier">check</span> <span class="Identifier">header</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">header</span> <span class="Operator">=</span> <span class="LongStringLit">&quot;&quot;&quot;# Copyright 2026 Example Authors
+# SPDX-License-Identifier: MIT
+&quot;&quot;&quot;</span>
+        <span class="Identifier">findingMsg</span> <span class="Operator">=</span> <span class="StringLit">&quot;missing or incorrect license header&quot;</span>
+<span class="Comment">#ANCHOR_END: headerCheck</span>
 <span class="Comment">#ANCHOR: patternsCheck</span>
     <span class="Identifier">check</span> <span class="Identifier">patterns</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
@@ -151,7 +160,7 @@ $ ./linter dir/s*.nim     # or a glob pattern</pre><p>Full docs are at <a class=
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-04 15:12:07 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-04 17:49:53 UTC</small>
       </div>
     </div>
   </div>
