@@ -34,15 +34,14 @@ Targets:
   Targets narrow the config's `sources` and respect global and step-level
   `ignoredPatterns`. Files outside `sources` are skipped with a notice.
   Quote glob patterns so the shell does not expand them first.
-  Fully skipped files are reported on stdout; --verbose also names skipped steps.
+  Fully skipped files are reported for targeted or verbose runs.
+  --verbose also names skipped steps.
 
   Glob patterns are always written in UNIX form, with `/` as the separator, even
   on Windows.
 
 Options:
-  -f, --format=text       human-readable report (default)
-  -f, --format=github     GitHub Actions workflow commands, for inline
-                          annotations on a pull request
+      --github-annotations  emit GitHub annotations in addition to the report
   -s, --semantic          run semantic checks in addition to ordinary checks
   -v, --verbose           report progress and skipped steps per file
   -h, --help              show this message and exit
@@ -60,13 +59,9 @@ type
     path*: string ## A file or a glob pattern.
     lines*: seq[tuple[first, last: int]] ## Empty means the whole file.
 
-  Format* {.pure.} = enum ## Output encoding for findings and run summaries.
-    text
-    github
-
   Options* = object ## Everything the command line can say.
     targets*: seq[Target]
-    format*: Format ## `text` or `github`.
+    githubAnnotations*: bool ## Emit GitHub annotations as well as readable output.
     help*: bool ## `--help` or `-h` was given.
     semantic*: bool ## Enable semantic checks for this run.
     verbose*: bool ## Report per-file progress as it happens.
@@ -119,7 +114,7 @@ proc parseTarget*(arg: string): Target =
       Target(path: path, lines: ranges)
 
 proc parseOptions*(args: seq[string]): Options =
-  ## Parses the command line. Accepts `--format=github` and `--format:github`.
+  ## Parses targets and optional semantic, annotation, and progress flags.
 
   for kind, key, val in getopt(args):
     case kind
@@ -129,8 +124,8 @@ proc parseOptions*(args: seq[string]): Options =
       result.targets.add(parseTarget(key))
     of cmdShortOption, cmdLongOption:
       case key
-      of "format", "f":
-        result.format = parseEnum[Format](val)
+      of "github-annotations":
+        result.githubAnnotations = true
       of "semantic", "s":
         result.semantic = true
       of "verbose", "v":
