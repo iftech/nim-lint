@@ -13,4 +13,4 @@ jobs:
         with:
           fetch-depth: 0
       - name: Run Lint
-        uses: iftech/nim-lint@feature/comments
+        uses: iftech/nim-lint@v1
