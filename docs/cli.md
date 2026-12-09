@@ -16,11 +16,43 @@ src/foo.nim    hints: 1, errors: 1
 [Check naming][constNames][error][src/foo.nim:4:2] constant `answer` should start with `k`
 ---
 hints: 1, errors: 1
+files checked: 2, checks run: 4, checks skipped: 0, incomplete files: 0
 ```
 
-Each file's summary and findings are printed and flushed as soon as checking that file finishes, so completed results remain visible if a later check crashes. Overall totals are printed only when the run finishes. Each file has a summary followed by its findings. Finding lines carry the step label, check name, severity, position, and message. `OK` means no findings remain after suppression and requested line filtering. If enabled semantic checks cannot run because no typed tree is available, the summary says `INCOMPLETE` (or appends `(INCOMPLETE)` to its counts), not `OK`. Analysis warnings still need attention even when a partial tree is available. The final summary after `---` totals all findings.
+Each file's summary and findings are printed and flushed as soon as checking that file finishes, so completed results remain visible if a later check crashes. Overall totals are printed only when the run finishes. Each file has a summary followed by its findings. Finding lines carry the step label, check name, severity, position, and message. `OK` means no findings remain after suppression and requested line filtering. If enabled semantic checks cannot run because no typed tree is available, the summary says `INCOMPLETE` (or appends `(INCOMPLETE)` to its counts), not `OK`. Analysis warnings still need attention even when a partial tree is available. The final summary after `---` totals all findings and always includes files checked, checks run, checks skipped, and incomplete files, including zero counts. These are the same counters as in the structured report: checks count per-file invocations, not distinct configured checks. Skipped checks include ignores, parse failures, and disabled or unavailable semantic checks; incomplete files are those whose enabled semantic checks lacked a typed tree.
 
-### Colored output
+## Structured JSONL reports
+
+Pass `--report:PATH` to write a JSON Lines report in addition to the readable output (and any requested GitHub annotations):
+
+```shell
+./linter --report:lint-report.jsonl src/foo.nim
+```
+
+The parent directory must already exist. The destination is truncated at the start of each run, then appended to as files finish. Report write failures fail the command rather than silently dropping the report.
+
+Each physical line is a JSON object with `schemaVersion: 1` and an explicit `type`. Finding records are written and flushed after each completed file; a single summary record is written last:
+
+```json
+{"type":"finding","schemaVersion":1,"file":"src/foo.nim","step":"Naming","check":"constNames","severity":"error","line":7,"column":3,"message":"Expected prefix k"}
+{"type":"summary","schemaVersion":1,"complete":true,"exitCode":1,"hints":0,"errors":1,"filesChecked":1,"incompleteFiles":0,"checksRun":2,"checksSkipped":0}
+```
+
+Finding records contain `file`, `step`, `check`, `severity` (`hint` or `error`), `line`, `column`, and `message`. Positions are one-based, with unavailable positions represented as 1. File paths are as selected by the runner, relative to the runtime working directory unless an absolute target was used. Messages contain the original text, encoded as JSON strings (including escaped newlines). Findings respect suppression, ignores, and requested line ranges, just like readable output.
+
+Summary fields:
+
+- `complete`: whether the runner reached its normal end, including a handled parse failure or no matching sources. This does not imply success or availability of all semantic checks.
+- `exitCode`: the linter exit code.
+- `hints`, `errors`: finding totals for completed files; their sum is the number of finding records.
+- `filesChecked`: files with completed reports, including parse failures and files without findings. Ignored and outside-sources files are excluded.
+- `incompleteFiles`: completed files whose enabled semantic checks could not run because no typed tree was available.
+- `checksRun`: check invocations started, including a crashing invocation. Each check counts separately for each file, even if suppression or line filtering hides all its findings.
+- `checksSkipped`: check invocations skipped for selected in-scope files because of global/step ignores, parse failures, disabled semantic checks, or an unavailable typed tree. Files outside `sources` are excluded. Checks not reached after a crash are not counted.
+
+A crashing check writes a summary with `complete: false` and `exitCode: 4`; findings from the crashing file are not included. If termination bypasses error handling, there is no summary. An empty file or missing final summary therefore means interruption, not success. Consumers must validate each record's schema version and type, require exactly one summary as the final record, and must not interpret a partial report as a successful run. A report may be absent or contain a truncated line if the process cannot start or writing is interrupted. Compiler diagnostics and progress remain on stderr, not in this report.
+
+## Colored output
 
 On a terminal, `OK` is green and `INCOMPLETE` is yellow. Output redirected to a file or pipe stays plain. These environment variables disable color:
 
@@ -29,7 +61,7 @@ On a terminal, `OK` is green and `INCOMPLETE` is yellow. Output redirected to a 
 
 Neither variable forces color on when output is redirected.
 
-### Exit codes
+## Exit codes
 
 The exit code tells you what happened:
 

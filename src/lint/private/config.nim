@@ -244,5 +244,5 @@ macro runLint*(body: untyped): untyped =
 
       run(
         `configId`, options.targets, options.githubAnnotations, options.semantic,
-        options.verbose,
+        options.verbose, options.reportPath,
       )

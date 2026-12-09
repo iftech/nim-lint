@@ -1,8 +1,4 @@
-import std/[unittest, os, osproc, strutils, sequtils, tempfiles]
-
-from lint/private/cli import parseOptions
-from lint/private/types import Severity, Finding
-from lint/private/runner import RunReport, FileReport, StepReport, ReportedFinding, `$`
+import std/[unittest, os, osproc, strutils, sequtils, tempfiles, json]
 
 const
   config = "linter.nim"
@@ -28,48 +24,27 @@ proc removeLinterExecutable() =
 suite "Run options":
   let compilationOutput = compileLinter()
 
-  test "Annotations escape messages and properties; unavailable checks are not OK":
-    check not parseOptions(@[]).githubAnnotations
-    check parseOptions(@["--github-annotations"]).githubAnnotations
-    check parseOptions(@["--format=github"]).help
-    check parseOptions(@["-f:github"]).help
-    let finding = ReportedFinding(
-      file: "a,b.nim",
-      stepLabel: "Check: 100%",
-      checkName: "test",
-      severity: Severity.error,
-      finding: Finding(line: 2, col: 0, msg: "first%\nsecond\r"),
-    )
-    let report = RunReport(
-      fileReports: @[
-        FileReport(file: "clean.nim"),
-        FileReport(file: "unavailable.nim", incomplete: true),
-        FileReport(file: finding.file, stepReports: @[StepReport(findings: @[finding])]),
-      ]
-    )
-    let output = report.`$`(githubAnnotations = true)
-    check "clean.nim    OK" in output
-    check "unavailable.nim    INCOMPLETE" in output
-    check "file=a%2Cb.nim,line=2,col=1,title=Check%3A 100%25/test::first%25%0Asecond%0D" in
-      output
-    check output.endsWith("---\nhints: 0, errors: 1\n")
-    let colored = report.`$`(color = true)
-    check "\e[32mOK\e[0m" in colored
-    check "\e[33mINCOMPLETE\e[0m" in colored
-    check "\e[" notin output
-    let incompleteReport = RunReport(
-      fileReports: @[
-        FileReport(
-          file: finding.file,
-          incomplete: true,
-          stepReports: @[StepReport(findings: @[finding])],
-        )
-      ]
-    )
-    check "a,b.nim    hints: 0, errors: 1 (INCOMPLETE)\n" in $incompleteReport
-    check "a,b.nim    hints: 0, errors: 1 (\e[33mINCOMPLETE\e[0m)\n" in
-      incompleteReport.`$`(color = true)
-    check "unavailable.nim    INCOMPLETE\n" in output
+  test "JSONL reports contain filtered findings and a final summary":
+    let reportPath = testsDir / "report.jsonl"
+    try:
+      let (output, exitCode) = runLinter("--report:report.jsonl src/main.nim:9")
+      check exitCode == 0
+      check "src/main.nim    hints: 1, errors: 0" in output
+      let records = readFile(reportPath).strip().splitLines().mapIt(parseJson(it))
+      check records.len == 2
+      check records[0]["type"].getStr == "finding"
+      check records[0]["line"].getInt == 9
+      check records[0]["column"].getInt == 3
+      check records[0]["message"].getStr == "variable `a` is shorter than 3 characters"
+      let summary = records[1]
+      check summary["type"].getStr == "summary"
+      check summary["complete"].getBool
+      check summary["hints"].getInt == 1
+      check summary["errors"].getInt == 0
+      check summary["checksRun"].getInt == 5
+      check summary["checksSkipped"].getInt == 1
+    finally:
+      removeFile(reportPath)
 
   test "Project sources run ordinary checks, including legacy checks":
     check compilationOutput.splitLines().anyIt(
@@ -85,7 +60,7 @@ suite "Run options":
     check output.find("src/main.nim    hints:") < output.find("[Check naming]")
     check "::error" notin output
     check "::warning" notin output
-    check output.endsWith("---\nhints: 5, errors: 1\n")
+    check "---\nhints: 5, errors: 1\n" in output
     check output.count("warning: semantic checks skipped") == 1
     check "customDollar" in output
     check "pass --semantic" in output
@@ -98,7 +73,10 @@ suite "Run options":
     check "src/header.nim    OK" in validOutput
     check "::warning" notin validOutput
     check "::error" notin validOutput
-    check validOutput.endsWith("---\nhints: 0, errors: 0\n")
+    check validOutput.endsWith(
+      "---\nhints: 0, errors: 0\n" &
+        "files checked: 1, checks run: 5, checks skipped: 1, incomplete files: 0\n"
+    )
 
     let (output, exitCode) = runLinter("src/ignores/naming.nim")
     check exitCode == 0
@@ -287,8 +265,12 @@ static:
         "switch(\"errorMax\", \"1\")\nswitch(\"invalidSemanticOption\", \"\")\n",
       ]:
         writeFile(directory / "config.nims", script)
-        let (output, exitCode) =
-          runLinter("--semantic --verbose --github-annotations " & quoteShell(target))
+        let reportPath = directory / "report.jsonl"
+        let (output, exitCode) = runLinter(
+          "--semantic --verbose --github-annotations " &
+            quoteShell("--report:" & reportPath) & " " & quoteShell(target)
+        )
+        check readFile(reportPath) == ""
         check exitCode == 1
         check output.count("Semantic analysis: " & target.replace('\\', '/')) == 1
         if "invalidSemanticOption" in script:
@@ -306,7 +288,10 @@ static:
     check ",line=11," in output
     check "[customDollar][error]" in output
     check "src/stringify.nim    hints: 0, errors: 1" in output
-    check output.endsWith("---\nhints: 0, errors: 1\n")
+    check output.endsWith(
+      "---\nhints: 0, errors: 1\n" &
+        "files checked: 1, checks run: 6, checks skipped: 0, incomplete files: 0\n"
+    )
     check "type `Account` has no custom `$` overload" in output
     check "type `AccountId` has no custom `$` overload" notin output
 

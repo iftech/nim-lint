@@ -42,6 +42,7 @@ Targets:
 
 Options:
       --github-annotations  emit GitHub annotations in addition to the report
+      --report:PATH       write a structured JSONL report to PATH
   -s, --semantic          run semantic checks in addition to ordinary checks
   -v, --verbose           report progress and skipped steps per file
   -h, --help              show this message and exit
@@ -66,6 +67,7 @@ type
   Options* = object ## Everything the command line can say.
     targets*: seq[Target]
     githubAnnotations*: bool ## Emit GitHub annotations as well as readable output.
+    reportPath*: string ## Optional destination for a structured JSONL report.
     help*: bool ## `--help` or `-h` was given.
     semantic*: bool ## Enable semantic checks for this run.
     verbose*: bool ## Report per-file progress as it happens.
@@ -118,7 +120,7 @@ proc parseTarget*(arg: string): Target =
       Target(path: path, lines: ranges)
 
 proc parseOptions*(args: seq[string]): Options =
-  ## Parses targets and optional semantic, annotation, and progress flags.
+  ## Parses targets, the report path, and optional run flags.
 
   for kind, key, val in getopt(args):
     case kind
@@ -130,6 +132,11 @@ proc parseOptions*(args: seq[string]): Options =
       case key
       of "github-annotations":
         result.githubAnnotations = true
+      of "report":
+        if len(val) == 0:
+          result.help = true
+        else:
+          result.reportPath = val
       of "semantic", "s":
         result.semantic = true
       of "verbose", "v":
