@@ -68,7 +68,7 @@ The exit code tells you what happened:
 | Exit code | Meaning                                                                                  |
 | --------- | ---------------------------------------------------------------------------------------- |
 | 0         | No errors. Hints may still have been reported.                                           |
-| 1         | At least one finding was reported as an error.                                           |
+| 1         | At least one finding was reported as an error, or a CLI option was invalid.                                           |
 | 2         | A source file could not be parsed.                                                       |
 | 3         | Nothing to lint: no file matched the config's `sources` or the arguments.               |
 | 4         | A check raised an exception. This is a bug in the check, not in your code.               |

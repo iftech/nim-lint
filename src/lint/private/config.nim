@@ -238,6 +238,11 @@ macro runLint*(body: untyped): untyped =
           Config(sources: `sourcesId`, ignoredPatterns: `ignoredId`, steps: `stepsId`)
         options = parseOptions(commandLineParams())
 
+      if len(options.error) > 0:
+        stderr.writeLine(options.error)
+        stderr.write helpText
+        quit(1)
+
       if options.help:
         stdout.write helpText
         quit(0)

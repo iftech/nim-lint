@@ -53,7 +53,7 @@ Color:
 
 Exit codes:
   0  no errors; hints may still have been reported
-  1  at least one finding was reported as an error
+  1  at least one error finding, or an invalid CLI option
   2  a source file could not be parsed
   3  nothing to lint: no file matched the sources or the targets
   4  a check raised an exception
@@ -69,6 +69,7 @@ type
     githubAnnotations*: bool ## Emit GitHub annotations as well as readable output.
     reportPath*: string ## Optional destination for a structured JSONL report.
     help*: bool ## `--help` or `-h` was given.
+    error*: string ## Invalid option or missing option value.
     semantic*: bool ## Enable semantic checks for this run.
     verbose*: bool ## Report per-file progress as it happens.
 
@@ -134,7 +135,7 @@ proc parseOptions*(args: seq[string]): Options =
         result.githubAnnotations = true
       of "report":
         if len(val) == 0:
-          result.help = true
+          result.error = "--report requires a path"
         else:
           result.reportPath = val
       of "semantic", "s":
@@ -144,8 +145,7 @@ proc parseOptions*(args: seq[string]): Options =
       of "help", "h":
         result.help = true
       else:
-        # show help message if invalid args are passed
-        result.help = true
+        result.error = "unknown option: " & key
 
 proc inRanges*(line: int, ranges: seq[tuple[first, last: int]]): bool =
   ## True when `line` falls in any of `ranges`. An empty list matches everything.

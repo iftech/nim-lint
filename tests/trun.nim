@@ -24,6 +24,16 @@ proc removeLinterExecutable() =
 suite "Run options":
   let compilationOutput = compileLinter()
 
+  test "Invalid options fail while explicit help succeeds":
+    for args in ["--unknown-option", "--report", "--format=github"]:
+      let (output, exitCode) = runLinter(args)
+      check exitCode == 1
+      check "Usage:" in output
+      check "---" notin output
+    let (output, exitCode) = runLinter("--help")
+    check exitCode == 0
+    check "Usage:" in output
+
   test "JSONL reports contain filtered findings and a final summary":
     let reportPath = testsDir / "report.jsonl"
     try:
