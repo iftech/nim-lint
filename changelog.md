@@ -7,7 +7,7 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
-## 1.3.0 (Unreleased)
+## 1.3.0 (December 9, 2026)
 
 - `[+]` Show per-file elapsed time and total run time, measured with a monotonic clock. Include total milliseconds in JSONL reports and PR summaries.
 - `[!]` Replace `--format` / `-f` with additive `--github-annotations`; human-readable output is always printed. GitHub Action annotations are opt-in through the `github-annotations` input (default `false`).
