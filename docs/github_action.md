@@ -87,7 +87,7 @@ What the action does:
   Your project does not need `lint` in its own `.nimble`.
 
 2. Compiles your config, caching the binary.
-3. Diffs the pull request against its base commit and passes the changed files to the executable.
+3. Diffs the pull request against its base commit and passes the changed files to the executable with `--github-annotations`. Human-readable per-file reports and overall totals are always printed; annotations are emitted in addition.
 
 The compiled binary is cached under a key derived from the config file, the linters it imports, your dependency manifests, and the Nim version.
 

@@ -172,7 +172,7 @@ Semantic diagnostics and unavailable-tree warnings do not themselves change the 
 6. When semantic mode is enabled and a file has applicable semantic checks, the compiler resolves the file's configuration and analyzes its import closure. The resulting typed tree is reused by all semantic checks for that file. Diagnostics are reported without disabling the file's ordinary checks.
 7. The runner runs applicable steps and checks in declaration order, supplying each check's inputs and settings. Semantic checks use the available full or partial typed tree; unavailable inputs are reported explicitly.
 8. The runner attributes findings to their file, step, and check, and applies the configured severity. It filters findings by requested line ranges and `#nolint` suppression.
-9. The runner assembles the reports, presents the results and any analysis warnings, and exits with the appropriate status.
+9. The runner prints a readable report with a summary for each checked file, its findings, and overall totals. `--github-annotations` adds annotation commands without replacing the report. Globally ignored files and files ignored by every step are reported only in targeted or verbose runs. The runner presents analysis warnings and exits with the appropriate status.
 
 The compiler may read and parse files as part of semantic analysis. Reusing the runner's parsed AST across checks does not imply that the compiler can reuse that same tree or avoid its own parsing.
 

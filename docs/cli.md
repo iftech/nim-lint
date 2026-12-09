@@ -10,12 +10,26 @@ nim c -d:release linter.nim
 The output you get looks like this:
 
 ```
+src/clean.nim    OK
+src/foo.nim    hints: 1, errors: 1
 [Check naming][varNames][hint][src/foo.nim:7:2] variable `ok` is shorter than 3 characters
 [Check naming][constNames][error][src/foo.nim:4:2] constant `answer` should start with `k`
+---
 hints: 1, errors: 1
 ```
 
-Each line carries the step label, the check name, the severity, the position, and the message. The last line summarises the run.
+Each file's summary and findings are printed and flushed as soon as checking that file finishes, so completed results remain visible if a later check crashes. Overall totals are printed only when the run finishes. Each file has a summary followed by its findings. Finding lines carry the step label, check name, severity, position, and message. `OK` means no findings remain after suppression and requested line filtering. If enabled semantic checks cannot run because no typed tree is available, the summary says `INCOMPLETE` (or appends `(INCOMPLETE)` to its counts), not `OK`. Analysis warnings still need attention even when a partial tree is available. The final summary after `---` totals all findings.
+
+### Colored output
+
+On a terminal, `OK` is green and `INCOMPLETE` is yellow. Output redirected to a file or pipe stays plain. These environment variables disable color:
+
+- `NO_COLOR`: color is disabled whenever this variable is set, even to an empty value.
+- `TERM`: color is disabled when its value is `dumb`.
+
+Neither variable forces color on when output is redirected.
+
+### Exit codes
 
 The exit code tells you what happened:
 
@@ -77,9 +91,9 @@ Line ranges and `#nolint` filter check findings, not compiler diagnostics or not
 
 ## Linting a subset
 
-Arguments narrow `sources` and respect global and step-level `ignoredPatterns`. A target cannot expand the configured scope: files outside `sources` are reported on stdout as `Skipped: <file> (outside configured sources)` and are not parsed or checked. A run containing only skipped files succeeds with no findings. Files ignored globally are reported on stdout as `Skipped: <file> (ignored by config)`. If every step ignores a file, Lint reports `Skipped: <file> (no applicable steps)` instead. These files are not parsed or semantically analyzed.
+Arguments narrow `sources` and respect global and step-level `ignoredPatterns`. A target cannot expand the configured scope: files outside `sources` are reported on stdout as `Skipped: <file> (outside configured sources)` and are not parsed or checked. A run containing only skipped files succeeds with no findings. Files ignored globally or by every step are not parsed or semantically analyzed. In targeted runs, they are reported on stdout as `Skipped: <file> (ignored by config)` or `Skipped: <file> (no applicable steps)`. In runs without targets, these notices are silent unless `--verbose` is present.
 
-When only some steps ignore a file, the remaining steps run without a skip notice by default. With `--verbose`, each ignored step is reported on stdout as `Skipped step: [<label>] <file> (ignored)`. Skip notices are also emitted with `--format=github`; they are plain text, not finding annotations.
+When only some steps ignore a file, the remaining steps run without a skip notice by default. With `--verbose`, each ignored step is reported on stdout as `Skipped step: [<label>] <file> (ignored)`. Skip notices are plain text, not finding annotations.
 
 ```shell
 ./linter src/foo.nim                 # one file
@@ -101,10 +115,12 @@ Append `:line` or `:start-end` to a file path to report only findings on those l
 
 This is useful when you want to check a change without being told about everything that was already wrong in the file.
 
-## GitHub Actions output
+## GitHub annotations
 
-`--format=github` (or `-f:github`) emits GitHub Actions workflow commands instead of the human-readable report, so findings appear as inline annotations on a pull request:
+Human-readable output is always printed. Pass `--github-annotations` to additionally emit GitHub Actions workflow commands so findings can appear as source annotations:
 
 ```shell
-./linter --format=github src/foo.nim
+./linter --github-annotations src/foo.nim
 ```
+
+Annotations are disabled by default. When enabled, GitHub may also display their messages in the log alongside the readable findings. Hints become warning annotations; errors become error annotations. Per-file and overall counts count findings once, regardless of annotations. The old `--format` option and `-f` alias are no longer supported.
