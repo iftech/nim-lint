@@ -46,6 +46,10 @@ Options:
   -v, --verbose           report progress and skipped steps per file
   -h, --help              show this message and exit
 
+Color:
+  Status labels use color only when stdout is a terminal.
+  Set NO_COLOR (even empty) or TERM=dumb to disable color.
+
 Exit codes:
   0  no errors; hints may still have been reported
   1  at least one finding was reported as an error
