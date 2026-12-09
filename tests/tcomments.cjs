@@ -15,7 +15,7 @@ const finding = (file, line, message = 'Use `k` prefix\nsecond line') => ({
 });
 const summary = (errors, complete = true) => ({
   type: 'summary', schemaVersion: 1, complete, exitCode: complete ? 1 : 4,
-  hints: 0, errors, filesChecked: 2, incompleteFiles: 1, checksRun: 10, checksSkipped: 2,
+  hints: 0, errors, filesChecked: 2, incompleteFiles: 1, checksRun: 10, checksSkipped: 2, elapsedMs: 42,
 });
 
 async function main() {
@@ -79,6 +79,7 @@ async function main() {
   assert.match(summaries[0].body, /errors: 5/);
   assert.ok(summaries[0].body.includes('![Lint: Run failed](https://img.shields.io/badge/Lint-Run_failed-red)'));
   assert.match(summaries[0].body, /incomplete files: 1/);
+  assert.match(summaries[0].body, /Total time: 42 ms/);
   assert.doesNotMatch(summaries[0].body, /Exit code|commentable diff lines/);
   const initialWrites = writes;
   reviews[0].isResolved = true; // Resolution must not affect duplicate detection.

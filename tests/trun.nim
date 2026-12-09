@@ -53,6 +53,8 @@ suite "Run options":
       check summary["errors"].getInt == 0
       check summary["checksRun"].getInt == 5
       check summary["checksSkipped"].getInt == 1
+      check summary["elapsedMs"].getInt >= 0
+      check output.endsWith("total time: " & $summary["elapsedMs"].getInt & " ms\n")
     finally:
       removeFile(reportPath)
 
@@ -80,13 +82,16 @@ suite "Run options":
     let (validOutput, validCode) = runLinter("src/header.nim")
     check validCode == 0
     check "missing or incorrect license header" notin validOutput
-    check "src/header.nim    OK" in validOutput
+    check "src/header.nim    OK (" in validOutput
+    let fileSummary =
+      validOutput.splitLines().filterIt(it.startsWith("src/header.nim"))[0]
+    check fileSummary.endsWith(" ms)")
+    check parseInt(fileSummary.split('(')[^1].split(' ')[0]) >= 0
     check "::warning" notin validOutput
     check "::error" notin validOutput
-    check validOutput.endsWith(
-      "---\nhints: 0, errors: 0\n" &
-        "files checked: 1, checks run: 5, checks skipped: 1, incomplete files: 0\n"
-    )
+    check "---\nhints: 0, errors: 0\n" &
+      "files checked: 1, checks run: 5, checks skipped: 1, incomplete files: 0\n" in
+      validOutput
 
     let (output, exitCode) = runLinter("src/ignores/naming.nim")
     check exitCode == 0
@@ -298,10 +303,9 @@ static:
     check ",line=11," in output
     check "[customDollar][error]" in output
     check "src/stringify.nim    hints: 0, errors: 1" in output
-    check output.endsWith(
-      "---\nhints: 0, errors: 1\n" &
-        "files checked: 1, checks run: 6, checks skipped: 0, incomplete files: 0\n"
-    )
+    check "---\nhints: 0, errors: 1\n" &
+      "files checked: 1, checks run: 6, checks skipped: 0, incomplete files: 0\n" in
+      output
     check "type `Account` has no custom `$` overload" in output
     check "type `AccountId` has no custom `$` overload" notin output
 

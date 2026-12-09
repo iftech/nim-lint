@@ -26,7 +26,7 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       } else if (record.type === 'summary') {
         if (typeof record.complete !== 'boolean' ||
             !Number.isInteger(record.exitCode) || record.exitCode < 0 || record.exitCode > 4 ||
-            !['hints', 'errors', 'filesChecked', 'incompleteFiles', 'checksRun', 'checksSkipped']
+            !['hints', 'errors', 'filesChecked', 'incompleteFiles', 'checksRun', 'checksSkipped', 'elapsedMs']
               .every(key => Number.isSafeInteger(record[key]) && record[key] >= 0)) throw new Error('Invalid summary');
         summary = record;
       } else {
@@ -101,7 +101,8 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
     const body = `${summaryMarker}\n${badge}\n\n` +
       `Hints: ${summary.hints}, errors: ${summary.errors}\n\n` +
       `Files checked: ${summary.filesChecked}, checks run: ${summary.checksRun}, ` +
-      `checks skipped: ${summary.checksSkipped}, incomplete files: ${summary.incompleteFiles}` +
+      `checks skipped: ${summary.checksSkipped}, incomplete files: ${summary.incompleteFiles}\n\n` +
+      `Total time: ${summary.elapsedMs} ms` +
       (summary.complete ? '' : '\n\nThe run stopped early; totals cover completed files only.');
     const comments = await github.paginate(github.rest.issues.listComments, {
       ...repository, issue_number: pr.number, per_page: 100,

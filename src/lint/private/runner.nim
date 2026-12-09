@@ -8,7 +8,11 @@
 
 ## The runner: walks sources, parses files, runs steps, assembles reports.
 
-import std/[algorithm, os, strformat, strutils, tables, sequtils, terminal, json]
+import
+  std/[
+    algorithm, os, strformat, strutils, tables, sequtils, terminal, json, monotimes,
+    times,
+  ]
 
 import glob
 
@@ -41,9 +45,11 @@ type
     file*: string
     stepReports*: seq[StepReport]
     incomplete*: bool ## Some enabled checks could not run for this file.
+    elapsed*: Duration ## Time spent parsing, analyzing, and checking this file.
 
   RunReport* = object ## Ordered file reports collected during a run.
     fileReports*: seq[FileReport]
+    elapsed*: Duration ## Total elapsed run time, including source discovery.
     checksRun*: int ## Check invocations started, including a crashing invocation.
     checksSkipped*: int ## Check invocations skipped for selected in-scope files.
 
@@ -163,9 +169,9 @@ proc renderFileReport(
       else:
         renderStatusLabel("OK", color, fgGreen)
 
-  result.add(report.file & "    " & summary)
-
-  result.add("\n")
+  result.add(
+    report.file & "    " & summary & &" ({report.elapsed.inMilliseconds} ms)\n"
+  )
 
   for stepReport in report.stepReports:
     for finding in stepReport.findings:
@@ -189,6 +195,7 @@ proc renderTotals(report: RunReport): string =
   result.add(
     &"files checked: {len(report.fileReports)}, checks run: {report.checksRun}, checks skipped: {report.checksSkipped}, incomplete files: {totals.incompleteFiles}\n"
   )
+  result.add(&"total time: {report.elapsed.inMilliseconds} ms\n")
 
 proc `$`*(report: RunReport, githubAnnotations = false, color = false): string =
   ## Renders per-file findings and totals, optionally adding GitHub annotations.
@@ -240,6 +247,7 @@ proc writeSummary(reportFile: File, report: RunReport, complete: bool, exitCode:
       "incompleteFiles": totals.incompleteFiles,
       "checksRun": report.checksRun,
       "checksSkipped": report.checksSkipped,
+      "elapsedMs": report.elapsed.inMilliseconds,
     }
 
   reportFile.writeLine($record)
@@ -268,6 +276,7 @@ proc run*(
   ##
   ## `targets` narrow the config's sources; they cannot expand the scope.
 
+  let runStarted = getMonoTime()
   var
     exitCode = ExitMode.emClean
     report = RunReport()
@@ -291,6 +300,7 @@ proc run*(
 
   if len(files) == 0:
     stderr.writeLine("no sources to lint")
+    report.elapsed = getMonoTime() - runStarted
     reportFile.writeSummary(
       report, complete = true, exitCode = ord(ExitMode.emNoSources)
     )
@@ -340,6 +350,7 @@ proc run*(
         stdout.writeLine("Skipped: " & file & " (no applicable steps)")
       continue
 
+    let fileStarted = getMonoTime()
     let fileRanges = rangesByPath.getOrDefault(normalizedPath(absolutePath(file)))
     var
       fileReport = FileReport(file: file)
@@ -427,6 +438,7 @@ proc run*(
             stderr.writeLine(
               &"check error: [{step.label}][{check.name}] {file}: {e.msg}"
             )
+            report.elapsed = getMonoTime() - runStarted
             reportFile.writeSummary(
               report, complete = false, exitCode = ord(ExitMode.emCheckError)
             )
@@ -447,11 +459,13 @@ proc run*(
             )
         fileReport.stepReports.add(stepReport)
 
+    fileReport.elapsed = getMonoTime() - fileStarted
     report.fileReports.add(fileReport)
     stdout.write(renderFileReport(fileReport, githubAnnotations, color))
     stdout.flushFile()
     reportFile.writeFindings(fileReport)
 
+  report.elapsed = getMonoTime() - runStarted
   stdout.write(renderTotals(report))
 
   let mode = report.exitMode

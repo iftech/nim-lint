@@ -9,6 +9,7 @@
 
 ## 1.3.0 (Unreleased)
 
+- `[+]` Show per-file elapsed time and total run time, measured with a monotonic clock. Include total milliseconds in JSONL reports and PR summaries.
 - `[!]` Replace `--format` / `-f` with additive `--github-annotations`; human-readable output is always printed. GitHub Action annotations are opt-in through the `github-annotations` input (default `false`).
 - `[+]` Report per-file `OK`, finding counts, or `INCOMPLETE`, followed by overall totals. Color terminal statuses unless `NO_COLOR` is set or `TERM=dumb`.
 - `[+]` Include files checked, checks run, checks skipped, and incomplete files in the human-readable summary, using the same counters as the JSONL report.
