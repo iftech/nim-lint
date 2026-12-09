@@ -72,19 +72,24 @@
   emCheckError = 4">ExitMode</a></li>
 <li><a class="reference" href="#FileReport" title="FileReport = object
   file*: string
-  stepReports*: seq[StepReport]">FileReport</a></li>
-<li><a class="reference" href="#FindingTag" title="FindingTag = object
+  stepReports*: seq[StepReport]
+  incomplete*: bool          ## Some enabled checks could not run for this file.
+  elapsed*: Duration         ## Time spent parsing, analyzing, and checking this file.">FileReport</a></li>
+<li><a class="reference" href="#ParseFailure" title="ParseFailure = object of CatchableError">ParseFailure</a></li>
+<li><a class="reference" href="#ReportedFinding" title="ReportedFinding = object
   severity*: Severity
   stepLabel*: string
   checkName*: string
   file*: string
-  finding*: Finding">FindingTag</a></li>
-<li><a class="reference" href="#ParseFailure" title="ParseFailure = object of CatchableError">ParseFailure</a></li>
+  finding*: Finding">ReportedFinding</a></li>
 <li><a class="reference" href="#RunReport" title="RunReport = object
-  fileReports*: seq[FileReport]">RunReport</a></li>
+  fileReports*: seq[FileReport]
+  elapsed*: Duration         ## Total elapsed run time, including source discovery.
+  checksRun*: int            ## Check invocations started, including a crashing invocation.
+  checksSkipped*: int        ## Check invocations skipped for selected in-scope files.">RunReport</a></li>
 <li><a class="reference" href="#StepReport" title="StepReport = object
   label*: string
-  findings*: seq[FindingTag]">StepReport</a></li>
+  findings*: seq[ReportedFinding]">StepReport</a></li>
 
     </ul>
   </details>
@@ -94,7 +99,7 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">$
-  <li><a class="reference" href="#%24%2CRunReport" title="`$`(report: RunReport; format = Format.text): string">`$`(report: RunReport; format = Format.text): string</a></li>
+  <li><a class="reference" href="#%24%2CRunReport" title="`$`(report: RunReport; githubAnnotations = false; color = false): string">`$`(report: RunReport; githubAnnotations = false; color = false): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">exitMode
@@ -102,9 +107,9 @@
 
 </ul>
 <ul class="simple nested-toc-section">run
-  <li><a class="reference" href="#run%2CConfig%2Cseq%5BTarget%5D" title="run(config: Config; targets: seq[Target] = @[]; format = Format.text;
-    semantic = false; verbose = false)">run(config: Config; targets: seq[Target] = @[]; format = Format.text;
-    semantic = false; verbose = false)</a></li>
+  <li><a class="reference" href="#run%2CConfig%2Cseq%5BTarget%5D%2Cstring" title="run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
+    semantic = false; verbose = false; reportPath = &quot;&quot;)">run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
+    semantic = false; verbose = false; reportPath = &quot;&quot;)</a></li>
 
 </ul>
 
@@ -138,35 +143,22 @@
   <dd>
     
     Process exit codes for completed or interrupted runs.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L22" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L22" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L26" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L26" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 <div id="FileReport">
   <dt><pre><a href="#FileReport"><span class="Identifier">FileReport</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">file</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">stepReports</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#StepReport"><span class="Identifier">StepReport</span></a><span class="Other">]</span></pre></dt>
+  <span class="Identifier">stepReports</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#StepReport"><span class="Identifier">StepReport</span></a><span class="Other">]</span>
+  <span class="Identifier">incomplete</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>          <span class="Comment">## Some enabled checks could not run for this file.</span>
+  <span class="Identifier">elapsed</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Duration</span>         <span class="Comment">## Time spent parsing, analyzing, and checking this file.</span></pre></dt>
   <dd>
     
     Ordered step reports for a selected file.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L40" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L40" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
-
-  </dd>
-</div>
-<div id="FindingTag">
-  <dt><pre><a href="#FindingTag"><span class="Identifier">FindingTag</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">severity</span><span class="Operator">*</span><span class="Other">:</span> <a href="types.html#Severity"><span class="Identifier">Severity</span></a>
-  <span class="Identifier">stepLabel</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">checkName</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">file</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">finding</span><span class="Operator">*</span><span class="Other">:</span> <a href="types.html#Finding"><span class="Identifier">Finding</span></a></pre></dt>
-  <dd>
-    
-    A finding with everything the runner knows attached.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L29" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L29" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L44" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L44" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -175,31 +167,49 @@
   <dd>
     
     A parser error the runner can report.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L47" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L47" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L56" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L56" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+
+  </dd>
+</div>
+<div id="ReportedFinding">
+  <dt><pre><a href="#ReportedFinding"><span class="Identifier">ReportedFinding</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">severity</span><span class="Operator">*</span><span class="Other">:</span> <a href="types.html#Severity"><span class="Identifier">Severity</span></a>
+  <span class="Identifier">stepLabel</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
+  <span class="Identifier">checkName</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
+  <span class="Identifier">file</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
+  <span class="Identifier">finding</span><span class="Operator">*</span><span class="Other">:</span> <a href="types.html#Finding"><span class="Identifier">Finding</span></a></pre></dt>
+  <dd>
+    
+    A finding with everything the runner knows attached.
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L33" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L33" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 <div id="RunReport">
   <dt><pre><a href="#RunReport"><span class="Identifier">RunReport</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">fileReports</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#FileReport"><span class="Identifier">FileReport</span></a><span class="Other">]</span></pre></dt>
+  <span class="Identifier">fileReports</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#FileReport"><span class="Identifier">FileReport</span></a><span class="Other">]</span>
+  <span class="Identifier">elapsed</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Duration</span>         <span class="Comment">## Total elapsed run time, including source discovery.</span>
+  <span class="Identifier">checksRun</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>            <span class="Comment">## Check invocations started, including a crashing invocation.</span>
+  <span class="Identifier">checksSkipped</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>        <span class="Comment">## Check invocations skipped for selected in-scope files.</span></pre></dt>
   <dd>
     
     Ordered file reports collected during a run.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L44" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L44" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L50" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L50" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 <div id="StepReport">
   <dt><pre><a href="#StepReport"><span class="Identifier">StepReport</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">label</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">findings</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#FindingTag"><span class="Identifier">FindingTag</span></a><span class="Other">]</span></pre></dt>
+  <span class="Identifier">findings</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#ReportedFinding"><span class="Identifier">ReportedFinding</span></a><span class="Other">]</span></pre></dt>
   <dd>
     
     Findings produced by one step for one file.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L36" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L36" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L40" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L40" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -211,13 +221,13 @@
   <dl class="item">
     <div id="$-procs-all">
   <div id="$,RunReport">
-  <dt><pre><span class="Keyword">proc</span> <a href="#%24%2CRunReport"><span class="Identifier">`$`</span></a><span class="Other">(</span><span class="Identifier">report</span><span class="Other">:</span> <a href="#RunReport"><span class="Identifier">RunReport</span></a><span class="Other">;</span> <span class="Identifier">format</span> <span class="Other">=</span> <a href="cli.html#Format"><span class="Identifier">Format</span></a><span class="Other">.</span><span class="Identifier">text</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#%24%2CRunReport"><span class="Identifier">`$`</span></a><span class="Other">(</span><span class="Identifier">report</span><span class="Other">:</span> <a href="#RunReport"><span class="Identifier">RunReport</span></a><span class="Other">;</span> <span class="Identifier">githubAnnotations</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">;</span> <span class="Identifier">color</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Renders findings in the selected format, with a summary for text output.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L115" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L115" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    Renders per-file findings and totals, optionally adding GitHub annotations.
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L200" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L200" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -229,28 +239,29 @@
   <dd>
     
     Returns errors-found if a finding has error severity, otherwise clean.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L138" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L138" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L256" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L256" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 
 </div>
 <div id="run-procs-all">
-  <div id="run,Config,seq[Target]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#run%2CConfig%2Cseq%5BTarget%5D"><span class="Identifier">run</span></a><span class="Other">(</span><span class="Identifier">config</span><span class="Other">:</span> <a href="types.html#Config"><span class="Identifier">Config</span></a><span class="Other">;</span> <span class="Identifier">targets</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="cli.html#Target"><span class="Identifier">Target</span></a><span class="Other">]</span> <span class="Other">=</span> <span class="Operator">@</span><span class="Other">[</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">format</span> <span class="Other">=</span> <a href="cli.html#Format"><span class="Identifier">Format</span></a><span class="Other">.</span><span class="Identifier">text</span><span class="Other">;</span>
-         <span class="Identifier">semantic</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">;</span> <span class="Identifier">verbose</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">GlobSyntaxError</span><span class="Other">,</span>
-    <span class="Identifier">RegexError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span>
-    <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
-                     <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ExecIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span>
-                     <span class="Identifier">WriteEnvEffect</span><span class="Other">,</span> <span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="run,Config,seq[Target],string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#run%2CConfig%2Cseq%5BTarget%5D%2Cstring"><span class="Identifier">run</span></a><span class="Other">(</span><span class="Identifier">config</span><span class="Other">:</span> <a href="types.html#Config"><span class="Identifier">Config</span></a><span class="Other">;</span> <span class="Identifier">targets</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="cli.html#Target"><span class="Identifier">Target</span></a><span class="Other">]</span> <span class="Other">=</span> <span class="Operator">@</span><span class="Other">[</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">githubAnnotations</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">;</span>
+         <span class="Identifier">semantic</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">;</span> <span class="Identifier">verbose</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">;</span> <span class="Identifier">reportPath</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">IOError</span><span class="Other">,</span>
+    <span class="Identifier">GlobSyntaxError</span><span class="Other">,</span> <span class="Identifier">RegexError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
+    <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">TimeEffect</span><span class="Other">,</span> <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span>
+                               <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
+                               <span class="Identifier">ExecIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteEnvEffect</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Runs the config and exits with the code for the resulting exit mode.</p>
 <p><tt class="docutils literal"><span class="pre"><span class="Identifier">targets</span></span></tt> narrow the config's sources; they cannot expand the scope.</p>
 
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L149" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L149" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/runner.nim#L267" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/runner.nim#L267" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -266,7 +277,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 14:04:08 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-09 15:11:44 UTC</small>
       </div>
     </div>
   </div>

@@ -31,7 +31,7 @@
       Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
 <dl><dt><a name="%60%24%60" href="#%60%24%60"><span>`$`:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: proc `$`(report: RunReport; format = Format.text): string" href="private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; format = Format.text): string</a></li>
+          data-doc-search-tag="runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string" href="private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string</a></li>
           </ul></dd>
 <dt><a name="addCheck" href="#addCheck"><span>addCheck:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -80,14 +80,6 @@
 <dt><a name="Finding" href="#Finding"><span>Finding:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="types: object Finding" href="private/types.html#Finding">types: object Finding</a></li>
-          </ul></dd>
-<dt><a name="FindingTag" href="#FindingTag"><span>FindingTag:</span></a></dt><dd><ul class="simple">
-<li><a class="reference external"
-          data-doc-search-tag="runner: object FindingTag" href="private/runner.html#FindingTag">runner: object FindingTag</a></li>
-          </ul></dd>
-<dt><a name="Format" href="#Format"><span>Format:</span></a></dt><dd><ul class="simple">
-<li><a class="reference external"
-          data-doc-search-tag="cli: enum Format" href="private/cli.html#Format">cli: enum Format</a></li>
           </ul></dd>
 <dt><a name="header" href="#header"><span>header:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -139,11 +131,15 @@
 <li><a class="reference external"
           data-doc-search-tag="checks: object PatternsSettings" href="checks.html#PatternsSettings">checks: object PatternsSettings</a></li>
           </ul></dd>
+<dt><a name="ReportedFinding" href="#ReportedFinding"><span>ReportedFinding:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="runner: object ReportedFinding" href="private/runner.html#ReportedFinding">runner: object ReportedFinding</a></li>
+          </ul></dd>
 <dt><a name="run" href="#run"><span>run:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: proc run(config: Config; targets: seq[Target] = @[]; format = Format.text;
-    semantic = false; verbose = false)" href="private/runner.html#run%2CConfig%2Cseq%5BTarget%5D">runner: proc run(config: Config; targets: seq[Target] = @[]; format = Format.text;
-    semantic = false; verbose = false)</a></li>
+          data-doc-search-tag="runner: proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
+    semantic = false; verbose = false; reportPath = &quot;&quot;)" href="private/runner.html#run%2CConfig%2Cseq%5BTarget%5D%2Cstring">runner: proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
+    semantic = false; verbose = false; reportPath = &quot;&quot;)</a></li>
           </ul></dd>
 <dt><a name="runLint" href="#runLint"><span>runLint:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -197,7 +193,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 14:04:08 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-09 15:11:44 UTC</small>
       </div>
     </div>
   </div>

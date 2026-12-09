@@ -31,7 +31,7 @@
       Modules: <a href="lint.html">lint</a>, <a href="lint/private/cli.html">lint/private/cli</a>, <a href="lint/private/config.html">lint/private/config</a>, <a href="lint/private/runner.html">lint/private/runner</a>, <a href="lint/private/semanalysis.html">lint/private/semanalysis</a>, <a href="lint/private/suppress.html">lint/private/suppress</a>, <a href="lint/private/types.html">lint/private/types</a>.<br/><p /><h2>API symbols</h2>
 <dl><dt><a name="%60%24%60" href="#%60%24%60"><span>`$`:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: proc `$`(report: RunReport; format = Format.text): string" href="lint/private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; format = Format.text): string</a></li>
+          data-doc-search-tag="runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string" href="lint/private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string</a></li>
           </ul></dd>
 <dt><a name="addCheck" href="#addCheck"><span>addCheck:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -81,14 +81,6 @@
 <li><a class="reference external"
           data-doc-search-tag="types: object Finding" href="lint/private/types.html#Finding">types: object Finding</a></li>
           </ul></dd>
-<dt><a name="FindingTag" href="#FindingTag"><span>FindingTag:</span></a></dt><dd><ul class="simple">
-<li><a class="reference external"
-          data-doc-search-tag="runner: object FindingTag" href="lint/private/runner.html#FindingTag">runner: object FindingTag</a></li>
-          </ul></dd>
-<dt><a name="Format" href="#Format"><span>Format:</span></a></dt><dd><ul class="simple">
-<li><a class="reference external"
-          data-doc-search-tag="cli: enum Format" href="lint/private/cli.html#Format">cli: enum Format</a></li>
-          </ul></dd>
 <dt><a name="helpText" href="#helpText"><span>helpText:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="cli: const helpText" href="lint/private/cli.html#helpText">cli: const helpText</a></li>
@@ -123,11 +115,15 @@
 <li><a class="reference external"
           data-doc-search-tag="cli: proc parseTarget(arg: string): Target" href="lint/private/cli.html#parseTarget%2Cstring">cli: proc parseTarget(arg: string): Target</a></li>
           </ul></dd>
+<dt><a name="ReportedFinding" href="#ReportedFinding"><span>ReportedFinding:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="runner: object ReportedFinding" href="lint/private/runner.html#ReportedFinding">runner: object ReportedFinding</a></li>
+          </ul></dd>
 <dt><a name="run" href="#run"><span>run:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: proc run(config: Config; targets: seq[Target] = @[]; format = Format.text;
-    semantic = false; verbose = false)" href="lint/private/runner.html#run%2CConfig%2Cseq%5BTarget%5D">runner: proc run(config: Config; targets: seq[Target] = @[]; format = Format.text;
-    semantic = false; verbose = false)</a></li>
+          data-doc-search-tag="runner: proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
+    semantic = false; verbose = false; reportPath = &quot;&quot;)" href="lint/private/runner.html#run%2CConfig%2Cseq%5BTarget%5D%2Cstring">runner: proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
+    semantic = false; verbose = false; reportPath = &quot;&quot;)</a></li>
           </ul></dd>
 <dt><a name="runLint" href="#runLint"><span>runLint:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -181,7 +177,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 14:03:59 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-09 15:11:36 UTC</small>
       </div>
     </div>
   </div>

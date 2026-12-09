@@ -183,7 +183,7 @@ A retained typed tree after errors is not a fully validated tree. Semantic check
 <li>When semantic mode is enabled and a file has applicable semantic checks, the compiler resolves the file's configuration and analyzes its import closure. The resulting typed tree is reused by all semantic checks for that file. Diagnostics are reported without disabling the file's ordinary checks.</li>
 <li>The runner runs applicable steps and checks in declaration order, supplying each check's inputs and settings. Semantic checks use the available full or partial typed tree; unavailable inputs are reported explicitly.</li>
 <li>The runner attributes findings to their file, step, and check, and applies the configured severity. It filters findings by requested line ranges and <tt class="docutils literal"><span class="pre">#nolint</span></tt> suppression.</li>
-<li>The runner assembles the reports, presents the results and any analysis warnings, and exits with the appropriate status.</li>
+<li>The runner prints a readable report with a summary for each checked file, its findings, and overall totals. <tt class="docutils literal"><span class="pre">--github-annotations</span></tt> adds annotation commands without replacing the report. Globally ignored files and files ignored by every step are reported only in targeted or verbose runs. The runner presents analysis warnings and exits with the appropriate status.</li>
 </ol>
 <p>The compiler may read and parse files as part of semantic analysis. Reusing the runner's parsed AST across checks does not imply that the compiler can reuse that same tree or avoid its own parsing.</p>
 
@@ -207,7 +207,7 @@ A retained typed tree after errors is not a fully validated tree. Semantic check
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 14:04:09 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-09 15:11:46 UTC</small>
       </div>
     </div>
   </div>

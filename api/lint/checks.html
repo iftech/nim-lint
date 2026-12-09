@@ -69,11 +69,11 @@
     <ul class="simple simple-toc-section">
       <li><a class="reference" href="#HeaderSettings" title="HeaderSettings = object
   header*: string
-  findingMsg* = &quot;missing or incorrect header&quot;">HeaderSettings</a></li>
+  findingMsg* = &quot;Missing or incorrect header.&quot;">HeaderSettings</a></li>
 <li><a class="reference" href="#PatternsSettings" title="PatternsSettings = object
   forbidden*: seq[string]
   allowed*: seq[string]
-  findingMsg* = &quot;`$forbiddenMatch` matches `$forbiddenPattern`&quot;">PatternsSettings</a></li>
+  findingMsg* = &quot;`$forbiddenMatch` matches `$forbiddenPattern`.&quot;">PatternsSettings</a></li>
 
     </ul>
   </details>
@@ -83,9 +83,9 @@
     <summary><a class="reference reference-toplevel" href="#9" id="59">Lets</a></summary>
     <ul class="simple simple-toc-section">
       <li><a class="reference" href="#header" title="header = addCheck(linter, runHeader,
-                  HeaderSettings(findingMsg: &quot;missing or incorrect header&quot;))">header</a></li>
+                  HeaderSettings(findingMsg: &quot;Missing or incorrect header.&quot;))">header</a></li>
 <li><a class="reference" href="#patterns" title="patterns = addCheck(linter, runPatterns, PatternsSettings(
-    findingMsg: &quot;`$forbiddenMatch` matches `$forbiddenPattern`&quot;))">patterns</a></li>
+    findingMsg: &quot;`$forbiddenMatch` matches `$forbiddenPattern`.&quot;))">patterns</a></li>
 
     </ul>
   </details>
@@ -113,7 +113,7 @@
     <div id="HeaderSettings">
   <dt><pre><a href="#HeaderSettings"><span class="Identifier">HeaderSettings</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">header</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">findingMsg</span><span class="Operator">*</span> <span class="Other">=</span> <span class="StringLit">&quot;missing or incorrect header&quot;</span></pre></dt>
+  <span class="Identifier">findingMsg</span><span class="Operator">*</span> <span class="Other">=</span> <span class="StringLit">&quot;Missing or incorrect header.&quot;</span></pre></dt>
   <dd>
     
     Settings for the <a class="reference internal nimdoc" title="let header" href="#header">header</a> check.
@@ -126,7 +126,7 @@
   <dt><pre><a href="#PatternsSettings"><span class="Identifier">PatternsSettings</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">forbidden</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span>
   <span class="Identifier">allowed</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span>
-  <span class="Identifier">findingMsg</span><span class="Operator">*</span> <span class="Other">=</span> <span class="StringLit">&quot;`$forbiddenMatch` matches `$forbiddenPattern`&quot;</span></pre></dt>
+  <span class="Identifier">findingMsg</span><span class="Operator">*</span> <span class="Other">=</span> <span class="StringLit">&quot;`$forbiddenMatch` matches `$forbiddenPattern`.&quot;</span></pre></dt>
   <dd>
     
     Settings for the <a class="reference internal nimdoc" title="let patterns" href="#patterns">patterns</a> check.
@@ -143,7 +143,7 @@
   <dl class="item">
     <div id="header">
   <dt><pre><a href="#header"><span class="Identifier">header</span></a> <span class="Other">=</span> <span class="Identifier">addCheck</span><span class="Other">(</span><span class="Identifier">linter</span><span class="Other">,</span> <span class="Identifier">runHeader</span><span class="Other">,</span>
-                  HeaderSettings<span class="Other">(</span><span class="Identifier">findingMsg</span><span class="Other">:</span> <span class="StringLit">&quot;missing or incorrect header&quot;</span><span class="Other">)</span><span class="Other">)</span></pre></dt>
+                  HeaderSettings<span class="Other">(</span><span class="Identifier">findingMsg</span><span class="Other">:</span> <span class="StringLit">&quot;Missing or incorrect header.&quot;</span><span class="Other">)</span><span class="Other">)</span></pre></dt>
   <dd>
     
     Check that a file starts with the given header.
@@ -154,7 +154,7 @@
 </div>
 <div id="patterns">
   <dt><pre><a href="#patterns"><span class="Identifier">patterns</span></a> <span class="Other">=</span> <span class="Identifier">addCheck</span><span class="Other">(</span><span class="Identifier">linter</span><span class="Other">,</span> <span class="Identifier">runPatterns</span><span class="Other">,</span> PatternsSettings<span class="Other">(</span>
-    <span class="Identifier">findingMsg</span><span class="Other">:</span> <span class="StringLit">&quot;`$forbiddenMatch` matches `$forbiddenPattern`&quot;</span><span class="Other">)</span><span class="Other">)</span></pre></dt>
+    <span class="Identifier">findingMsg</span><span class="Other">:</span> <span class="StringLit">&quot;`$forbiddenMatch` matches `$forbiddenPattern`.&quot;</span><span class="Other">)</span><span class="Other">)</span></pre></dt>
   <dd>
     
     Check that a file doesn't contain forbidden regex patterns.
@@ -173,7 +173,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 14:04:08 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-09 15:11:44 UTC</small>
       </div>
     </div>
   </div>

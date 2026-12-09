@@ -54,7 +54,8 @@
     
     <ul class="simple simple-toc" id="toc-list">
   <li><a class="reference" id="changelog_toc" href="#changelog">Changelog</a></li>
-<ul class="simple"><li><a class="reference" id="changelog-Z1dot2dot1-december-4-2026_toc" href="#changelog-Z1dot2dot1-december-4-2026">1.2.1 (December 4, 2026)</a></li>
+<ul class="simple"><li><a class="reference" id="changelog-Z1dot3dot0-unreleased_toc" href="#changelog-Z1dot3dot0-unreleased">1.3.0 (Unreleased)</a></li>
+<li><a class="reference" id="changelog-Z1dot2dot1-december-4-2026_toc" href="#changelog-Z1dot2dot1-december-4-2026">1.2.1 (December 4, 2026)</a></li>
 <li><a class="reference" id="changelog-Z1dot2dot0-december-3-2026_toc" href="#changelog-Z1dot2dot0-december-3-2026">1.2.0 (December 3, 2026)</a></li>
 <li><a class="reference" id="changelog-Z1dot1dot1-november-25-2026_toc" href="#changelog-Z1dot1dot1-november-25-2026">1.1.1 (November 25, 2026)</a></li>
 <li><a class="reference" id="changelog-Z1dot1dot0-november-23-2026_toc" href="#changelog-Z1dot1dot0-november-23-2026">1.1.0 (November 23, 2026)</a></li>
@@ -76,6 +77,20 @@
 <li><tt class="docutils literal"><span class="pre">[r]</span></tt>—refactoring</li>
 <li><tt class="docutils literal"><span class="pre">[t]</span></tt>—test suite improvement</li>
 <li><tt class="docutils literal"><span class="pre">[d]</span></tt>—docs improvement</li>
+</ul>
+
+<h2><a class="toc-backref" id="changelog-Z1dot3dot0-unreleased" href="#changelog-Z1dot3dot0-unreleased">1.3.0 (Unreleased)</a></h2><ul class="simple"><li><tt class="docutils literal"><span class="pre">[+]</span></tt> Show per-file elapsed time and total run time, measured with a monotonic clock. Include total milliseconds in JSONL reports and PR summaries.</li>
+<li><tt class="docutils literal"><span class="pre">[!]</span></tt> Replace <tt class="docutils literal"><span class="pre">--format</span></tt> / <tt class="docutils literal"><span class="pre">-f</span></tt> with additive <tt class="docutils literal"><span class="pre">--github-annotations</span></tt>; human-readable output is always printed. GitHub Action annotations are opt-in through the <tt class="docutils literal"><span class="pre">github-annotations</span></tt> input (default <tt class="docutils literal"><span class="pre">false</span></tt>).</li>
+<li><tt class="docutils literal"><span class="pre">[+]</span></tt> Report per-file <tt class="docutils literal"><span class="pre">OK</span></tt>, finding counts, or <tt class="docutils literal"><span class="pre">INCOMPLETE</span></tt>, followed by overall totals. Color terminal statuses unless <tt class="docutils literal"><span class="pre">NO_COLOR</span></tt> is set or <tt class="docutils literal"><span class="pre">TERM=dumb</span></tt>.</li>
+<li><tt class="docutils literal"><span class="pre">[+]</span></tt> Include files checked, checks run, checks skipped, and incomplete files in the human-readable summary, using the same counters as the JSONL report.</li>
+<li><tt class="docutils literal"><span class="pre">[f]</span></tt> Print and flush completed file reports immediately so a later crashing check does not discard earlier results.</li>
+<li><tt class="docutils literal"><span class="pre">[f]</span></tt> Escape GitHub annotation messages and properties correctly and use one-based annotation positions.</li>
+<li><tt class="docutils literal"><span class="pre">[r]</span></tt> Show fully ignored files only in targeted or verbose runs; show ignored steps only with <tt class="docutils literal"><span class="pre">--verbose</span></tt>.</li>
+<li><tt class="docutils literal"><span class="pre">[+]</span></tt> Add <tt class="docutils literal"><span class="pre">--report:PATH</span></tt> for versioned JSONL finding records and a final summary with check counts and incomplete-file totals, preserving completed file findings after a check crashes. Expose the report path as a GitHub Action output.</li>
+<li><tt class="docutils literal"><span class="pre">[+]</span></tt> GitHub Action: Create resolvable PR review threads on eligible diff lines, deduplicate against existing threads (including resolved ones), and update one summary comment. Commenting is best-effort with <tt class="docutils literal"><span class="pre">pull-requests: write</span></tt>; lint failures still fail the run.</li>
+<li><tt class="docutils literal"><span class="pre">[f]</span></tt> Include Lint's source in the action's executable cache key and fail if a successful linter invocation produces no report, preventing stale CLI binaries from silently skipping checks.</li>
+<li><tt class="docutils literal"><span class="pre">[f]</span></tt> Return exit code 1 for invalid CLI options or a missing report path; explicit help still exits successfully.</li>
+<li><tt class="docutils literal"><span class="pre">[t]</span></tt> Separate failure fixtures from default test sources and cover reporting, annotations, and crash-output preservation.</li>
 </ul>
 
 <h2><a class="toc-backref" id="changelog-Z1dot2dot1-december-4-2026" href="#changelog-Z1dot2dot1-december-4-2026">1.2.1 (December 4, 2026)</a></h2><ul class="simple"><li><tt class="docutils literal"><span class="pre">[+]</span></tt> Stock checks: Add <tt class="docutils literal"><span class="pre">patterns</span></tt> checks.</li>
@@ -119,7 +134,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 14:04:09 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-09 15:11:46 UTC</small>
       </div>
     </div>
   </div>
