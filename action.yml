@@ -128,7 +128,7 @@ runs:
 
         echo "Linting:"
         echo "$files"
-        args=(--format=github)
+        args=(--github-annotations)
         if [ "$SEMANTIC" = "true" ]; then
           args+=(--semantic)
         fi
