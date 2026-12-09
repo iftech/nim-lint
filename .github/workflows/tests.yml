@@ -9,5 +9,16 @@ on:
       - develop
 
 jobs:
+  comments:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node tests/tcomments.cjs
+
   tests:
     uses: status-im/nimbus-common-workflow/.github/workflows/common.yml@main

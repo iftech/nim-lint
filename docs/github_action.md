@@ -1,6 +1,6 @@
 .. title:: GitHub Action
 
-The repository ships a GitHub Action that lints only the files a pull request changes. Findings appear as inline annotations on the diff, so review focuses on new code rather than on everything that was already wrong.
+The repository ships a GitHub Action that lints only the files a pull request changes. Findings appear as resolvable inline review threads on eligible diff lines. GitHub annotations are opt-in with `github-annotations: 'true'`. The action also creates or updates one summary comment with finding totals, files checked, checks run/skipped, and incomplete files.
 
 Changed-file targets only select files within the linter config's `sources` and still respect global and step-level `ignoredPatterns`. CI therefore cannot expand the scope of a full local run. Fully skipped files are reported as plain-text notices in the action log, not annotations.
 
@@ -15,6 +15,10 @@ on:
   pull_request:
   merge_group:
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   Lint:
     runs-on: ubuntu-latest
@@ -22,10 +26,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Run Lint
-        uses: iftech/nim-lint@1.0.0
+        uses: iftech/nim-lint@develop
 ```
+
+## PR comments and permissions
+
+Comments are posted only on `pull_request` events, using the workflow's `GITHUB_TOKEN`. Grant `pull-requests: write` as shown above; the composite action cannot grant itself permissions. Read-only tokens (normally including fork PRs and Dependabot PRs), pushes, and merge queues keep logs (and annotations if enabled) but may not produce comments. Commenting failures are reported as warnings and do not replace the linter's pass/fail result. Pin the action to a release or commit containing commenting support (1.3.0 or later).
+
+.. warning::
+  Use this write-enabled workflow only for trusted PR code. Compiling a linter config executes project code, and semantic checks also execute compiler scripts, macros, and compile-time code. The lint and commenting steps share the job's trust boundary. Do not use `pull_request_target` to run untrusted PR code with a write-capable token. Fork support with isolated privileged commenting requires a separate workflow and is not provided here.
+
+Each finding creates a review thread only if GitHub exposes its line on the right side of the current PR diff, including context lines. Findings outside those lines remain in logs (and annotations if enabled) and count toward the summary. Missing or truncated file patches may prevent inline comments. Renamed files use their current names. Runs for a closed PR or an older PR head do not post comments.
+
+Before creating a thread, the action checks all existing review comments, including resolved threads. The same file, current line, and exact generated body is not posted again. Finding threads are never edited, reopened, resolved, deleted, or relocated by the action; GitHub manages outdated status. Changed messages can create new threads. Avoid overlapping runs for the same PR if duplicate-free posting is important: simultaneous runs can both observe a missing comment before either creates it.
+
+One bot-owned summary comment is updated rather than recreated on each run. After a handled check crash, available findings from completed files are posted and the summary is marked incomplete. If execution stops without a final report summary, no comments are posted; inspect the failed job's logs. When no lint run is needed, existing comments are left unchanged.
 
 Possible inputs:
 
@@ -33,6 +50,7 @@ Possible inputs:
 | ------------- | ------------ | ------------------------------------- |
 | `config`      | `linter.nim` | Path to the config file.              |
 | `nim-version` | `stable`     | Nim version used to build the config. |
+| `github-annotations` | `false` | Emit GitHub annotations in addition to logs and PR comments. |
 | `semantic`    | `false`      | Enable semantic checks (`--semantic`). |
 | `setup`       | `nimble setup --requires:"file://$LINT_ROOT" -y` | Dependency setup command; runs only with `semantic: 'true'`. `LINT_ROOT` points to the action checkout. Empty to skip. |
 
@@ -87,7 +105,8 @@ What the action does:
   Your project does not need `lint` in its own `.nimble`.
 
 2. Compiles your config, caching the binary.
-3. Diffs the pull request against its base commit and passes the changed files to the executable with `--github-annotations`. Human-readable per-file reports and overall totals are always printed; annotations are emitted in addition.
+3. Diffs the pull request against its base commit and passes the changed files to the executable with a JSONL report destination. Human-readable per-file reports and overall totals are always printed; `--github-annotations` is passed only when the `github-annotations` input is enabled.
+4. On pull requests, reads the report and posts eligible review threads and an updated summary, even after lint findings fail the run.
 
 The compiled binary is cached under a key derived from the config file, the linters it imports, your dependency manifests, and the Nim version.
 

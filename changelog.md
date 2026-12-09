@@ -9,13 +9,14 @@
 
 ## 1.3.0 (Unreleased)
 
-- `[!]` Replace `--format` / `-f` with additive `--github-annotations`; human-readable output is always printed. Update the GitHub Action to use the new flag.
+- `[!]` Replace `--format` / `-f` with additive `--github-annotations`; human-readable output is always printed. GitHub Action annotations are opt-in through the `github-annotations` input (default `false`).
 - `[+]` Report per-file `OK`, finding counts, or `INCOMPLETE`, followed by overall totals. Color terminal statuses unless `NO_COLOR` is set or `TERM=dumb`.
 - `[+]` Include files checked, checks run, checks skipped, and incomplete files in the human-readable summary, using the same counters as the JSONL report.
 - `[f]` Print and flush completed file reports immediately so a later crashing check does not discard earlier results.
 - `[f]` Escape GitHub annotation messages and properties correctly and use one-based annotation positions.
 - `[r]` Show fully ignored files only in targeted or verbose runs; show ignored steps only with `--verbose`.
 - `[+]` Add `--report:PATH` for versioned JSONL finding records and a final summary with check counts and incomplete-file totals, preserving completed file findings after a check crashes. Expose the report path as a GitHub Action output.
+- `[+]` GitHub Action: Create resolvable PR review threads on eligible diff lines, deduplicate against existing threads (including resolved ones), and update one summary comment. Commenting is best-effort with `pull-requests: write`; lint failures still fail the run.
 - `[t]` Separate failure fixtures from default test sources and cover reporting, annotations, and crash-output preservation.
 
 ## 1.2.1 (December 4, 2026)

@@ -1,0 +1,121 @@
+// Exercise the action's complete commenting entry point with an in-memory GitHub API.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const comment = require('../.github/scripts/comment.cjs');
+
+const reportPath = path.join(__dirname, 'comment-report.jsonl');
+const context = {
+  eventName: 'pull_request', repo: { owner: 'owner', repo: 'repo' },
+  payload: { pull_request: { number: 7, head: { sha: 'head' } } },
+};
+const finding = (file, line, message = 'Use `k` prefix\nsecond line') => ({
+  type: 'finding', schemaVersion: 1, file, line, column: 1,
+  step: 'Naming', check: 'constNames', severity: 'error', message,
+});
+const summary = (errors, complete = true) => ({
+  type: 'summary', schemaVersion: 1, complete, exitCode: complete ? 1 : 4,
+  hints: 0, errors, filesChecked: 2, incompleteFiles: 1, checksRun: 10, checksSkipped: 2,
+});
+
+async function main() {
+  const reviews = [];
+  const summaries = [];
+  const warnings = [];
+  let writes = 0;
+  let deniedStatus;
+  const github = {
+    rest: {
+      pulls: {
+        get: async () => ({ data: { state: 'open', head: { sha: 'head' } } }),
+        listFiles: 'files', listReviewComments: 'reviews',
+        createReviewComment: async params => {
+          if (deniedStatus) throw Object.assign(new Error(), { status: deniedStatus });
+          reviews.push({ ...params, user: { login: 'github-actions[bot]' } });
+          writes++;
+        },
+      },
+      issues: {
+        listComments: 'summaries',
+        createComment: async params => {
+          summaries.push({ ...params, id: 1, user: { login: 'github-actions[bot]' } });
+          writes++;
+        },
+        updateComment: async params => { Object.assign(summaries[0], params); writes++; },
+      },
+    },
+    paginate: async (method, params) => {
+      assert.equal(params.per_page, 100);
+      if (method === 'files') return [
+        { filename: 'src/renamed.nim', status: 'renamed', patch: '@@ -1,3 +1,3 @@\n context\n-old\n+new\n tail' },
+        { filename: 'src/binary.nim' },
+      ];
+      if (method === 'reviews') return reviews;
+      if (method === 'summaries') return summaries;
+      assert.fail('Unexpected API request');
+    },
+  };
+  const run = async (records, event = 'pull_request') => {
+    fs.writeFileSync(reportPath, records.map(record => JSON.stringify(record)).join('\n') + '\n');
+    await comment({ github, context: { ...context, eventName: event },
+      core: { info() {}, warning(message) { warnings.push(message); } },
+      reportPath, workspace: __dirname });
+  };
+  const findings = [
+    finding('src/renamed.nim', 1), // Context line is commentable on the right.
+    finding('src/renamed.nim', 2),
+    finding('src/renamed.nim', 2), // Duplicate in the same report.
+    finding('src/renamed.nim', 100), // Outside a hunk.
+    finding('src/binary.nim', 1), // No usable patch.
+  ];
+  await run([...findings, summary(5)]);
+  assert.equal(reviews.length, 2);
+  assert.equal(reviews[0].commit_id, 'head');
+  assert.equal(reviews[0].side, 'RIGHT');
+  assert.match(reviews[0].body, /Use `k` prefix\nsecond line/);
+  assert.equal(summaries.length, 1);
+  assert.match(summaries[0].body, /errors: 5/);
+  assert.match(summaries[0].body, /incomplete files: 1/);
+  const initialWrites = writes;
+  reviews[0].isResolved = true; // Resolution must not affect duplicate detection.
+  await run([...findings, summary(5)]);
+  assert.equal(writes, initialWrites);
+
+  // Current lines, not original lines, determine identity after code moves.
+  reviews[0].original_line = 1;
+  reviews[0].line = 3;
+  await run([finding('src/renamed.nim', 3), summary(1, false)]);
+  assert.equal(reviews.length, 2);
+  assert.equal(summaries.length, 1);
+  assert.match(summaries[0].body, /Lint: Incomplete/);
+  assert.match(summaries[0].body, /Exit code: 4/);
+  await run([finding('src/renamed.nim', 2, 'Changed message'), summary(1)]);
+  assert.equal(reviews.length, 3);
+
+  const beforeSkipped = writes;
+  await run([finding('src/renamed.nim', 1)]); // Interrupted, no summary.
+  await run([...findings, summary(5)], 'push');
+  await run([...findings, summary(5)], 'merge_group');
+  github.rest.pulls.get = async () => ({ data: { state: 'open', head: { sha: 'new-head' } } });
+  await run([...findings, summary(5)]);
+  assert.equal(writes, beforeSkipped);
+  github.rest.pulls.get = async () => ({ data: { state: 'open', head: { sha: 'head' } } });
+  deniedStatus = 403;
+  await run([finding('src/renamed.nim', 1, 'Another finding'), summary(1)]);
+  assert.equal(writes, beforeSkipped);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /HTTP 403/);
+  deniedStatus = 422;
+  await run([finding('src/renamed.nim', 1, 'Unattachable'), summary(1, false)]);
+  assert.equal(reviews.length, 3);
+  assert.match(summaries[0].body, /Lint: Incomplete/);
+  assert.equal(warnings.length, 2);
+  const beforeInvalid = writes;
+  await run([finding('src/renamed.nim', 1), summary(2)]);
+  assert.equal(writes, beforeInvalid);
+  assert.match(warnings[2], /validated/);
+  console.log('Commenting flow passed: diff lines, deduplication, summary updates, partial reports, skipped events and permission denial.');
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; })
+  .finally(() => { if (fs.existsSync(reportPath)) fs.unlinkSync(reportPath); });

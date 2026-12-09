@@ -12,6 +12,11 @@ inputs:
     required: false
     default: "stable"
 
+  github-annotations:
+    description: "Emit GitHub annotations in addition to logs and PR comments."
+    required: false
+    default: "false"
+
   semantic:
     description: "Run semantic checks in addition to ordinary checks."
     required: false
@@ -120,6 +125,7 @@ runs:
         # changes. Select files from the PR head, not that merge commit.
         HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         SEMANTIC: ${{ inputs.semantic }}
+        GITHUB_ANNOTATIONS: ${{ inputs.github-annotations }}
       run: |
         if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
           echo "No base commit to compare against, nothing to do."
@@ -136,9 +142,26 @@ runs:
         echo "$files"
         report=$(mktemp "$RUNNER_TEMP/nim-lint-report-XXXXXX.jsonl")
         echo "report-path=$report" >> "$GITHUB_OUTPUT"
-        args=(--github-annotations "--report:$report")
+        args=("--report:$report")
+        if [ "$GITHUB_ANNOTATIONS" = "true" ]; then
+          args+=(--github-annotations)
+        fi
         if [ "$SEMANTIC" = "true" ]; then
           args+=(--semantic)
         fi
         # shellcheck disable=SC2086
         .lint-cache/linter "${args[@]}" $files
+
+    - name: Comment on the pull request
+      continue-on-error: true
+      if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.lint.outputs.report-path != '' }}
+      uses: actions/github-script@v9
+      env:
+        LINT_ACTION_PATH: ${{ github.action_path }}
+        LINT_REPORT_PATH: ${{ steps.lint.outputs.report-path }}
+      with:
+        script: |
+          const comment = require(`${process.env.LINT_ACTION_PATH}/.github/scripts/comment.cjs`);
+          await comment({github, context, core,
+            reportPath: process.env.LINT_REPORT_PATH,
+            workspace: process.env.GITHUB_WORKSPACE});
