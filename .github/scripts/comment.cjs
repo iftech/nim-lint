@@ -76,11 +76,11 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       const file = path.posix.normalize(relative.replaceAll('\\', '/'));
       if (!commentable.get(file)?.has(finding.line)) continue;
       const badge = finding.severity === 'error'
-        ? '![Lint: Error](https://img.shields.io/badge/Lint-Error-red)'
-        : '![Lint: Hint](https://img.shields.io/badge/Lint-Hint-blue)';
+        ? '![lint: error](https://img.shields.io/badge/lint-error-red)'
+        : '![lint: hint](https://img.shields.io/badge/lint-hint-blue)';
       const delimiter = '`'.repeat(Math.max(1, ...[...finding.check.matchAll(/`+/g)].map(match => match[0].length + 1)));
-      const body = `${badge}\n\n# ${escapeMarkdown(finding.step.replace(/[\r\n]+/g, ' '))}\n\n` +
-        `Check: ${delimiter} ${finding.check.replace(/[\r\n]+/g, ' ')} ${delimiter}\n\n` +
+      const body = `${badge}\n\n### ${escapeMarkdown(finding.step.replace(/[\r\n]+/g, ' '))}\n\n` +
+        `check: ${delimiter} ${finding.check.replace(/[\r\n]+/g, ' ')} ${delimiter}\n\n` +
         escapeMarkdown(finding.message);
       const identity = key(file, finding.line, body);
       if (seen.has(identity)) continue;
@@ -95,15 +95,17 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       }
     }
 
-    const status = summary.complete ? (summary.exitCode === 0 ? 'Run succeeded' : 'Run failed') : 'Run incomplete';
+    const status = summary.complete ? (summary.exitCode === 0 ? 'run succeeded' : 'run failed') : 'run incomplete';
     const color = summary.complete ? (summary.exitCode === 0 ? 'green' : 'red') : 'yellow';
-    const badge = `![Lint: ${status}](https://img.shields.io/badge/Lint-${status.replaceAll(' ', '_')}-${color})`;
+    const badge = `![lint: ${status}](https://img.shields.io/badge/lint-${status.replaceAll(' ', '_')}-${color})`;
     const body = `${summaryMarker}\n${badge}\n\n` +
-      `Hints: ${summary.hints}, errors: ${summary.errors}\n\n` +
-      `Files checked: ${summary.filesChecked}, checks run: ${summary.checksRun}, ` +
-      `checks skipped: ${summary.checksSkipped}, incomplete files: ${summary.incompleteFiles}\n\n` +
-      `Total time: ${summary.elapsedMs} ms` +
-      (summary.complete ? '' : '\n\nThe run stopped early; totals cover completed files only.');
+      `### hints: ${summary.hints}, errors: ${summary.errors}\n\n` +
+      `files checked: ${summary.filesChecked}  \n` +
+      `checks run: ${summary.checksRun}  \n` +
+      `checks skipped: ${summary.checksSkipped}  \n` +
+      `incomplete files: ${summary.incompleteFiles}  \n` +
+      `total time: ${summary.elapsedMs} ms` +
+      (summary.complete ? '' : '\n\nthe run stopped early; totals cover completed files only.');
     const comments = await github.paginate(github.rest.issues.listComments, {
       ...repository, issue_number: pr.number, per_page: 100,
     });
