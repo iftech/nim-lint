@@ -52,6 +52,7 @@ runs:
       shell: bash
       env:
         CONFIG: ${{ inputs.config }}
+        LINT_ROOT: ${{ github.action_path }}
       run: |
         # The config may import linters that live in this repository, and those
         # are compiled into the binary, so they belong in the cache key.
@@ -70,12 +71,18 @@ runs:
           fi
         done
         echo "paths=${paths#,}" >> "$GITHUB_OUTPUT"
+        # The executable embeds Lint itself, not just the project's config.
+        source_hash=$(
+          cd "$LINT_ROOT"
+          { find src -type f -name '*.nim' -print0 | sort -z | xargs -0 sha256sum; sha256sum lint.nimble; } | sha256sum
+        )
+        echo "source-hash=${source_hash%% *}" >> "$GITHUB_OUTPUT"
 
     - name: Restore the compiled linter from cache
       uses: actions/cache@v4
       with:
         path: .lint-cache
-        key: lint-${{ runner.os }}-${{ inputs.nim-version }}-${{ hashFiles(inputs.config, '**/*.nimble', 'nimble.lock', steps.local-linters.outputs.paths) }}
+        key: lint-${{ runner.os }}-${{ inputs.nim-version }}-${{ steps.local-linters.outputs.source-hash }}-${{ hashFiles(inputs.config, '**/*.nimble', 'nimble.lock', steps.local-linters.outputs.paths) }}
 
     - name: Build the linter if it was not cached
       shell: bash
@@ -151,6 +158,10 @@ runs:
         fi
         # shellcheck disable=SC2086
         .lint-cache/linter "${args[@]}" $files
+        if [ ! -s "$report" ]; then
+          echo "::error::The linter returned success without producing a report. Rebuild the linter."
+          exit 1
+        fi
 
     - name: Comment on the pull request
       continue-on-error: true

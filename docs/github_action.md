@@ -108,7 +108,7 @@ What the action does:
 3. Diffs the pull request against its base commit and passes the changed files to the executable with a JSONL report destination. Human-readable per-file reports and overall totals are always printed; `--github-annotations` is passed only when the `github-annotations` input is enabled.
 4. On pull requests, reads the report and posts eligible review threads and an updated summary, even after lint findings fail the run.
 
-The compiled binary is cached under a key derived from the config file, the linters it imports, your dependency manifests, and the Nim version.
+The compiled binary is cached under a key derived from the config file, the linters it imports, your dependency manifests, the Nim version, and Lint's own source. Updating Lint invalidates executables compiled against an older CLI.
 
 The action detects linters imported by the config with a simple pattern: `import a` and `import a/b/c`. Relative imports (`import ./a`, `import ../a`), bracket groups (`import a/[b, c]`), `from x import y`, and `include` are not detected. If your config imports a linter that way, changes to it will not invalidate the cache; write the import as a plain `import a/b` line instead.
 
