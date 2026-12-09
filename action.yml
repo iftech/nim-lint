@@ -12,6 +12,11 @@ inputs:
     required: false
     default: "stable"
 
+  github-annotations:
+    description: "Emit GitHub annotations in addition to logs and PR comments."
+    required: false
+    default: "false"
+
   semantic:
     description: "Run semantic checks in addition to ordinary checks."
     required: false
@@ -20,6 +25,11 @@ inputs:
     description: "Command to prepare project dependencies for semantic analysis; LINT_ROOT points to this action's checkout. Empty to skip."
     required: false
     default: 'nimble setup --requires:"file://$LINT_ROOT" -y'
+
+outputs:
+  report-path:
+    description: "Absolute path to the JSONL report, or empty when no lint run was needed."
+    value: ${{ steps.lint.outputs.report-path }}
 
 runs:
   using: composite
@@ -42,6 +52,7 @@ runs:
       shell: bash
       env:
         CONFIG: ${{ inputs.config }}
+        LINT_ROOT: ${{ github.action_path }}
       run: |
         # The config may import linters that live in this repository, and those
         # are compiled into the binary, so they belong in the cache key.
@@ -60,12 +71,18 @@ runs:
           fi
         done
         echo "paths=${paths#,}" >> "$GITHUB_OUTPUT"
+        # The executable embeds Lint itself, not just the project's config.
+        source_hash=$(
+          cd "$LINT_ROOT"
+          { find src -type f -name '*.nim' -print0 | sort -z | xargs -0 sha256sum; sha256sum lint.nimble; } | sha256sum
+        )
+        echo "source-hash=${source_hash%% *}" >> "$GITHUB_OUTPUT"
 
     - name: Restore the compiled linter from cache
       uses: actions/cache@v4
       with:
         path: .lint-cache
-        key: lint-${{ runner.os }}-${{ inputs.nim-version }}-${{ hashFiles(inputs.config, '**/*.nimble', 'nimble.lock', steps.local-linters.outputs.paths) }}
+        key: lint-${{ runner.os }}-${{ inputs.nim-version }}-${{ steps.local-linters.outputs.source-hash }}-${{ hashFiles(inputs.config, '**/*.nimble', 'nimble.lock', steps.local-linters.outputs.paths) }}
 
     - name: Build the linter if it was not cached
       shell: bash
@@ -104,6 +121,7 @@ runs:
           --out:.lint-cache/linter "${{ inputs.config }}"
 
     - name: Lint changed files
+      id: lint
       shell: bash
       env:
         # The commit to diff against, per event: a pull request's base, a merge
@@ -114,6 +132,7 @@ runs:
         # changes. Select files from the PR head, not that merge commit.
         HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         SEMANTIC: ${{ inputs.semantic }}
+        GITHUB_ANNOTATIONS: ${{ inputs.github-annotations }}
       run: |
         if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
           echo "No base commit to compare against, nothing to do."
@@ -128,9 +147,32 @@ runs:
 
         echo "Linting:"
         echo "$files"
-        args=(--format=github)
+        report=$(mktemp "$RUNNER_TEMP/nim-lint-report-XXXXXX.jsonl")
+        echo "report-path=$report" >> "$GITHUB_OUTPUT"
+        args=("--report:$report")
+        if [ "$GITHUB_ANNOTATIONS" = "true" ]; then
+          args+=(--github-annotations)
+        fi
         if [ "$SEMANTIC" = "true" ]; then
           args+=(--semantic)
         fi
         # shellcheck disable=SC2086
         .lint-cache/linter "${args[@]}" $files
+        if [ ! -s "$report" ]; then
+          echo "::error::The linter returned success without producing a report. Rebuild the linter."
+          exit 1
+        fi
+
+    - name: Comment on the pull request
+      continue-on-error: true
+      if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.lint.outputs.report-path != '' }}
+      uses: actions/github-script@v9
+      env:
+        LINT_ACTION_PATH: ${{ github.action_path }}
+        LINT_REPORT_PATH: ${{ steps.lint.outputs.report-path }}
+      with:
+        script: |
+          const comment = require(`${process.env.LINT_ACTION_PATH}/.github/scripts/comment.cjs`);
+          await comment({github, context, core,
+            reportPath: process.env.LINT_REPORT_PATH,
+            workspace: process.env.GITHUB_WORKSPACE});

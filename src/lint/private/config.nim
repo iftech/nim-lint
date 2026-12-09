@@ -238,10 +238,16 @@ macro runLint*(body: untyped): untyped =
           Config(sources: `sourcesId`, ignoredPatterns: `ignoredId`, steps: `stepsId`)
         options = parseOptions(commandLineParams())
 
+      if len(options.error) > 0:
+        stderr.writeLine(options.error)
+        stderr.write helpText
+        quit(1)
+
       if options.help:
         stdout.write helpText
         quit(0)
 
       run(
-        `configId`, options.targets, options.format, options.semantic, options.verbose
+        `configId`, options.targets, options.githubAnnotations, options.semantic,
+        options.verbose, options.reportPath,
       )

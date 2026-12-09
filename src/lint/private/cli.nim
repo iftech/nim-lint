@@ -34,22 +34,26 @@ Targets:
   Targets narrow the config's `sources` and respect global and step-level
   `ignoredPatterns`. Files outside `sources` are skipped with a notice.
   Quote glob patterns so the shell does not expand them first.
-  Fully skipped files are reported on stdout; --verbose also names skipped steps.
+  Fully skipped files are reported for targeted or verbose runs.
+  --verbose also names skipped steps.
 
   Glob patterns are always written in UNIX form, with `/` as the separator, even
   on Windows.
 
 Options:
-  -f, --format=text       human-readable report (default)
-  -f, --format=github     GitHub Actions workflow commands, for inline
-                          annotations on a pull request
+      --github-annotations  emit GitHub annotations in addition to the report
+      --report:PATH       write a structured JSONL report to PATH
   -s, --semantic          run semantic checks in addition to ordinary checks
   -v, --verbose           report progress and skipped steps per file
   -h, --help              show this message and exit
 
+Color:
+  Status labels use color only when stdout is a terminal.
+  Set NO_COLOR (even empty) or TERM=dumb to disable color.
+
 Exit codes:
   0  no errors; hints may still have been reported
-  1  at least one finding was reported as an error
+  1  at least one error finding, or an invalid CLI option
   2  a source file could not be parsed
   3  nothing to lint: no file matched the sources or the targets
   4  a check raised an exception
@@ -60,14 +64,12 @@ type
     path*: string ## A file or a glob pattern.
     lines*: seq[tuple[first, last: int]] ## Empty means the whole file.
 
-  Format* {.pure.} = enum ## Output encoding for findings and run summaries.
-    text
-    github
-
   Options* = object ## Everything the command line can say.
     targets*: seq[Target]
-    format*: Format ## `text` or `github`.
+    githubAnnotations*: bool ## Emit GitHub annotations as well as readable output.
+    reportPath*: string ## Optional destination for a structured JSONL report.
     help*: bool ## `--help` or `-h` was given.
+    error*: string ## Invalid option or missing option value.
     semantic*: bool ## Enable semantic checks for this run.
     verbose*: bool ## Report per-file progress as it happens.
 
@@ -119,7 +121,7 @@ proc parseTarget*(arg: string): Target =
       Target(path: path, lines: ranges)
 
 proc parseOptions*(args: seq[string]): Options =
-  ## Parses the command line. Accepts `--format=github` and `--format:github`.
+  ## Parses targets, the report path, and optional run flags.
 
   for kind, key, val in getopt(args):
     case kind
@@ -129,8 +131,13 @@ proc parseOptions*(args: seq[string]): Options =
       result.targets.add(parseTarget(key))
     of cmdShortOption, cmdLongOption:
       case key
-      of "format", "f":
-        result.format = parseEnum[Format](val)
+      of "github-annotations":
+        result.githubAnnotations = true
+      of "report":
+        if len(val) == 0:
+          result.error = "--report requires a path"
+        else:
+          result.reportPath = val
       of "semantic", "s":
         result.semantic = true
       of "verbose", "v":
@@ -138,8 +145,7 @@ proc parseOptions*(args: seq[string]): Options =
       of "help", "h":
         result.help = true
       else:
-        # show help message if invalid args are passed
-        result.help = true
+        result.error = "unknown option: " & key
 
 proc inRanges*(line: int, ranges: seq[tuple[first, last: int]]): bool =
   ## True when `line` falls in any of `ranges`. An empty list matches everything.

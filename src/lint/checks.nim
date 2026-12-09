@@ -16,12 +16,12 @@ import ../lint
 type
   HeaderSettings* = object ## Settings for the `header`_ check.
     header*: string
-    findingMsg* = "missing or incorrect header"
+    findingMsg* = "Missing or incorrect header."
 
   PatternsSettings* = object ## Settings for the `patterns`_ check.
     forbidden*: seq[string]
     allowed*: seq[string]
-    findingMsg* = "`$forbiddenMatch` matches `$forbiddenPattern`"
+    findingMsg* = "`$forbiddenMatch` matches `$forbiddenPattern`."
 
 func runHeader(source: string, ast: PNode, settings: HeaderSettings): seq[Finding] =
   if not source.replace("\r\n", "\n").startsWith(settings.header.replace("\r\n", "\n")):

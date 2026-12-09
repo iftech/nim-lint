@@ -1,4 +1,4 @@
-import std/[unittest, os, osproc, strutils, sequtils, tempfiles]
+import std/[unittest, os, osproc, strutils, sequtils, tempfiles, json]
 
 const
   config = "linter.nim"
@@ -16,13 +16,47 @@ proc compileLinter(): string =
 proc runLinter(targets = ""): tuple[output: string, exitCode: int] =
   let command = "$# $#" % [findExe(testsDir / linterExecutable), targets]
   result = execCmdEx(command, workingDir = testsDir)
-  result.output = result.output.replace('\\', '/')
+  result.output = result.output.replace("\r\n", "\n").replace('\\', '/')
 
 proc removeLinterExecutable() =
   removeFile(findExe(testsDir / linterExecutable))
 
 suite "Run options":
   let compilationOutput = compileLinter()
+
+  test "Invalid options fail while explicit help succeeds":
+    for args in ["--unknown-option", "--report", "--format=github"]:
+      let (output, exitCode) = runLinter(args)
+      check exitCode == 1
+      check "Usage:" in output
+      check "---" notin output
+    let (output, exitCode) = runLinter("--help")
+    check exitCode == 0
+    check "Usage:" in output
+
+  test "JSONL reports contain filtered findings and a final summary":
+    let reportPath = testsDir / "report.jsonl"
+    try:
+      let (output, exitCode) = runLinter("--report:report.jsonl src/main.nim:9")
+      check exitCode == 0
+      check "src/main.nim    hints: 1, errors: 0" in output
+      let records = readFile(reportPath).strip().splitLines().mapIt(parseJson(it))
+      check records.len == 2
+      check records[0]["type"].getStr == "finding"
+      check records[0]["line"].getInt == 9
+      check records[0]["column"].getInt == 3
+      check records[0]["message"].getStr == "variable `a` is shorter than 3 characters"
+      let summary = records[1]
+      check summary["type"].getStr == "summary"
+      check summary["complete"].getBool
+      check summary["hints"].getInt == 1
+      check summary["errors"].getInt == 0
+      check summary["checksRun"].getInt == 5
+      check summary["checksSkipped"].getInt == 1
+      check summary["elapsedMs"].getInt >= 0
+      check output.endsWith("total time: " & $summary["elapsedMs"].getInt & " ms\n")
+    finally:
+      removeFile(reportPath)
 
   test "Project sources run ordinary checks, including legacy checks":
     check compilationOutput.splitLines().anyIt(
@@ -34,7 +68,11 @@ suite "Run options":
     check "variable `a` is shorter than 3 characters" in output
     check "variable `b` is shorter than 3 characters" in output
     check "constant `invalid` should start with `k`" in output
-    check "hints: 5, errors: 1" in output
+    check "src/main.nim    hints: 3, errors: 1" in output
+    check output.find("src/main.nim    hints:") < output.find("[Check naming]")
+    check "::error" notin output
+    check "::warning" notin output
+    check "---\nhints: 5, errors: 1\n" in output
     check output.count("warning: semantic checks skipped") == 1
     check "customDollar" in output
     check "pass --semantic" in output
@@ -44,7 +82,16 @@ suite "Run options":
     let (validOutput, validCode) = runLinter("src/header.nim")
     check validCode == 0
     check "missing or incorrect license header" notin validOutput
-    check "hints: 0, errors: 0" in validOutput
+    check "src/header.nim    OK (" in validOutput
+    let fileSummary =
+      validOutput.splitLines().filterIt(it.startsWith("src/header.nim"))[0]
+    check fileSummary.endsWith(" ms)")
+    check parseInt(fileSummary.split('(')[^1].split(' ')[0]) >= 0
+    check "::warning" notin validOutput
+    check "::error" notin validOutput
+    check "---\nhints: 0, errors: 0\n" &
+      "files checked: 1, checks run: 5, checks skipped: 1, incomplete files: 0\n" in
+      validOutput
 
     let (output, exitCode) = runLinter("src/ignores/naming.nim")
     check exitCode == 0
@@ -113,8 +160,8 @@ suite "Run options":
   test "Ignores skip invalid files but leave applicable steps running":
     let ignored = testsDir / "src" / "ignores" / "ignored.nim"
     let (rawOutput, exitCode) = execCmdEx(
-      quoteShell(findExe(testsDir / linterExecutable)) & " --semantic --format=github " &
-        quoteShell(ignored) &
+      quoteShell(findExe(testsDir / linterExecutable)) &
+        " --semantic --github-annotations " & quoteShell(ignored) &
         " src/ignores/all_steps_ignored.nim src/ignores/partial.nim",
       workingDir = testsDir,
       options = {poUsePath},
@@ -125,10 +172,24 @@ suite "Run options":
     check "Skipped: src/ignores/all_steps_ignored.nim (no applicable steps)" in output
     check "Skipped: src/ignores/partial.nim" notin output
     check "Skipped step:" notin output
-    check "::warning file=src/ignores/partial.nim,line=1," in output
+    check "::warning file=src/ignores/partial.nim,line=1,col=3," in output
+    check "[todoComments][hint]" in output
+    check "src/ignores/partial.nim    hints: 2, errors: 0" in output
     check "unfinished comment: TODO" in output
     check "variable `z`" notin output
     check "::error" notin output
+
+  test "Default runs report fully ignored files only when verbose":
+    for args in ["", "--verbose"]:
+      let (output, exitCode) = runLinter(args)
+      check exitCode == 1
+      check "check error:" notin output
+      check "parse error:" notin output
+      check "src/header.nim    OK" in output
+      check "---\nhints:" in output
+      check "\e[" notin output
+      check ("(ignored by config)" in output) == (args != "")
+      check ("(no applicable steps)" in output) == (args != "")
 
   test "Verbose explains ignored steps and avoids unnecessary semantic analysis":
     let (output, exitCode) = runLinter(
@@ -219,8 +280,12 @@ static:
         "switch(\"errorMax\", \"1\")\nswitch(\"invalidSemanticOption\", \"\")\n",
       ]:
         writeFile(directory / "config.nims", script)
-        let (output, exitCode) =
-          runLinter("--semantic --verbose --format=github " & quoteShell(target))
+        let reportPath = directory / "report.jsonl"
+        let (output, exitCode) = runLinter(
+          "--semantic --verbose --github-annotations " &
+            quoteShell("--report:" & reportPath) & " " & quoteShell(target)
+        )
+        check readFile(reportPath) == ""
         check exitCode == 1
         check output.count("Semantic analysis: " & target.replace('\\', '/')) == 1
         if "invalidSemanticOption" in script:
@@ -230,12 +295,17 @@ static:
     finally:
       removeDir(directory)
 
-  test "Semantic findings respect line ranges and GitHub output":
+  test "GitHub annotations supplement readable findings and per-file totals":
     let (output, exitCode) =
-      runLinter("--semantic --format=github src/stringify.nim:11")
+      runLinter("--semantic --github-annotations src/stringify.nim:11")
     check exitCode == 1
     check "::error file=" in output
     check ",line=11," in output
+    check "[customDollar][error]" in output
+    check "src/stringify.nim    hints: 0, errors: 1" in output
+    check "---\nhints: 0, errors: 1\n" &
+      "files checked: 1, checks run: 6, checks skipped: 0, incomplete files: 0\n" in
+      output
     check "type `Account` has no custom `$` overload" in output
     check "type `AccountId` has no custom `$` overload" notin output
 
@@ -252,7 +322,7 @@ static:
 
   test "Compiler diagnostics bypass finding filters without failing the run":
     let (output, exitCode) =
-      runLinter("--semantic --format=github src/skip2/broken_stringify.nim:7")
+      runLinter("--semantic --github-annotations src/skip2/broken_stringify.nim:7")
     check exitCode == 0
     check "warning:" in output
     check "type mismatch" in output

@@ -54,7 +54,7 @@ proc runRedundantResult(
     if last.isNil:
       return
     if last.kind == nkAsgn and last[0].kind == nkIdent and last[0].ident.s == "result":
-      findings.add(last[0].toFinding("return the final expression without `result =`"))
+      findings.add(last[0].toFinding("Return the final expression without `result =`."))
     elif last.kind in {nkIfStmt, nkIfExpr, nkCaseStmt}:
       for branch in last:
         if branch.kind in {nkElifBranch, nkElse, nkOfBranch, nkElifExpr, nkElseExpr}:
@@ -73,7 +73,7 @@ proc runLenCalls(source: string, ast: PNode, settings: StyleSettings): seq[Findi
   var findings: seq[Finding]
   proc visit(node: PNode) =
     if node.kind == nkDotExpr and spelling(node[1]) == "len":
-      findings.add(node.toFinding("use `len(x)` instead of dot-style `len`"))
+      findings.add(node.toFinding("Use `len(x)` instead of dot-style `len`."))
     for child in node:
       visit(child)
 
@@ -91,7 +91,7 @@ proc runCallParentheses(
     if node.kind == nkCommand and not blockCall and
         spelling(node[0]) notin settings.exceptions:
       findings.add(node.toFinding(
-        "use parentheses for the call to `" & spelling(node[0]) & "`"
+        "Use parentheses for the call to `" & spelling(node[0]) & "`."
       ))
     if node.kind in routines:
       # Parameter types can contain nkCommand nodes such as `static bool`.
@@ -140,7 +140,7 @@ proc runExportDocs(source: string, ast: PNode, settings: StyleSettings): seq[Fin
   var findings: seq[Finding]
   proc declaration(node, name: PNode, leading: bool) =
     if exported(name) and not leading and not documented(node):
-      findings.add(name.toFinding("exported `" & spelling(name) & "` needs a docstring"))
+      findings.add(name.toFinding("Exported `" & spelling(name) & "` needs a docstring."))
 
   proc visit(node: PNode, leading = false) =
     case node.kind

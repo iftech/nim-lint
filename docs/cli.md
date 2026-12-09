@@ -10,19 +10,69 @@ nim c -d:release linter.nim
 The output you get looks like this:
 
 ```
+src/clean.nim    OK (1 ms)
+src/foo.nim    hints: 1, errors: 1 (2 ms)
 [Check naming][varNames][hint][src/foo.nim:7:2] variable `ok` is shorter than 3 characters
 [Check naming][constNames][error][src/foo.nim:4:2] constant `answer` should start with `k`
+---
 hints: 1, errors: 1
+files checked: 2, checks run: 4, checks skipped: 0, incomplete files: 0
+total time: 4 ms
 ```
 
-Each line carries the step label, the check name, the severity, the position, and the message. The last line summarises the run.
+Elapsed times use a monotonic clock and are shown in whole milliseconds. Per-file time covers parsing, semantic analysis, and checks; total time also includes discovery and reporting up to the final summary.
+
+Each file's summary and findings are printed and flushed as soon as checking that file finishes, so completed results remain visible if a later check crashes. Overall totals are printed only when the run finishes. Each file has a summary followed by its findings. Finding lines carry the step label, check name, severity, position, and message. `OK` means no findings remain after suppression and requested line filtering. If enabled semantic checks cannot run because no typed tree is available, the summary says `INCOMPLETE` (or appends `(INCOMPLETE)` to its counts), not `OK`. Analysis warnings still need attention even when a partial tree is available. The final summary after `---` totals all findings and always includes files checked, checks run, checks skipped, and incomplete files, including zero counts. These are the same counters as in the structured report: checks count per-file invocations, not distinct configured checks. Skipped checks include ignores, parse failures, and disabled or unavailable semantic checks; incomplete files are those whose enabled semantic checks lacked a typed tree.
+
+## Structured JSONL reports
+
+Pass `--report:PATH` to write a JSON Lines report in addition to the readable output (and any requested GitHub annotations):
+
+```shell
+./linter --report:lint-report.jsonl src/foo.nim
+```
+
+The parent directory must already exist. The destination is truncated at the start of each run, then appended to as files finish. Report write failures fail the command rather than silently dropping the report.
+
+Each physical line is a JSON object with `schemaVersion: 1` and an explicit `type`. Finding records are written and flushed after each completed file; a single summary record is written last:
+
+```json
+{"type":"finding","schemaVersion":1,"file":"src/foo.nim","step":"Naming","check":"constNames","severity":"error","line":7,"column":3,"message":"Expected prefix k"}
+{"type":"summary","schemaVersion":1,"complete":true,"exitCode":1,"hints":0,"errors":1,"filesChecked":1,"incompleteFiles":0,"checksRun":2,"checksSkipped":0,"elapsedMs":4}
+```
+
+Finding records contain `file`, `step`, `check`, `severity` (`hint` or `error`), `line`, `column`, and `message`. Positions are one-based, with unavailable positions represented as 1. File paths are as selected by the runner, relative to the runtime working directory unless an absolute target was used. Messages contain the original text, encoded as JSON strings (including escaped newlines). Findings respect suppression, ignores, and requested line ranges, just like readable output.
+
+Summary fields:
+
+- `complete`: whether the runner reached its normal end, including a handled parse failure or no matching sources. This does not imply success or availability of all semantic checks.
+- `exitCode`: the linter exit code.
+- `elapsedMs`: total elapsed run time in whole milliseconds, including time before a handled crash.
+- `hints`, `errors`: finding totals for completed files; their sum is the number of finding records.
+- `filesChecked`: files with completed reports, including parse failures and files without findings. Ignored and outside-sources files are excluded.
+- `incompleteFiles`: completed files whose enabled semantic checks could not run because no typed tree was available.
+- `checksRun`: check invocations started, including a crashing invocation. Each check counts separately for each file, even if suppression or line filtering hides all its findings.
+- `checksSkipped`: check invocations skipped for selected in-scope files because of global/step ignores, parse failures, disabled semantic checks, or an unavailable typed tree. Files outside `sources` are excluded. Checks not reached after a crash are not counted.
+
+A crashing check writes a summary with `complete: false` and `exitCode: 4`; findings from the crashing file are not included. If termination bypasses error handling, there is no summary. An empty file or missing final summary therefore means interruption, not success. Consumers must validate each record's schema version and type, require exactly one summary as the final record, and must not interpret a partial report as a successful run. A report may be absent or contain a truncated line if the process cannot start or writing is interrupted. Compiler diagnostics and progress remain on stderr, not in this report.
+
+## Colored output
+
+On a terminal, `OK` is green and `INCOMPLETE` is yellow. Output redirected to a file or pipe stays plain. These environment variables disable color:
+
+- `NO_COLOR`: color is disabled whenever this variable is set, even to an empty value.
+- `TERM`: color is disabled when its value is `dumb`.
+
+Neither variable forces color on when output is redirected.
+
+## Exit codes
 
 The exit code tells you what happened:
 
 | Exit code | Meaning                                                                                  |
 | --------- | ---------------------------------------------------------------------------------------- |
 | 0         | No errors. Hints may still have been reported.                                           |
-| 1         | At least one finding was reported as an error.                                           |
+| 1         | At least one finding was reported as an error, or a CLI option was invalid.                                           |
 | 2         | A source file could not be parsed.                                                       |
 | 3         | Nothing to lint: no file matched the config's `sources` or the arguments.               |
 | 4         | A check raised an exception. This is a bug in the check, not in your code.               |
@@ -77,9 +127,9 @@ Line ranges and `#nolint` filter check findings, not compiler diagnostics or not
 
 ## Linting a subset
 
-Arguments narrow `sources` and respect global and step-level `ignoredPatterns`. A target cannot expand the configured scope: files outside `sources` are reported on stdout as `Skipped: <file> (outside configured sources)` and are not parsed or checked. A run containing only skipped files succeeds with no findings. Files ignored globally are reported on stdout as `Skipped: <file> (ignored by config)`. If every step ignores a file, Lint reports `Skipped: <file> (no applicable steps)` instead. These files are not parsed or semantically analyzed.
+Arguments narrow `sources` and respect global and step-level `ignoredPatterns`. A target cannot expand the configured scope: files outside `sources` are reported on stdout as `Skipped: <file> (outside configured sources)` and are not parsed or checked. A run containing only skipped files succeeds with no findings. Files ignored globally or by every step are not parsed or semantically analyzed. In targeted runs, they are reported on stdout as `Skipped: <file> (ignored by config)` or `Skipped: <file> (no applicable steps)`. In runs without targets, these notices are silent unless `--verbose` is present.
 
-When only some steps ignore a file, the remaining steps run without a skip notice by default. With `--verbose`, each ignored step is reported on stdout as `Skipped step: [<label>] <file> (ignored)`. Skip notices are also emitted with `--format=github`; they are plain text, not finding annotations.
+When only some steps ignore a file, the remaining steps run without a skip notice by default. With `--verbose`, each ignored step is reported on stdout as `Skipped step: [<label>] <file> (ignored)`. Skip notices are plain text, not finding annotations.
 
 ```shell
 ./linter src/foo.nim                 # one file
@@ -101,10 +151,12 @@ Append `:line` or `:start-end` to a file path to report only findings on those l
 
 This is useful when you want to check a change without being told about everything that was already wrong in the file.
 
-## GitHub Actions output
+## GitHub annotations
 
-`--format=github` (or `-f:github`) emits GitHub Actions workflow commands instead of the human-readable report, so findings appear as inline annotations on a pull request:
+Human-readable output is always printed. Pass `--github-annotations` to additionally emit GitHub Actions workflow commands so findings can appear as source annotations:
 
 ```shell
-./linter --format=github src/foo.nim
+./linter --github-annotations src/foo.nim
 ```
+
+Annotations are disabled by default. When enabled, GitHub may also display their messages in the log alongside the readable findings. Hints become warning annotations; errors become error annotations. Per-file and overall counts count findings once, regardless of annotations. The old `--format` option and `-f` alias are no longer supported.

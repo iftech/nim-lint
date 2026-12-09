@@ -8,7 +8,11 @@
 
 ## The runner: walks sources, parses files, runs steps, assembles reports.
 
-import std/[algorithm, os, strformat, strutils, tables, sequtils]
+import
+  std/[
+    algorithm, os, strformat, strutils, tables, sequtils, terminal, json, monotimes,
+    times,
+  ]
 
 import glob
 
@@ -26,7 +30,7 @@ type
     emNoSources = 3
     emCheckError = 4
 
-  FindingTag* = object ## A finding with everything the runner knows attached.
+  ReportedFinding* = object ## A finding with everything the runner knows attached.
     severity*: Severity
     stepLabel*: string
     checkName*: string
@@ -35,14 +39,19 @@ type
 
   StepReport* = object ## Findings produced by one step for one file.
     label*: string
-    findings*: seq[FindingTag]
+    findings*: seq[ReportedFinding]
 
   FileReport* = object ## Ordered step reports for a selected file.
     file*: string
     stepReports*: seq[StepReport]
+    incomplete*: bool ## Some enabled checks could not run for this file.
+    elapsed*: Duration ## Time spent parsing, analyzing, and checking this file.
 
   RunReport* = object ## Ordered file reports collected during a run.
     fileReports*: seq[FileReport]
+    elapsed*: Duration ## Total elapsed run time, including source discovery.
+    checksRun*: int ## Check invocations started, including a crashing invocation.
+    checksSkipped*: int ## Check invocations skipped for selected in-scope files.
 
   ParseFailure* = object of CatchableError ## A parser error the runner can report.
 
@@ -99,49 +108,158 @@ proc parseFile(path: string): tuple[ast: PNode, source: string] =
   result.ast = parseString(src, cache, conf, path, errorHandler = raiseParseError)
   result.source = src
 
-proc renderFinding(tag: FindingTag): string =
-  fmt"[{tag.stepLabel}][{tag.checkName}][{tag.severity}][{tag.file}:{tag.finding.line}:{tag.finding.col}] {tag.finding.msg}"
+proc renderFinding(finding: ReportedFinding): string =
+  fmt"[{finding.stepLabel}][{finding.checkName}][{finding.severity}][{finding.file}:{finding.finding.line}:{finding.finding.col}] {finding.finding.msg}"
 
-proc renderGithub(tag: FindingTag): string =
+proc escapeWorkflowCommand(value: string, property = false): string =
+  ## Escapes GitHub Actions workflow-command data: percent signs and CR/LF.
+  ## Property values additionally escape colons and commas.
+
+  let escaped = value.multiReplace(("%", "%25"), ("\r", "%0D"), ("\n", "%0A"))
+
+  if property:
+    escaped.multiReplace((":", "%3A"), (",", "%2C"))
+  else:
+    escaped
+
+proc renderGithubAnnotation(finding: ReportedFinding): string =
   ## A GitHub Actions workflow command, which the runner turns into an inline
   ## annotation on the pull request.
 
   let
-    kind = if tag.severity == Severity.error: "error" else: "warning"
-    title = tag.stepLabel & "/" & tag.checkName
+    kind = if finding.severity == Severity.error: "error" else: "warning"
+    title = finding.stepLabel & "/" & finding.checkName
+    file = escapeWorkflowCommand(finding.file, property = true)
+    escapedTitle = escapeWorkflowCommand(title, property = true)
+    message = escapeWorkflowCommand(finding.finding.msg)
+    line = max(1, finding.finding.line)
+    col = max(1, finding.finding.col + 1)
 
-  fmt"::{kind} file={tag.file},line={tag.finding.line},col={tag.finding.col},title={title}::{tag.finding.msg}"
+  fmt"::{kind} file={file},line={line},col={col},title={escapedTitle}::{message}"
 
-proc `$`*(report: RunReport, format = Format.text): string =
-  ## Renders findings in the selected format, with a summary for text output.
+proc countHintsAndErrors(report: FileReport): tuple[hints, errors: int] =
+  for stepReport in report.stepReports:
+    for finding in stepReport.findings:
+      case finding.severity
+      of Severity.hint:
+        inc result.hints
+      of Severity.error:
+        inc result.errors
 
-  var hints, errors = 0
+proc renderStatusLabel(text: string, color: bool, foreground: ForegroundColor): string =
+  if color:
+    ansiForegroundColorCode(foreground) & text & ansiResetCode
+  else:
+    text
+
+proc renderFileReport(
+    report: FileReport, githubAnnotations: bool, color = false
+): string =
+  let
+    (hints, errors) = report.countHintsAndErrors
+    summary =
+      if hints + errors > 0:
+        let counts = &"hints: {hints}, errors: {errors}"
+        if report.incomplete:
+          counts & " (" & renderStatusLabel("INCOMPLETE", color, fgYellow) & ")"
+        else:
+          counts
+      elif report.incomplete:
+        renderStatusLabel("INCOMPLETE", color, fgYellow)
+      else:
+        renderStatusLabel("OK", color, fgGreen)
+
+  result.add(
+    report.file & "    " & summary & &" ({report.elapsed.inMilliseconds} ms)\n"
+  )
+
+  for stepReport in report.stepReports:
+    for finding in stepReport.findings:
+      result.add(renderFinding(finding) & "\n")
+      if githubAnnotations:
+        result.add(renderGithubAnnotation(finding) & "\n")
+
+proc countRunTotals(report: RunReport): tuple[hints, errors, incompleteFiles: int] =
+  for fileReport in report.fileReports:
+    let counts = fileReport.countHintsAndErrors
+
+    result.hints += counts.hints
+    result.errors += counts.errors
+
+    if fileReport.incomplete:
+      inc result.incompleteFiles
+
+proc renderTotals(report: RunReport): string =
+  let totals = report.countRunTotals
+  result = &"---\nhints: {totals.hints}, errors: {totals.errors}\n"
+  result.add(
+    &"files checked: {len(report.fileReports)}, checks run: {report.checksRun}, checks skipped: {report.checksSkipped}, incomplete files: {totals.incompleteFiles}\n"
+  )
+  result.add(&"total time: {report.elapsed.inMilliseconds} ms\n")
+
+proc `$`*(report: RunReport, githubAnnotations = false, color = false): string =
+  ## Renders per-file findings and totals, optionally adding GitHub annotations.
 
   for fileReport in report.fileReports:
-    for stepReport in fileReport.stepReports:
-      for tag in stepReport.findings:
-        case tag.severity
-        of Severity.hint:
-          inc hints
-        of Severity.error:
-          inc errors
+    result.add(renderFileReport(fileReport, githubAnnotations, color))
 
-        case format
-        of Format.github:
-          result.add(renderGithub(tag) & "\n")
-        of Format.text:
-          result.add(renderFinding(tag) & "\n")
+  result.add(renderTotals(report))
 
-  if format != Format.github:
-    result.add(&"hints: {hints}, errors: {errors}\n")
+proc writeFindings(reportFile: File, fileReport: FileReport) =
+  ## Appends and flushes findings only after their file finishes checking.
+
+  if reportFile == nil:
+    return
+
+  for stepReport in fileReport.stepReports:
+    for finding in stepReport.findings:
+      let record = %*{
+        "type": "finding",
+        "schemaVersion": 1,
+        "file": finding.file,
+        "step": finding.stepLabel,
+        "check": finding.checkName,
+        "severity": $finding.severity,
+        "line": max(1, finding.finding.line),
+        "column": max(1, finding.finding.col + 1),
+        "message": finding.finding.msg,
+      }
+      reportFile.writeLine($record)
+
+  reportFile.flushFile()
+
+proc writeSummary(reportFile: File, report: RunReport, complete: bool, exitCode: int) =
+  ## Terminates the JSONL stream; absence of a summary means interruption.
+
+  if reportFile == nil:
+    return
+
+  let
+    totals = report.countRunTotals
+    record = %*{
+      "type": "summary",
+      "schemaVersion": 1,
+      "complete": complete,
+      "exitCode": exitCode,
+      "hints": totals.hints,
+      "errors": totals.errors,
+      "filesChecked": len(report.fileReports),
+      "incompleteFiles": totals.incompleteFiles,
+      "checksRun": report.checksRun,
+      "checksSkipped": report.checksSkipped,
+      "elapsedMs": report.elapsed.inMilliseconds,
+    }
+
+  reportFile.writeLine($record)
+  reportFile.flushFile()
 
 proc exitMode*(report: RunReport): ExitMode =
   ## Returns errors-found if a finding has error severity, otherwise clean.
 
   for fileReport in report.fileReports:
     for stepReport in fileReport.stepReports:
-      for tag in stepReport.findings:
-        if tag.severity == Severity.error:
+      for finding in stepReport.findings:
+        if finding.severity == Severity.error:
           return ExitMode.emErrorsFound
 
   ExitMode.emClean
@@ -149,15 +267,27 @@ proc exitMode*(report: RunReport): ExitMode =
 proc run*(
     config: Config,
     targets: seq[Target] = @[],
-    format = Format.text,
+    githubAnnotations = false,
     semantic = false,
     verbose = false,
+    reportPath = "",
 ) =
   ## Runs the config and exits with the code for the resulting exit mode.
   ##
   ## `targets` narrow the config's sources; they cannot expand the scope.
 
-  var exitCode = ExitMode.emClean
+  let runStarted = getMonoTime()
+  var
+    exitCode = ExitMode.emClean
+    report = RunReport()
+    reportFile: File
+
+  if len(reportPath) > 0:
+    reportFile = open(reportPath, fmWrite)
+
+  defer:
+    if reportFile != nil:
+      reportFile.close()
 
   let
     sources = collectFiles(config.sources)
@@ -167,8 +297,13 @@ proc run*(
       else:
         collectFiles(targets.mapIt(it.path))
     sourcePaths = sources.mapIt(normalizedPath(absolutePath(it)))
+
   if len(files) == 0:
     stderr.writeLine("no sources to lint")
+    report.elapsed = getMonoTime() - runStarted
+    reportFile.writeSummary(
+      report, complete = true, exitCode = ord(ExitMode.emNoSources)
+    )
     quit(ord(ExitMode.emNoSources))
 
   if not semantic:
@@ -183,7 +318,7 @@ proc run*(
           "); pass --semantic to run them"
       )
 
-  var report = RunReport()
+  let color = stdout.isatty() and not existsEnv("NO_COLOR") and getEnv("TERM") != "dumb"
 
   # Line ranges requested on the command line, keyed by path.
   var rangesByPath: Table[string, seq[tuple[first, last: int]]]
@@ -196,20 +331,26 @@ proc run*(
       stdout.writeLine("Skipped: " & file & " (outside configured sources)")
       continue
     if isIgnored(file, config.ignoredPatterns):
-      stdout.writeLine("Skipped: " & file & " (ignored by config)")
+      for step in config.steps:
+        report.checksSkipped += len(step.checks)
+      if len(targets) > 0 or verbose:
+        stdout.writeLine("Skipped: " & file & " (ignored by config)")
       continue
 
     var applicableSteps: seq[Step]
     for step in config.steps:
       if isIgnored(file, step.ignoredPatterns):
+        report.checksSkipped += len(step.checks)
         if verbose:
           stdout.writeLine("Skipped step: [" & step.label & "] " & file & " (ignored)")
       else:
         applicableSteps.add(step)
     if len(applicableSteps) == 0:
-      stdout.writeLine("Skipped: " & file & " (no applicable steps)")
+      if len(targets) > 0 or verbose:
+        stdout.writeLine("Skipped: " & file & " (no applicable steps)")
       continue
 
+    let fileStarted = getMonoTime()
     let fileRanges = rangesByPath.getOrDefault(normalizedPath(absolutePath(file)))
     var
       fileReport = FileReport(file: file)
@@ -223,11 +364,13 @@ proc run*(
       sourceLines = source.splitLines()
     except CatchableError as e:
       parseFailed = true
+      for step in applicableSteps:
+        report.checksSkipped += len(step.checks)
       fileReport.stepReports.add(
         StepReport(
           label: "runner",
           findings: @[
-            FindingTag(
+            ReportedFinding(
               severity: Severity.error,
               stepLabel: "runner",
               checkName: "",
@@ -273,14 +416,18 @@ proc run*(
         for check in step.checks:
           if check.isSemantic:
             if not semantic:
+              inc report.checksSkipped
               continue
             if analyzed.tree.isNil:
+              inc report.checksSkipped
+              fileReport.incomplete = true
               stderr.writeLine(
                 &"warning: [{step.label}][{check.name}] {file}: semantic check could not run; no typed tree available"
               )
               continue
 
           var findings: seq[Finding]
+          inc report.checksRun
           try:
             findings =
               if check.isSemantic:
@@ -291,30 +438,40 @@ proc run*(
             stderr.writeLine(
               &"check error: [{step.label}][{check.name}] {file}: {e.msg}"
             )
+            report.elapsed = getMonoTime() - runStarted
+            reportFile.writeSummary(
+              report, complete = false, exitCode = ord(ExitMode.emCheckError)
+            )
             quit(ord(ExitMode.emCheckError))
-          for f in findings:
-            if len(fileRanges) > 0 and not inRanges(f.line, fileRanges):
+          for finding in findings:
+            if len(fileRanges) > 0 and not inRanges(finding.line, fileRanges):
               continue
-            if isSuppressed(sourceLines, f.line):
+            if isSuppressed(sourceLines, finding.line):
               continue
             stepReport.findings.add(
-              FindingTag(
+              ReportedFinding(
                 severity: check.severity,
                 stepLabel: step.label,
                 checkName: check.name,
                 file: file,
-                finding: f,
+                finding: finding,
               )
             )
         fileReport.stepReports.add(stepReport)
 
+    fileReport.elapsed = getMonoTime() - fileStarted
     report.fileReports.add(fileReport)
+    stdout.write(renderFileReport(fileReport, githubAnnotations, color))
+    stdout.flushFile()
+    reportFile.writeFindings(fileReport)
 
-  stdout.write(report.`$`(format))
+  report.elapsed = getMonoTime() - runStarted
+  stdout.write(renderTotals(report))
 
   let mode = report.exitMode
 
   if exitCode != ExitMode.emParseError:
     exitCode = mode
 
+  reportFile.writeSummary(report, complete = true, exitCode = ord(exitCode))
   quit(ord(exitCode))
