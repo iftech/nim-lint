@@ -21,6 +21,11 @@ inputs:
     required: false
     default: 'nimble setup --requires:"file://$LINT_ROOT" -y'
 
+outputs:
+  report-path:
+    description: "Absolute path to the JSONL report, or empty when no lint run was needed."
+    value: ${{ steps.lint.outputs.report-path }}
+
 runs:
   using: composite
   steps:
@@ -104,6 +109,7 @@ runs:
           --out:.lint-cache/linter "${{ inputs.config }}"
 
     - name: Lint changed files
+      id: lint
       shell: bash
       env:
         # The commit to diff against, per event: a pull request's base, a merge
@@ -128,7 +134,9 @@ runs:
 
         echo "Linting:"
         echo "$files"
-        args=(--github-annotations)
+        report=$(mktemp "$RUNNER_TEMP/nim-lint-report-XXXXXX.jsonl")
+        echo "report-path=$report" >> "$GITHUB_OUTPUT"
+        args=(--github-annotations "--report:$report")
         if [ "$SEMANTIC" = "true" ]; then
           args+=(--semantic)
         fi
