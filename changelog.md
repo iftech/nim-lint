@@ -17,6 +17,8 @@
 - `[r]` Show fully ignored files only in targeted or verbose runs; show ignored steps only with `--verbose`.
 - `[+]` Add `--report:PATH` for versioned JSONL finding records and a final summary with check counts and incomplete-file totals, preserving completed file findings after a check crashes. Expose the report path as a GitHub Action output.
 - `[+]` GitHub Action: Create resolvable PR review threads on eligible diff lines, deduplicate against existing threads (including resolved ones), and update one summary comment. Commenting is best-effort with `pull-requests: write`; lint failures still fail the run.
+- `[f]` Include Lint's source in the action's executable cache key and fail if a successful linter invocation produces no report, preventing stale CLI binaries from silently skipping checks.
+- `[f]` Return exit code 1 for invalid CLI options or a missing report path; explicit help still exits successfully.
 - `[t]` Separate failure fixtures from default test sources and cover reporting, annotations, and crash-output preservation.
 
 ## 1.2.1 (December 4, 2026)
