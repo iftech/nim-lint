@@ -73,10 +73,13 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       const relative = path.isAbsolute(finding.file) ? path.relative(workspace, finding.file) : finding.file;
       const file = path.posix.normalize(relative.replaceAll('\\', '/'));
       if (!commentable.get(file)?.has(finding.line)) continue;
-      const text = `${finding.severity}: ${finding.step}/${finding.check}\n\n${finding.message}`;
+      const text = `${finding.step}/${finding.check}\n\n${finding.message}`;
+      const badge = finding.severity === 'error'
+        ? '![Error](https://img.shields.io/badge/Error-red)'
+        : '![Hint](https://img.shields.io/badge/Hint-blue)';
       // A fence longer than any run in the data keeps messages literal Markdown.
       const fence = '`'.repeat(Math.max(3, ...[...text.matchAll(/`+/g)].map(match => match[0].length + 1)));
-      const body = `Lint finding\n\n${fence}text\n${text}\n${fence}`;
+      const body = `${badge}\n\n${fence}text\n${text}\n${fence}`;
       const identity = key(file, finding.line, body);
       if (seen.has(identity)) continue;
       try {
@@ -94,10 +97,8 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
     const body = `${summaryMarker}\n## Lint: ${status}\n\n` +
       `Hints: ${summary.hints}, errors: ${summary.errors}\n\n` +
       `Files checked: ${summary.filesChecked}, checks run: ${summary.checksRun}, ` +
-      `checks skipped: ${summary.checksSkipped}, incomplete files: ${summary.incompleteFiles}\n\n` +
-      `Exit code: ${summary.exitCode}. ` +
-      (summary.complete ? '' : 'The run stopped early; totals cover completed files only. ') +
-      'Findings outside commentable diff lines remain in annotations and logs.';
+      `checks skipped: ${summary.checksSkipped}, incomplete files: ${summary.incompleteFiles}` +
+      (summary.complete ? '' : '\n\nThe run stopped early; totals cover completed files only.');
     const comments = await github.paginate(github.rest.issues.listComments, {
       ...repository, issue_number: pr.number, per_page: 100,
     });

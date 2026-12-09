@@ -72,10 +72,12 @@ async function main() {
   assert.equal(reviews.length, 2);
   assert.equal(reviews[0].commit_id, 'head');
   assert.equal(reviews[0].side, 'RIGHT');
+  assert.match(reviews[0].body, /^!\[Error\]\(https:\/\/img.shields.io\/badge\/Error-red\)/);
   assert.match(reviews[0].body, /Use `k` prefix\nsecond line/);
   assert.equal(summaries.length, 1);
   assert.match(summaries[0].body, /errors: 5/);
   assert.match(summaries[0].body, /incomplete files: 1/);
+  assert.doesNotMatch(summaries[0].body, /Exit code|commentable diff lines/);
   const initialWrites = writes;
   reviews[0].isResolved = true; // Resolution must not affect duplicate detection.
   await run([...findings, summary(5)]);
@@ -88,7 +90,8 @@ async function main() {
   assert.equal(reviews.length, 2);
   assert.equal(summaries.length, 1);
   assert.match(summaries[0].body, /Lint: Incomplete/);
-  assert.match(summaries[0].body, /Exit code: 4/);
+  assert.match(summaries[0].body, /run stopped early; totals cover completed files only/);
+  assert.doesNotMatch(summaries[0].body, /Exit code/);
   await run([finding('src/renamed.nim', 2, 'Changed message'), summary(1)]);
   assert.equal(reviews.length, 3);
 
@@ -114,6 +117,11 @@ async function main() {
   await run([finding('src/renamed.nim', 1), summary(2)]);
   assert.equal(writes, beforeInvalid);
   assert.match(warnings[2], /validated/);
+  deniedStatus = undefined;
+  const hint = { ...finding('src/renamed.nim', 1, 'A hint'), severity: 'hint' };
+  await run([hint, { ...summary(0), hints: 1, exitCode: 0 }]);
+  assert.match(reviews.at(-1).body, /^!\[Hint\]\(https:\/\/img.shields.io\/badge\/Hint-blue\)/);
+  assert.match(summaries[0].body, /Lint: Passed/);
   console.log('Commenting flow passed: diff lines, deduplication, summary updates, partial reports, skipped events and permission denial.');
 }
 
