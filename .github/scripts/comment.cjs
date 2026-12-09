@@ -3,6 +3,8 @@ const path = require('node:path');
 const readline = require('node:readline');
 
 const summaryMarker = '<!-- nim-lint-summary -->';
+const escapeMarkdown = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;').replace(/([\\`*_{}\[\]()#+.!|~-])/g, '\\$1').replace(/@/g, '&#64;');
 
 module.exports = async ({ github, context, core, reportPath, workspace }) => {
   const pr = context.payload.pull_request;
@@ -73,13 +75,13 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       const relative = path.isAbsolute(finding.file) ? path.relative(workspace, finding.file) : finding.file;
       const file = path.posix.normalize(relative.replaceAll('\\', '/'));
       if (!commentable.get(file)?.has(finding.line)) continue;
-      const text = `${finding.step}/${finding.check}\n\n${finding.message}`;
       const badge = finding.severity === 'error'
-        ? '![Error](https://img.shields.io/badge/Error-red)'
-        : '![Hint](https://img.shields.io/badge/Hint-blue)';
-      // A fence longer than any run in the data keeps messages literal Markdown.
-      const fence = '`'.repeat(Math.max(3, ...[...text.matchAll(/`+/g)].map(match => match[0].length + 1)));
-      const body = `${badge}\n\n${fence}text\n${text}\n${fence}`;
+        ? '![Lint: Error](https://img.shields.io/badge/Lint-Error-red)'
+        : '![Lint: Hint](https://img.shields.io/badge/Lint-Hint-blue)';
+      const delimiter = '`'.repeat(Math.max(1, ...[...finding.check.matchAll(/`+/g)].map(match => match[0].length + 1)));
+      const body = `${badge}\n\n# ${escapeMarkdown(finding.step.replace(/[\r\n]+/g, ' '))}\n\n` +
+        `Check: ${delimiter} ${finding.check.replace(/[\r\n]+/g, ' ')} ${delimiter}\n\n` +
+        escapeMarkdown(finding.message);
       const identity = key(file, finding.line, body);
       if (seen.has(identity)) continue;
       try {
@@ -93,8 +95,10 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       }
     }
 
-    const status = summary.complete ? (summary.exitCode === 0 ? 'Passed' : 'Failed') : 'Incomplete';
-    const body = `${summaryMarker}\n## Lint: ${status}\n\n` +
+    const status = summary.complete ? (summary.exitCode === 0 ? 'Run succeeded' : 'Run failed') : 'Run incomplete';
+    const color = summary.complete ? (summary.exitCode === 0 ? 'green' : 'red') : 'yellow';
+    const badge = `![Lint: ${status}](https://img.shields.io/badge/Lint-${status.replaceAll(' ', '_')}-${color})`;
+    const body = `${summaryMarker}\n${badge}\n\n` +
       `Hints: ${summary.hints}, errors: ${summary.errors}\n\n` +
       `Files checked: ${summary.filesChecked}, checks run: ${summary.checksRun}, ` +
       `checks skipped: ${summary.checksSkipped}, incomplete files: ${summary.incompleteFiles}` +
