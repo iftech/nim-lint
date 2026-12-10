@@ -79,14 +79,16 @@ async function main() {
   assert.equal(summaries.length, 1);
   assert.match(summaries[0].body, /errors: 5/);
   assert.ok(summaries[0].body.includes('![lint: run failed](https://img.shields.io/badge/lint-run_failed-red)'));
-  assert.match(summaries[0].body, /incomplete files: 1/);
+  assert.ok(summaries[0].body.includes('| incomplete files | 1 |'));
   assert.ok(summaries[0].body.startsWith(
     '<!-- nim-lint-summary -->\n' +
     '![lint: run failed](https://img.shields.io/badge/lint-run_failed-red) ' +
     '![hints: 0](https://img.shields.io/badge/hints-0-blue) ' +
     '![errors: 5](https://img.shields.io/badge/errors-5-red)\n\n' +
     '<details>\n\n' +
-    'files checked: 2  \nchecks run: 10  \nchecks skipped: 2  \nincomplete files: 1  \ntotal time: 42 milliseconds\n</details>'
+    '| statistic | value |\n| --- | --- |\n' +
+    '| files checked | 2 |\n| checks run | 10 |\n| checks skipped | 2 |\n' +
+    '| incomplete files | 1 |\n| total time | 42 milliseconds |\n\n</details>'
   ));
   assert.doesNotMatch(summaries[0].body, /Exit code|commentable diff lines/);
   assert.ok(summaries[0].body.includes('some findings are outside the PR diff. [view logs](https://github.com/owner/repo/actions/runs/123)'));
