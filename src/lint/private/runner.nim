@@ -151,6 +151,13 @@ proc countHintsAndErrors(report: FileReport): tuple[hints, errors: int] =
       of Severity.error:
         inc result.errors
 
+proc formatDuration(duration: Duration): string =
+  if duration < initDuration(milliseconds = 1):
+    "<1 ms"
+  else:
+    let milliseconds = (duration + initDuration(microseconds = 500)).inMilliseconds
+    $initDuration(milliseconds = milliseconds)
+
 proc renderStatusLabel(text: string, color: bool, foreground: ForegroundColor): string =
   if color:
     ansiForegroundColorCode(foreground) & text & ansiResetCode
@@ -174,7 +181,7 @@ proc renderFileReport(
       else:
         renderStatusLabel("OK", color, fgGreen)
 
-  result.add("$1    $2 ($3)\n" % [report.file, summary, $report.elapsed])
+  result.add("$1    $2 ($3)\n" % [report.file, summary, formatDuration(report.elapsed)])
 
   for stepReport in report.stepReports:
     for finding in stepReport.findings:
@@ -203,7 +210,7 @@ proc renderTotals(report: RunReport): string =
       $totals.incompleteFiles,
     ]
   )
-  result.add("total time: $1\n" % [$report.elapsed])
+  result.add("total time: $1\n" % [formatDuration(report.elapsed)])
 
 proc `$`*(report: RunReport, githubAnnotations = false, color = false): string =
   ## Renders per-file findings and totals, optionally adding GitHub annotations.
@@ -256,7 +263,7 @@ proc writeSummary(reportFile: File, report: RunReport, complete: bool, exitCode:
       "checksRun": report.checksRun,
       "checksSkipped": report.checksSkipped,
       "elapsedMs": report.elapsed.inMilliseconds,
-      "elapsed": $report.elapsed,
+      "elapsed": formatDuration(report.elapsed),
     }
 
   reportFile.writeLine($record)

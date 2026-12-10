@@ -54,6 +54,10 @@ suite "Run options":
       check summary["checksRun"].getInt == 5
       check summary["checksSkipped"].getInt == 1
       check summary["elapsedMs"].getInt >= 0
+      check "microsecond" notin summary["elapsed"].getStr
+      check "nanosecond" notin summary["elapsed"].getStr
+      if summary["elapsedMs"].getInt == 0:
+        check summary["elapsed"].getStr == "<1 ms"
       check output.endsWith("total time: " & summary["elapsed"].getStr & "\n")
     finally:
       removeFile(reportPath)
@@ -86,7 +90,9 @@ suite "Run options":
     let fileSummary =
       validOutput.splitLines().filterIt(it.startsWith("src/header.nim"))[0]
     check fileSummary.endsWith(")")
-    check "second" in fileSummary
+    check ("second" in fileSummary or "<1 ms" in fileSummary)
+    check "microsecond" notin fileSummary
+    check "nanosecond" notin fileSummary
     check "::warning" notin validOutput
     check "::error" notin validOutput
     check "---\nhints: 0, errors: 0\n" &
