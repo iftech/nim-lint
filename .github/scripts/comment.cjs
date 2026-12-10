@@ -22,7 +22,7 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
             !Number.isSafeInteger(record.column) || record.column < 1) throw new Error('Invalid finding');
         findings.push(record);
       } else if (record.type === 'summary') {
-        if (typeof record.complete !== 'boolean' ||
+        if (typeof record.complete !== 'boolean' || typeof record.elapsed !== 'string' ||
             !Number.isInteger(record.exitCode) || record.exitCode < 0 || record.exitCode > 4 ||
             !['hints', 'errors', 'filesChecked', 'incompleteFiles', 'checksRun', 'checksSkipped', 'elapsedMs']
               .every(key => Number.isSafeInteger(record[key]) && record[key] >= 0)) throw new Error('Invalid summary');
@@ -109,7 +109,7 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
       `checks run: ${summary.checksRun}  \n` +
       `checks skipped: ${summary.checksSkipped}  \n` +
       `incomplete files: ${summary.incompleteFiles}  \n` +
-      `total time: ${summary.elapsedMs} ms` +
+      `total time: ${summary.elapsed}` +
       (summary.complete ? '' : '\n\nthe run stopped early; totals cover completed files only.') +
       (outsideDiff ? `\n\nsome findings are outside the PR diff. [${annotations ? 'view files changed' : 'view logs'}](${detailsUrl})` : '');
     const comments = await github.paginate(github.rest.issues.listComments, {

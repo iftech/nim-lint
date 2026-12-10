@@ -54,7 +54,7 @@ suite "Run options":
       check summary["checksRun"].getInt == 5
       check summary["checksSkipped"].getInt == 1
       check summary["elapsedMs"].getInt >= 0
-      check output.endsWith("total time: " & $summary["elapsedMs"].getInt & " ms\n")
+      check output.endsWith("total time: " & summary["elapsed"].getStr & "\n")
     finally:
       removeFile(reportPath)
 
@@ -85,8 +85,8 @@ suite "Run options":
     check "src/header.nim    OK (" in validOutput
     let fileSummary =
       validOutput.splitLines().filterIt(it.startsWith("src/header.nim"))[0]
-    check fileSummary.endsWith(" ms)")
-    check parseInt(fileSummary.split('(')[^1].split(' ')[0]) >= 0
+    check fileSummary.endsWith(")")
+    check "second" in fileSummary
     check "::warning" notin validOutput
     check "::error" notin validOutput
     check "---\nhints: 0, errors: 0\n" &

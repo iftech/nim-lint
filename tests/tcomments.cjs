@@ -15,7 +15,7 @@ const finding = (file, line, message = 'Use `k` prefix\nsecond line') => ({
 });
 const summary = (errors, complete = true) => ({
   type: 'summary', schemaVersion: 1, complete, exitCode: complete ? 1 : 4,
-  hints: 0, errors, filesChecked: 2, incompleteFiles: 1, checksRun: 10, checksSkipped: 2, elapsedMs: 42,
+  hints: 0, errors, filesChecked: 2, incompleteFiles: 1, checksRun: 10, checksSkipped: 2, elapsedMs: 42, elapsed: '42 milliseconds',
 });
 
 async function main() {
@@ -82,7 +82,7 @@ async function main() {
   assert.match(summaries[0].body, /incomplete files: 1/);
   assert.ok(summaries[0].body.includes('### hints: 0, errors: 5\n\n'));
   assert.ok(summaries[0].body.includes(
-    'files checked: 2  \nchecks run: 10  \nchecks skipped: 2  \nincomplete files: 1  \ntotal time: 42 ms'
+    'files checked: 2  \nchecks run: 10  \nchecks skipped: 2  \nincomplete files: 1  \ntotal time: 42 milliseconds'
   ));
   assert.doesNotMatch(summaries[0].body, /Exit code|commentable diff lines/);
   assert.ok(summaries[0].body.includes('some findings are outside the PR diff. [view logs](https://github.com/owner/repo/actions/runs/123)'));
