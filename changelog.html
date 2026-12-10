@@ -54,7 +54,8 @@
     
     <ul class="simple simple-toc" id="toc-list">
   <li><a class="reference" id="changelog_toc" href="#changelog">Changelog</a></li>
-<ul class="simple"><li><a class="reference" id="changelog-Z1dot3dot0-december-9-2026_toc" href="#changelog-Z1dot3dot0-december-9-2026">1.3.0 (December 9, 2026)</a></li>
+<ul class="simple"><li><a class="reference" id="changelog-Z1dot3dot1-unreleased_toc" href="#changelog-Z1dot3dot1-unreleased">1.3.1 (Unreleased)</a></li>
+<li><a class="reference" id="changelog-Z1dot3dot0-december-9-2026_toc" href="#changelog-Z1dot3dot0-december-9-2026">1.3.0 (December 9, 2026)</a></li>
 <li><a class="reference" id="changelog-Z1dot2dot1-december-4-2026_toc" href="#changelog-Z1dot2dot1-december-4-2026">1.2.1 (December 4, 2026)</a></li>
 <li><a class="reference" id="changelog-Z1dot2dot0-december-3-2026_toc" href="#changelog-Z1dot2dot0-december-3-2026">1.2.0 (December 3, 2026)</a></li>
 <li><a class="reference" id="changelog-Z1dot1dot1-november-25-2026_toc" href="#changelog-Z1dot1dot1-november-25-2026">1.1.1 (November 25, 2026)</a></li>
@@ -77,6 +78,18 @@
 <li><tt class="docutils literal"><span class="pre">[r]</span></tt>—refactoring</li>
 <li><tt class="docutils literal"><span class="pre">[t]</span></tt>—test suite improvement</li>
 <li><tt class="docutils literal"><span class="pre">[d]</span></tt>—docs improvement</li>
+</ul>
+
+<h2><a class="toc-backref" id="changelog-Z1dot3dot1-unreleased" href="#changelog-Z1dot3dot1-unreleased">1.3.1 (Unreleased)</a></h2><ul class="simple"><li><tt class="docutils literal"><span class="pre">[+]</span></tt> GitHub Action: Add <tt class="docutils literal"><span class="pre">summary-comment</span></tt> (default <tt class="docutils literal"><span class="pre">true</span></tt>) to toggle summary creation and updates independently of inline finding comments; disabling it leaves existing summaries unchanged.</li>
+<li><tt class="docutils literal"><span class="pre">[!]</span></tt> GitHub Action: Default to linting changed lines with <tt class="docutils literal"><span class="pre">scope: diff</span></tt>; use <tt class="docutils literal"><span class="pre">scope: files</span></tt> for the previous whole-changed-file behavior, or <tt class="docutils literal"><span class="pre">scope: all</span></tt> to check all configured sources. Map PR-head line ranges into the integrated checkout.</li>
+<li><tt class="docutils literal"><span class="pre">[f]</span></tt> Include deletion boundaries in diff scope, so removing a required header or emptying a file still runs checks and reports findings at the affected surviving lines.</li>
+<li><tt class="docutils literal"><span class="pre">[r]</span></tt> Use Nim's human-readable <tt class="docutils literal"><span class="pre">Duration</span></tt> formatting in logs and PR summaries, rounded to the nearest millisecond, or <tt class="docutils literal"><span class="pre">&lt;1 millisecond</span></tt> for durations shorter than one millisecond. Add human-readable <tt class="docutils literal"><span class="pre">elapsed</span></tt> to JSONL summaries alongside whole-millisecond <tt class="docutils literal"><span class="pre">elapsedMs</span></tt> totals.</li>
+<li><tt class="docutils literal"><span class="pre">[r]</span></tt> GitHub Action: Make finding comments more compact, with severity and check-name badges on one line, no step heading, and the original message Markdown preserved.</li>
+<li><tt class="docutils literal"><span class="pre">[r]</span></tt> GitHub Action: Show only nonzero hint/error totals as badges, or a green <tt class="docutils literal"><span class="pre">lint: no findings</span></tt> badge when there are no findings, with run statistics in a table inside collapsed details. Keep partial-run warnings visible and omit exit-code and unconditional footer text.</li>
+<li><tt class="docutils literal"><span class="pre">[+]</span></tt> GitHub Action: Note when findings fall outside the PR diff, linking to changed files when annotations are enabled or to run logs otherwise.</li>
+<li><tt class="docutils literal"><span class="pre">[r]</span></tt> Omit zero hint/error counts from per-file and total stdout summaries; print <tt class="docutils literal"><span class="pre">no findings</span></tt> in the total summary when both counts are zero.</li>
+<li><tt class="docutils literal"><span class="pre">[r]</span></tt> Replace internal <tt class="docutils literal"><span class="pre">strformat</span></tt> interpolation with <tt class="docutils literal"><span class="pre">strutils.%</span></tt> and add a repository lint rule against <tt class="docutils literal"><span class="pre">&amp;</span></tt> and <tt class="docutils literal"><span class="pre">fmt</span></tt> interpolation.</li>
+<li><tt class="docutils literal"><span class="pre">[t]</span></tt> Cover compact comment formatting, outside-diff links, and configurable action scopes, including renames, deletion-only diffs, and line mapping into synthetic merge checkouts.</li>
 </ul>
 
 <h2><a class="toc-backref" id="changelog-Z1dot3dot0-december-9-2026" href="#changelog-Z1dot3dot0-december-9-2026">1.3.0 (December 9, 2026)</a></h2><ul class="simple"><li><tt class="docutils literal"><span class="pre">[+]</span></tt> Show per-file elapsed time and total run time, measured with a monotonic clock. Include total milliseconds in JSONL reports and PR summaries.</li>
@@ -134,7 +147,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-09 15:14:19 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-10 14:36:02 UTC</small>
       </div>
     </div>
   </div>

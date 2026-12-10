@@ -1,4 +1,6 @@
 markupTitle	GitHub Action	github_action.html	GitHub Action		0
 heading	Usage	github_action.html#usage	 Usage		0
 heading	PR comments and permissions	github_action.html#usage-pr-comments-and-permissions	  PR comments and permissions		0
+heading	Linting scope	github_action.html#usage-linting-scope	  Linting scope		0
+heading	Semantic checks	github_action.html#usage-semantic-checks	  Semantic checks		0
 heading	Merge queues	github_action.html#usage-merge-queues	  Merge queues		0

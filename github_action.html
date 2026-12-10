@@ -55,6 +55,8 @@
     <ul class="simple simple-toc" id="toc-list">
   <li><a class="reference" id="usage_toc" href="#usage">Usage</a></li>
 <ul class="simple"><li><a class="reference" id="usage-pr-comments-and-permissions_toc" href="#usage-pr-comments-and-permissions">PR comments and permissions</a></li>
+<li><a class="reference" id="usage-linting-scope_toc" href="#usage-linting-scope">Linting scope</a></li>
+<li><a class="reference" id="usage-semantic-checks_toc" href="#usage-semantic-checks">Semantic checks</a></li>
 <li><a class="reference" id="usage-merge-queues_toc" href="#usage-merge-queues">Merge queues</a></li>
 </ul>
 </ul>
@@ -66,8 +68,8 @@
 
     <div id="tocRoot"></div>
     
-    <p class="module-desc"><p>The repository ships a GitHub Action that lints only the files a pull request changes. Findings appear as resolvable inline review threads on eligible diff lines. GitHub annotations are opt-in with <tt class="docutils literal"><span class="pre">github-annotations: 'true'</span></tt>. The action also creates or updates one summary comment with finding totals, files checked, checks run/skipped, and incomplete files.</p>
-<p>Changed-file targets only select files within the linter config's <tt class="docutils literal"><span class="pre">sources</span></tt> and still respect global and step-level <tt class="docutils literal"><span class="pre">ignoredPatterns</span></tt>. CI therefore cannot expand the scope of a full local run. Fully skipped files are reported as plain-text notices in the action log, not annotations.</p>
+    <p class="module-desc"><p>The repository ships a GitHub Action that lints changed lines by default, with options to lint whole changed files or all configured sources. Findings appear as resolvable inline review threads on eligible diff lines. GitHub annotations are opt-in with <tt class="docutils literal"><span class="pre">github-annotations: 'true'</span></tt>. The action also creates or updates one summary comment with finding totals, files checked, checks run/skipped, and incomplete files.</p>
+<p>All scopes only select files within the linter config's <tt class="docutils literal"><span class="pre">sources</span></tt> and still respect global and step-level <tt class="docutils literal"><span class="pre">ignoredPatterns</span></tt>. CI therefore cannot expand the scope of a full local run. Fully skipped files are reported as plain-text notices in the action log, not annotations.</p>
 
 <h1><a class="toc-backref" id="usage" href="#usage">Usage</a></h1><p>Add a workflow that checks out the repository and runs the action:</p>
 <p><pre class="listing"><span class="StringLit">name</span><span class="Punctuation">:</span> <span class="StringLit">Lint</span>
@@ -96,15 +98,31 @@
 Use this write-enabled workflow only for trusted PR code. Compiling a linter config executes project code, and semantic checks also execute compiler scripts, macros, and compile-time code. The lint and commenting steps share the job's trust boundary. Do not use <tt class="docutils literal"><span class="pre">pull_request_target</span></tt> to run untrusted PR code with a write-capable token. Fork support with isolated privileged commenting requires a separate workflow and is not provided here.</div>
 <p>Each finding creates a review thread only if GitHub exposes its line on the right side of the current PR diff, including context lines. Findings outside those lines remain in logs (and annotations if enabled) and count toward the summary. Missing or truncated file patches may prevent inline comments. Renamed files use their current names. Runs for a closed PR or an older PR head do not post comments.</p>
 <p>Before creating a thread, the action checks all existing review comments, including resolved threads. The same file, current line, and exact generated body is not posted again. Finding threads are never edited, reopened, resolved, deleted, or relocated by the action; GitHub manages outdated status. Changed messages can create new threads. Avoid overlapping runs for the same PR if duplicate-free posting is important: simultaneous runs can both observe a missing comment before either creates it.</p>
-<p>One bot-owned summary comment is updated rather than recreated on each run. After a handled check crash, available findings from completed files are posted and the summary is marked incomplete. If execution stops without a final report summary, no comments are posted; inspect the failed job's logs. When no lint run is needed, existing comments are left unchanged.</p>
+<p>One bot-owned summary comment is updated rather than recreated on each run. Its badges show only nonzero hint and error counts, or a green <tt class="docutils literal"><span class="pre">lint: no findings</span></tt> badge when neither has findings. Run statistics remain in a collapsed table; partial-run warnings remain visible. Set <tt class="docutils literal"><span class="pre">summary-comment: 'false'</span></tt> to disable creating or updating it without disabling inline finding comments. Any existing summary is left unchanged. After a handled check crash, available findings from completed files are posted and the summary is marked incomplete. If execution stops without a final report summary, no comments are posted; inspect the failed job's logs. When no lint run is needed, existing comments are left unchanged.</p>
 <p>Possible inputs:</p>
 <table border="1" class="docutils"><tr><th>Input</th><th>Default</th><th>Meaning</th></tr>
 <tr><td><tt class="docutils literal"><span class="pre">config</span></tt></td><td><tt class="docutils literal"><span class="pre">linter.nim</span></tt></td><td>Path to the config file.</td></tr>
 <tr><td><tt class="docutils literal"><span class="pre">nim-version</span></tt></td><td><tt class="docutils literal"><span class="pre">stable</span></tt></td><td>Nim version used to build the config.</td></tr>
+<tr><td><tt class="docutils literal"><span class="pre">scope</span></tt></td><td><tt class="docutils literal"><span class="pre">diff</span></tt></td><td><tt class="docutils literal"><span class="pre">diff</span></tt>: changed lines; <tt class="docutils literal"><span class="pre">files</span></tt>: whole changed files; <tt class="docutils literal"><span class="pre">all</span></tt>: all configured sources.</td></tr>
+<tr><td><tt class="docutils literal"><span class="pre">summary-comment</span></tt></td><td><tt class="docutils literal"><span class="pre">true</span></tt></td><td>Create or update the PR summary comment; inline finding comments are unaffected.</td></tr>
 <tr><td><tt class="docutils literal"><span class="pre">github-annotations</span></tt></td><td><tt class="docutils literal"><span class="pre">false</span></tt></td><td>Emit GitHub annotations in addition to logs and PR comments.</td></tr>
 <tr><td><tt class="docutils literal"><span class="pre">semantic</span></tt></td><td><tt class="docutils literal"><span class="pre">false</span></tt></td><td>Enable semantic checks (<tt class="docutils literal"><span class="pre">--semantic</span></tt>).</td></tr>
 <tr><td><tt class="docutils literal"><span class="pre">setup</span></tt></td><td><tt class="docutils literal"><span class="pre">nimble setup --requires:&quot;file://$LINT_ROOT&quot; -y</span></tt></td><td>Dependency setup command; runs only with <tt class="docutils literal"><span class="pre">semantic: 'true'</span></tt>. <tt class="docutils literal"><span class="pre">LINT_ROOT</span></tt> points to the action checkout. Empty to skip.</td></tr>
-</table><p>Enable semantic checks explicitly and select the Nim version your project uses:</p>
+</table>
+<h2><a class="toc-backref" id="usage-linting-scope" href="#usage-linting-scope">Linting scope</a></h2><p>Choose <tt class="docutils literal"><span class="pre">scope</span></tt> according to how much existing code should be checked:</p>
+<ul class="simple"><li><tt class="docutils literal"><span class="pre">diff</span></tt> (default): report findings on added or modified lines and the surviving lines immediately before and after a deletion. A deletion at the start selects line 1; a deletion at the end selects the last remaining line; an emptied file selects line 1 so file-level checks such as the required header still run. New files are checked in full. Deleted files and unchanged renames do not produce targets.</li>
+<li><tt class="docutils literal"><span class="pre">files</span></tt>: check whole added, modified, or renamed Nim files, including findings on unchanged lines. This preserves the action's previous behavior.</li>
+<li><tt class="docutils literal"><span class="pre">all</span></tt>: check every source selected by the config, even when no Nim files changed or no base commit is available. The action invokes the linter without targets; it does not scan files outside the config's <tt class="docutils literal"><span class="pre">sources</span></tt>.</li>
+</ul>
+<p>For example, enforce a clean project on every PR:</p>
+<p><pre class="listing"><span class="Punctuation">-</span> <span class="StringLit">name</span><span class="Punctuation">:</span> <span class="StringLit">Run Lint</span>
+  <span class="StringLit">uses</span><span class="Punctuation">:</span> <span class="StringLit">iftech/nim-lint@develop</span>
+  <span class="StringLit">with</span><span class="Punctuation">:</span>
+    <span class="StringLit">scope</span><span class="Punctuation">:</span> <span class="StringLit">all</span></pre></p>
+<p>Both <tt class="docutils literal"><span class="pre">diff</span></tt> and <tt class="docutils literal"><span class="pre">files</span></tt> compare the merge base of the recorded base and head commits with the head. They require those commits and their history locally (<tt class="docutils literal"><span class="pre">fetch-depth: 0</span></tt> as above). If there is no base commit, such as an initial push, they skip linting. Missing history or an invalid <tt class="docutils literal"><span class="pre">scope</span></tt> fails the action rather than silently skipping checks. If no targets remain, no report or comments are produced.</p>
+<p>Line ranges filter findings, not parsing or check execution: each selected file is still parsed and its checks run normally. Parse failures and analysis diagnostics can therefore surface outside the selected lines. In <tt class="docutils literal"><span class="pre">diff</span></tt> mode, PR-head ranges are mapped to the checked-out workspace, so unrelated base-branch insertions do not shift them onto the wrong lines. Lines changed again or removed in the integrated checkout are excluded. Inline commenting still depends on GitHub exposing an eligible current diff line.</p>
+
+<h2><a class="toc-backref" id="usage-semantic-checks" href="#usage-semantic-checks">Semantic checks</a></h2><p>Enable semantic checks explicitly and select the Nim version your project uses:</p>
 <p><pre class="listing"><span class="Punctuation">-</span> <span class="StringLit">name</span><span class="Punctuation">:</span> <span class="StringLit">Run Lint with semantic checks</span>
   <span class="StringLit">uses</span><span class="Punctuation">:</span> <span class="StringLit">iftech/nim-lint@develop</span>
   <span class="StringLit">with</span><span class="Punctuation">:</span>
@@ -135,12 +153,12 @@ Semantic checks analyze import dependencies and execute compiler configuration s
 <div class="admonition admonition-warning"><span class="admonition-warning-text"><b>Important:</b></span>
 Your project does not need <tt class="docutils literal"><span class="pre">lint</span></tt> in its own <tt class="docutils literal"><span class="pre">.nimble</span></tt>.</div>
 <ol class="simple" start="2"><li>Compiles your config, caching the binary.</li>
-<li>Diffs the pull request against its base commit and passes the changed files to the executable with a JSONL report destination. Human-readable per-file reports and overall totals are always printed; <tt class="docutils literal"><span class="pre">--github-annotations</span></tt> is passed only when the <tt class="docutils literal"><span class="pre">github-annotations</span></tt> input is enabled.</li>
+<li>Selects changed-line ranges (<tt class="docutils literal"><span class="pre">diff</span></tt>), changed files (<tt class="docutils literal"><span class="pre">files</span></tt>), or all configured sources (<tt class="docutils literal"><span class="pre">all</span></tt>), and invokes the executable with a JSONL report destination. Human-readable per-file reports and overall totals are always printed; <tt class="docutils literal"><span class="pre">--github-annotations</span></tt> is passed only when the <tt class="docutils literal"><span class="pre">github-annotations</span></tt> input is enabled.</li>
 <li>On pull requests, reads the report and posts eligible review threads and an updated summary, even after lint findings fail the run.</li>
 </ol>
 <p>The compiled binary is cached under a key derived from the config file, the linters it imports, your dependency manifests, the Nim version, and Lint's own source. Updating Lint invalidates executables compiled against an older CLI.</p>
 <p>The action detects linters imported by the config with a simple pattern: <tt class="docutils literal"><span class="pre">import a</span></tt> and <tt class="docutils literal"><span class="pre">import a/b/c</span></tt>. Relative imports (<tt class="docutils literal"><span class="pre">import ./a</span></tt>, <tt class="docutils literal"><span class="pre">import ../a</span></tt>), bracket groups (<tt class="docutils literal"><span class="pre">import a/[b, c]</span></tt>), <tt class="docutils literal"><span class="pre">from x import y</span></tt>, and <tt class="docutils literal"><span class="pre">include</span></tt> are not detected. If your config imports a linter that way, changes to it will not invalidate the cache; write the import as a plain <tt class="docutils literal"><span class="pre">import a/b</span></tt> line instead.</p>
-<p>For pull requests, file selection compares the recorded PR base with the PR head, not GitHub's synthetic merge commit. This excludes unrelated changes from a newer base branch. Files are still analyzed in the checked-out workspace (normally the synthetic merge), so checks see the integrated code.</p>
+<p>For pull requests, diff-based selection compares the recorded PR base with the PR head, not GitHub's synthetic merge commit. This excludes unrelated changes from a newer base branch. Files are still analyzed in the checked-out workspace (normally the synthetic merge), so checks see the integrated code.</p>
 
 <h2><a class="toc-backref" id="usage-merge-queues" href="#usage-merge-queues">Merge queues</a></h2><p>The action also works on <tt class="docutils literal"><span class="pre">merge_group</span></tt> events, which GitHub fires when a pull request enters a merge queue. The diff is then taken against the queue's base commit, so findings may include code from pull requests merged ahead of yours. That is intentional: the merge queue tests the combined result. </p>
 </p>
@@ -151,7 +169,7 @@ Your project does not need <tt class="docutils literal"><span class="pre">lint</
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-09 15:14:19 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-10 14:36:02 UTC</small>
       </div>
     </div>
   </div>
