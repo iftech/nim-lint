@@ -79,12 +79,10 @@ async function main() {
     'Use `k` prefix\nsecond line');
   assert.equal(summaries.length, 1);
   assert.match(summaries[0].body, /errors: 5/);
-  assert.ok(summaries[0].body.includes('![lint: run failed](https://img.shields.io/badge/lint-run_failed-red)'));
+  assert.doesNotMatch(summaries[0].body, /lint: run|hints: 0|lint: no findings/);
   assert.ok(summaries[0].body.includes('| incomplete files | 1 |'));
   assert.ok(summaries[0].body.startsWith(
     '<!-- nim-lint-summary -->\n' +
-    '![lint: run failed](https://img.shields.io/badge/lint-run_failed-red) ' +
-    '![hints: 0](https://img.shields.io/badge/hints-0-blue) ' +
     '![errors: 5](https://img.shields.io/badge/errors-5-red)\n\n' +
     '<details>\n\n' +
     '| statistic | value |\n| --- | --- |\n' +
@@ -107,7 +105,7 @@ async function main() {
   await run([finding('src/renamed.nim', 3), summary(1, false)]);
   assert.equal(reviews.length, 2);
   assert.equal(summaries.length, 1);
-  assert.ok(summaries[0].body.includes('![lint: run incomplete](https://img.shields.io/badge/lint-run_incomplete-yellow)'));
+  assert.doesNotMatch(summaries[0].body, /lint: run/);
   assert.ok(summaries[0].body.includes('</details>\n\nthe run stopped early; totals cover completed files only.'));
   assert.ok(!summaries[0].body.includes('outside the PR diff'));
   assert.doesNotMatch(summaries[0].body, /Exit code/);
@@ -130,7 +128,7 @@ async function main() {
   deniedStatus = 422;
   await run([finding('src/renamed.nim', 1, 'Unattachable'), summary(1, false)]);
   assert.equal(reviews.length, 3);
-  assert.match(summaries[0].body, /lint: run incomplete/);
+  assert.match(summaries[0].body, /the run stopped early/);
   assert.equal(warnings.length, 2);
   const beforeInvalid = writes;
   await run([finding('src/renamed.nim', 1), summary(2)]);
@@ -140,11 +138,20 @@ async function main() {
   const hint = { ...finding('src/renamed.nim', 1, 'A hint'), severity: 'hint' };
   await run([hint, { ...summary(0), hints: 1, exitCode: 0 }]);
   assert.ok(reviews.at(-1).body.startsWith('![lint: hint](https://img.shields.io/badge/lint-hint-blue)'));
-  assert.ok(summaries[0].body.includes('![lint: run succeeded](https://img.shields.io/badge/lint-run_succeeded-green)'));
+  assert.ok(summaries[0].body.startsWith(
+    '<!-- nim-lint-summary -->\n![hints: 1](https://img.shields.io/badge/hints-1-blue)\n\n'
+  ));
+  assert.doesNotMatch(summaries[0].body, /errors: 0|lint: run|lint: no findings/);
+  await run([hint, finding('src/renamed.nim', 2), { ...summary(1), hints: 1 }]);
   assert.ok(summaries[0].body.includes(
     '![hints: 1](https://img.shields.io/badge/hints-1-blue) ' +
-    '![errors: 0](https://img.shields.io/badge/errors-0-red)'
+    '![errors: 1](https://img.shields.io/badge/errors-1-red)'
   ));
+  await run([{ ...summary(0), exitCode: 0, incompleteFiles: 0 }]);
+  assert.ok(summaries[0].body.startsWith(
+    '<!-- nim-lint-summary -->\n![lint: no findings](https://img.shields.io/badge/lint-no_findings-green)\n\n'
+  ));
+  assert.doesNotMatch(summaries[0].body, /hints: 0|errors: 0|lint: run/);
   const previousSummary = summaries[0].body;
   const previousReads = summaryReads;
   const previousReviews = reviews.length;

@@ -153,7 +153,7 @@ proc countHintsAndErrors(report: FileReport): tuple[hints, errors: int] =
 
 proc formatDuration(duration: Duration): string =
   if duration < initDuration(milliseconds = 1):
-    "<1 ms"
+    "<1 millisecond"
   else:
     let milliseconds = (duration + initDuration(microseconds = 500)).inMilliseconds
     $initDuration(milliseconds = milliseconds)
@@ -164,6 +164,14 @@ proc renderStatusLabel(text: string, color: bool, foreground: ForegroundColor): 
   else:
     text
 
+proc renderCounts(hints, errors: int): string =
+  var counts: seq[string]
+  if hints > 0:
+    counts.add("hints: $1" % [$hints])
+  if errors > 0:
+    counts.add("errors: $1" % [$errors])
+  counts.join(", ")
+
 proc renderFileReport(
     report: FileReport, githubAnnotations: bool, color = false
 ): string =
@@ -171,7 +179,7 @@ proc renderFileReport(
     (hints, errors) = report.countHintsAndErrors
     summary =
       if hints + errors > 0:
-        let counts = "hints: $1, errors: $2" % [$hints, $errors]
+        let counts = renderCounts(hints, errors)
         if report.incomplete:
           counts & " (" & renderStatusLabel("INCOMPLETE", color, fgYellow) & ")"
         else:
@@ -201,7 +209,12 @@ proc countRunTotals(report: RunReport): tuple[hints, errors, incompleteFiles: in
 
 proc renderTotals(report: RunReport): string =
   let totals = report.countRunTotals
-  result = "---\nhints: $1, errors: $2\n" % [$totals.hints, $totals.errors]
+  result = "---\n"
+  let counts = renderCounts(totals.hints, totals.errors)
+  if len(counts) > 0:
+    result.add(counts & "\n")
+  else:
+    result.add("no findings\n")
   result.add(
     "files checked: $1, checks run: $2, checks skipped: $3, incomplete files: $4\n" % [
       $len(report.fileReports),

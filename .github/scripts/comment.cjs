@@ -99,15 +99,14 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
 
     if (!summaryComment) return;
 
-    const status = summary.complete ? (summary.exitCode === 0 ? 'run succeeded' : 'run failed') : 'run incomplete';
-    const color = summary.complete ? (summary.exitCode === 0 ? 'green' : 'red') : 'yellow';
-    const badge = `![lint: ${status}](https://img.shields.io/badge/lint-${status.replaceAll(' ', '_')}-${color})`;
+    const badges = [];
+    if (summary.hints > 0) badges.push(`![hints: ${summary.hints}](https://img.shields.io/badge/hints-${summary.hints}-blue)`);
+    if (summary.errors > 0) badges.push(`![errors: ${summary.errors}](https://img.shields.io/badge/errors-${summary.errors}-red)`);
+    if (badges.length === 0) badges.push('![lint: no findings](https://img.shields.io/badge/lint-no_findings-green)');
     const detailsUrl = annotations
       ? `${pr.html_url}/files`
       : `${context.serverUrl || 'https://github.com'}/${repository.owner}/${repository.repo}/actions/runs/${context.runId}`;
-    const body = `${summaryMarker}\n${badge} ` +
-      `![hints: ${summary.hints}](https://img.shields.io/badge/hints-${summary.hints}-blue) ` +
-      `![errors: ${summary.errors}](https://img.shields.io/badge/errors-${summary.errors}-red)\n\n` +
+    const body = `${summaryMarker}\n${badges.join(' ')}\n\n` +
       '<details>\n\n' +
       '| statistic | value |\n| --- | --- |\n' +
       `| files checked | ${summary.filesChecked} |\n` +
