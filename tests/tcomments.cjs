@@ -6,8 +6,8 @@ const comment = require('../.github/scripts/comment.cjs');
 
 const reportPath = path.join(__dirname, 'comment-report.jsonl');
 const context = {
-  eventName: 'pull_request', repo: { owner: 'owner', repo: 'repo' },
-  payload: { pull_request: { number: 7, head: { sha: 'head' } } },
+  eventName: 'pull_request', repo: { owner: 'owner', repo: 'repo' }, runId: 123,
+  payload: { pull_request: { number: 7, html_url: 'https://github.com/owner/repo/pull/7', head: { sha: 'head' } } },
 };
 const finding = (file, line, message = 'Use `k` prefix\nsecond line') => ({
   type: 'finding', schemaVersion: 1, file, line, column: 1,
@@ -55,11 +55,11 @@ async function main() {
       assert.fail('Unexpected API request');
     },
   };
-  const run = async (records, event = 'pull_request') => {
+  const run = async (records, event = 'pull_request', annotations = false) => {
     fs.writeFileSync(reportPath, records.map(record => JSON.stringify(record)).join('\n') + '\n');
     await comment({ github, context: { ...context, eventName: event },
       core: { info() {}, warning(message) { warnings.push(message); } },
-      reportPath, workspace: __dirname });
+      reportPath, workspace: __dirname, annotations });
   };
   const findings = [
     finding('src/renamed.nim', 1), // Context line is commentable on the right.
@@ -85,10 +85,14 @@ async function main() {
     'files checked: 2  \nchecks run: 10  \nchecks skipped: 2  \nincomplete files: 1  \ntotal time: 42 ms'
   ));
   assert.doesNotMatch(summaries[0].body, /Exit code|commentable diff lines/);
+  assert.ok(summaries[0].body.includes('some findings are outside the PR diff. [view logs](https://github.com/owner/repo/actions/runs/123)'));
   const initialWrites = writes;
   reviews[0].isResolved = true; // Resolution must not affect duplicate detection.
   await run([...findings, summary(5)]);
   assert.equal(writes, initialWrites);
+
+  await run([...findings, summary(5)], 'pull_request', true);
+  assert.ok(summaries[0].body.includes('[view files changed](https://github.com/owner/repo/pull/7/files)'));
 
   // Current lines, not original lines, determine identity after code moves.
   reviews[0].original_line = 1;
@@ -98,6 +102,7 @@ async function main() {
   assert.equal(summaries.length, 1);
   assert.ok(summaries[0].body.includes('![lint: run incomplete](https://img.shields.io/badge/lint-run_incomplete-yellow)'));
   assert.match(summaries[0].body, /run stopped early; totals cover completed files only/);
+  assert.ok(!summaries[0].body.includes('outside the PR diff'));
   assert.doesNotMatch(summaries[0].body, /Exit code/);
   await run([finding('src/renamed.nim', 2, 'Changed message'), summary(1)]);
   assert.equal(reviews.length, 3);

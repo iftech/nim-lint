@@ -4,7 +4,7 @@ const readline = require('node:readline');
 
 const summaryMarker = '<!-- nim-lint-summary -->';
 
-module.exports = async ({ github, context, core, reportPath, workspace }) => {
+module.exports = async ({ github, context, core, reportPath, workspace, annotations = false }) => {
   const pr = context.payload.pull_request;
   if (context.eventName !== 'pull_request' || !pr || !reportPath || !fs.existsSync(reportPath)) return;
 
@@ -69,10 +69,14 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       .filter(comment => !comment.in_reply_to_id && comment.side === 'RIGHT' && comment.line != null)
       .map(comment => key(comment.path, comment.line, comment.body)));
 
+    let outsideDiff = false;
     for (const finding of findings) {
       const relative = path.isAbsolute(finding.file) ? path.relative(workspace, finding.file) : finding.file;
       const file = path.posix.normalize(relative.replaceAll('\\', '/'));
-      if (!commentable.get(file)?.has(finding.line)) continue;
+      if (!commentable.get(file)?.has(finding.line)) {
+        outsideDiff = true;
+        continue;
+      }
       const badge = finding.severity === 'error'
         ? '![lint: error](https://img.shields.io/badge/lint-error-red)'
         : '![lint: hint](https://img.shields.io/badge/lint-hint-blue)';
@@ -96,6 +100,9 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
     const status = summary.complete ? (summary.exitCode === 0 ? 'run succeeded' : 'run failed') : 'run incomplete';
     const color = summary.complete ? (summary.exitCode === 0 ? 'green' : 'red') : 'yellow';
     const badge = `![lint: ${status}](https://img.shields.io/badge/lint-${status.replaceAll(' ', '_')}-${color})`;
+    const detailsUrl = annotations
+      ? `${pr.html_url}/files`
+      : `${context.serverUrl || 'https://github.com'}/${repository.owner}/${repository.repo}/actions/runs/${context.runId}`;
     const body = `${summaryMarker}\n${badge}\n\n` +
       `### hints: ${summary.hints}, errors: ${summary.errors}\n\n` +
       `files checked: ${summary.filesChecked}  \n` +
@@ -103,7 +110,8 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       `checks skipped: ${summary.checksSkipped}  \n` +
       `incomplete files: ${summary.incompleteFiles}  \n` +
       `total time: ${summary.elapsedMs} ms` +
-      (summary.complete ? '' : '\n\nthe run stopped early; totals cover completed files only.');
+      (summary.complete ? '' : '\n\nthe run stopped early; totals cover completed files only.') +
+      (outsideDiff ? `\n\nsome findings are outside the PR diff. [${annotations ? 'view files changed' : 'view logs'}](${detailsUrl})` : '');
     const comments = await github.paginate(github.rest.issues.listComments, {
       ...repository, issue_number: pr.number, per_page: 100,
     });

@@ -170,9 +170,11 @@ runs:
       env:
         LINT_ACTION_PATH: ${{ github.action_path }}
         LINT_REPORT_PATH: ${{ steps.lint.outputs.report-path }}
+        GITHUB_ANNOTATIONS: ${{ inputs.github-annotations }}
       with:
         script: |
           const comment = require(`${process.env.LINT_ACTION_PATH}/.github/scripts/comment.cjs`);
           await comment({github, context, core,
             reportPath: process.env.LINT_REPORT_PATH,
-            workspace: process.env.GITHUB_WORKSPACE});
+            workspace: process.env.GITHUB_WORKSPACE,
+            annotations: process.env.GITHUB_ANNOTATIONS === 'true'});
