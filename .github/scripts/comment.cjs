@@ -106,7 +106,7 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
     const detailsUrl = annotations
       ? `${pr.html_url}/files`
       : `${context.serverUrl || 'https://github.com'}/${repository.owner}/${repository.repo}/actions/runs/${context.runId}`;
-    const body = `${summaryMarker}\n${badges.join(' ')}\n\n` +
+    const body = `${summaryMarker}\n### [Lint](https://iftech.github.io/nim-lint/)\n\n${badges.join(' ')}\n\n` +
       '<details>\n\n' +
       '| statistic | value |\n| --- | --- |\n' +
       `| files checked | ${summary.filesChecked} |\n` +
