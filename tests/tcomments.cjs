@@ -72,9 +72,10 @@ async function main() {
   assert.equal(reviews.length, 2);
   assert.equal(reviews[0].commit_id, 'head');
   assert.equal(reviews[0].side, 'RIGHT');
-  assert.ok(reviews[0].body.startsWith('![lint: error](https://img.shields.io/badge/lint-error-red)'));
-  assert.ok(reviews[0].body.includes('### Naming\n\ncheck: ` constNames `\n\nUse \\`k\\` prefix\nsecond line'));
-  assert.ok(!reviews[0].body.includes('```'));
+  assert.equal(reviews[0].body,
+    '![lint: error](https://img.shields.io/badge/lint-error-red) ' +
+    '![check: constNames](https://img.shields.io/badge/check-constNames-white)\n\n' +
+    'Use `k` prefix\nsecond line');
   assert.equal(summaries.length, 1);
   assert.match(summaries[0].body, /errors: 5/);
   assert.ok(summaries[0].body.includes('![lint: run failed](https://img.shields.io/badge/lint-run_failed-red)'));

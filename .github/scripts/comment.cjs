@@ -3,8 +3,6 @@ const path = require('node:path');
 const readline = require('node:readline');
 
 const summaryMarker = '<!-- nim-lint-summary -->';
-const escapeMarkdown = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;').replace(/([\\`*_{}\[\]()#+.!|~-])/g, '\\$1').replace(/@/g, '&#64;');
 
 module.exports = async ({ github, context, core, reportPath, workspace }) => {
   const pr = context.payload.pull_request;
@@ -78,10 +76,10 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       const badge = finding.severity === 'error'
         ? '![lint: error](https://img.shields.io/badge/lint-error-red)'
         : '![lint: hint](https://img.shields.io/badge/lint-hint-blue)';
-      const delimiter = '`'.repeat(Math.max(1, ...[...finding.check.matchAll(/`+/g)].map(match => match[0].length + 1)));
-      const body = `${badge}\n\n### ${escapeMarkdown(finding.step.replace(/[\r\n]+/g, ' '))}\n\n` +
-        `check: ${delimiter} ${finding.check.replace(/[\r\n]+/g, ' ')} ${delimiter}\n\n` +
-        escapeMarkdown(finding.message);
+      const checkLabel = encodeURIComponent(finding.check.replaceAll('-', '--').replaceAll('_', '__'));
+      const checkAlt = finding.check.replace(/([\\\[\]])/g, '\\$1').replace(/[\r\n]+/g, ' ');
+      const checkBadge = `![check: ${checkAlt}](https://img.shields.io/badge/check-${checkLabel}-white)`;
+      const body = `${badge} ${checkBadge}\n\n${finding.message}`;
       const identity = key(file, finding.line, body);
       if (seen.has(identity)) continue;
       try {
