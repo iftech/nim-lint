@@ -78,8 +78,8 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
         continue;
       }
       const badge = finding.severity === 'error'
-        ? '![lint: error](https://img.shields.io/badge/lint-error-red)'
-        : '![lint: hint](https://img.shields.io/badge/lint-hint-blue)';
+        ? '![Lint: error](https://img.shields.io/badge/Lint-error-red)'
+        : '![Lint: hint](https://img.shields.io/badge/Lint-hint-blue)';
       const checkLabel = encodeURIComponent(finding.check.replaceAll('-', '--').replaceAll('_', '__'));
       const checkAlt = finding.check.replace(/([\\\[\]])/g, '\\$1').replace(/[\r\n]+/g, ' ');
       const checkBadge = `![check: ${checkAlt}](https://img.shields.io/badge/check-${checkLabel}-white)`;
@@ -102,11 +102,11 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
     const badges = [];
     if (summary.hints > 0) badges.push(`![hints: ${summary.hints}](https://img.shields.io/badge/hints-${summary.hints}-blue)`);
     if (summary.errors > 0) badges.push(`![errors: ${summary.errors}](https://img.shields.io/badge/errors-${summary.errors}-red)`);
-    if (badges.length === 0) badges.push('![lint: no findings](https://img.shields.io/badge/lint-no_findings-green)');
+    if (badges.length === 0) badges.push('![Lint: no findings](https://img.shields.io/badge/no_findings-green)');
     const detailsUrl = annotations
       ? `${pr.html_url}/files`
       : `${context.serverUrl || 'https://github.com'}/${repository.owner}/${repository.repo}/actions/runs/${context.runId}`;
-    const body = `${summaryMarker}\n### [Lint](https://iftech.github.io/nim-lint/)\n\n${badges.join(' ')}\n\n` +
+    const body = `${summaryMarker}\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ${badges.join(' ')}\n\n` +
       '<details>\n\n' +
       '| statistic | value |\n| --- | --- |\n' +
       `| files checked | ${summary.filesChecked} |\n` +

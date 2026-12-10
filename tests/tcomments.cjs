@@ -74,7 +74,7 @@ async function main() {
   assert.equal(reviews[0].commit_id, 'head');
   assert.equal(reviews[0].side, 'RIGHT');
   assert.equal(reviews[0].body,
-    '![lint: error](https://img.shields.io/badge/lint-error-red) ' +
+    '![Lint: error](https://img.shields.io/badge/Lint-error-red) ' +
     '![check: constNames](https://img.shields.io/badge/check-constNames-white)\n\n' +
     'Use `k` prefix\nsecond line');
   assert.equal(summaries.length, 1);
@@ -82,7 +82,7 @@ async function main() {
   assert.doesNotMatch(summaries[0].body, /lint: run|hints: 0|lint: no findings/);
   assert.ok(summaries[0].body.includes('| incomplete files | 1 |'));
   assert.ok(summaries[0].body.startsWith(
-    '<!-- nim-lint-summary -->\n### [Lint](https://iftech.github.io/nim-lint/)\n\n' +
+    '<!-- nim-lint-summary -->\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ' +
     '![errors: 5](https://img.shields.io/badge/errors-5-red)\n\n' +
     '<details>\n\n' +
     '| statistic | value |\n| --- | --- |\n' +
@@ -137,9 +137,9 @@ async function main() {
   deniedStatus = undefined;
   const hint = { ...finding('src/renamed.nim', 1, 'A hint'), severity: 'hint' };
   await run([hint, { ...summary(0), hints: 1, exitCode: 0 }]);
-  assert.ok(reviews.at(-1).body.startsWith('![lint: hint](https://img.shields.io/badge/lint-hint-blue)'));
+  assert.ok(reviews.at(-1).body.startsWith('![Lint: hint](https://img.shields.io/badge/Lint-hint-blue)'));
   assert.ok(summaries[0].body.startsWith(
-    '<!-- nim-lint-summary -->\n### [Lint](https://iftech.github.io/nim-lint/)\n\n![hints: 1](https://img.shields.io/badge/hints-1-blue)\n\n'
+    '<!-- nim-lint-summary -->\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ![hints: 1](https://img.shields.io/badge/hints-1-blue)\n\n'
   ));
   assert.doesNotMatch(summaries[0].body, /errors: 0|lint: run|lint: no findings/);
   await run([hint, finding('src/renamed.nim', 2), { ...summary(1), hints: 1 }]);
@@ -149,7 +149,7 @@ async function main() {
   ));
   await run([{ ...summary(0), exitCode: 0, incompleteFiles: 0 }]);
   assert.ok(summaries[0].body.startsWith(
-    '<!-- nim-lint-summary -->\n### [Lint](https://iftech.github.io/nim-lint/)\n\n![lint: no findings](https://img.shields.io/badge/lint-no_findings-green)\n\n'
+    '<!-- nim-lint-summary -->\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ![Lint: no findings](https://img.shields.io/badge/no_findings-green)\n\n'
   ));
   assert.doesNotMatch(summaries[0].body, /hints: 0|errors: 0|lint: run/);
   const previousSummary = summaries[0].body;
