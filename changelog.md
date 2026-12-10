@@ -7,6 +7,16 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
+## 1.3.1 (Unreleased)
+
+- `[!]` GitHub Action: Default to linting changed lines with `scope: diff`; use `scope: files` for the previous whole-changed-file behavior, or `scope: all` to check all configured sources. Map PR-head line ranges into the integrated checkout.
+- `[r]` Use Nim's human-readable `Duration` formatting in logs and PR summaries, including microseconds and nanoseconds when present. Add human-readable `elapsed` to JSONL summaries alongside whole-millisecond `elapsedMs` totals.
+- `[r]` GitHub Action: Make finding comments more compact, with severity and check-name badges on one line, no step heading, and the original message Markdown preserved.
+- `[r]` GitHub Action: Show run status and hint/error totals as badges, with run statistics in a table inside collapsed details. Keep partial-run warnings visible and omit exit-code and unconditional footer text.
+- `[+]` GitHub Action: Note when findings fall outside the PR diff, linking to changed files when annotations are enabled or to run logs otherwise.
+- `[r]` Replace internal `strformat` interpolation with `strutils.%` and add a repository lint rule against `&` and `fmt` interpolation.
+- `[t]` Cover compact comment formatting, outside-diff links, and configurable action scopes, including renames, deletion-only diffs, and line mapping into synthetic merge checkouts.
+
 ## 1.3.0 (December 9, 2026)
 
 - `[+]` Show per-file elapsed time and total run time, measured with a monotonic clock. Include total milliseconds in JSONL reports and PR summaries.

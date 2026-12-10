@@ -1,8 +1,8 @@
 .. title:: GitHub Action
 
-The repository ships a GitHub Action that lints only the files a pull request changes. Findings appear as resolvable inline review threads on eligible diff lines. GitHub annotations are opt-in with `github-annotations: 'true'`. The action also creates or updates one summary comment with finding totals, files checked, checks run/skipped, and incomplete files.
+The repository ships a GitHub Action that lints changed lines by default, with options to lint whole changed files or all configured sources. Findings appear as resolvable inline review threads on eligible diff lines. GitHub annotations are opt-in with `github-annotations: 'true'`. The action also creates or updates one summary comment with finding totals, files checked, checks run/skipped, and incomplete files.
 
-Changed-file targets only select files within the linter config's `sources` and still respect global and step-level `ignoredPatterns`. CI therefore cannot expand the scope of a full local run. Fully skipped files are reported as plain-text notices in the action log, not annotations.
+All scopes only select files within the linter config's `sources` and still respect global and step-level `ignoredPatterns`. CI therefore cannot expand the scope of a full local run. Fully skipped files are reported as plain-text notices in the action log, not annotations.
 
 # Usage
 
@@ -50,9 +50,33 @@ Possible inputs:
 | ------------- | ------------ | ------------------------------------- |
 | `config`      | `linter.nim` | Path to the config file.              |
 | `nim-version` | `stable`     | Nim version used to build the config. |
+| `scope`       | `diff`       | `diff`: changed lines; `files`: whole changed files; `all`: all configured sources. |
 | `github-annotations` | `false` | Emit GitHub annotations in addition to logs and PR comments. |
 | `semantic`    | `false`      | Enable semantic checks (`--semantic`). |
 | `setup`       | `nimble setup --requires:"file://$LINT_ROOT" -y` | Dependency setup command; runs only with `semantic: 'true'`. `LINT_ROOT` points to the action checkout. Empty to skip. |
+
+## Linting scope
+
+Choose `scope` according to how much existing code should be checked:
+
+- `diff` (default): report findings only on added or modified lines, without surrounding context. New files are checked in full. Deleted files, deletion-only changes, and unchanged renames do not produce targets.
+- `files`: check whole added, modified, or renamed Nim files, including findings on unchanged lines. This preserves the action's previous behavior.
+- `all`: check every source selected by the config, even when no Nim files changed or no base commit is available. The action invokes the linter without targets; it does not scan files outside the config's `sources`.
+
+For example, enforce a clean project on every PR:
+
+```yaml
+- name: Run Lint
+  uses: iftech/nim-lint@develop
+  with:
+    scope: all
+```
+
+Both `diff` and `files` compare the merge base of the recorded base and head commits with the head. They require those commits and their history locally (`fetch-depth: 0` as above). If there is no base commit, such as an initial push, they skip linting. Missing history or an invalid `scope` fails the action rather than silently skipping checks. If no targets remain, no report or comments are produced.
+
+Line ranges filter findings, not parsing or check execution: each selected file is still parsed and its checks run normally. Parse failures and analysis diagnostics can therefore surface outside the selected lines. In `diff` mode, PR-head ranges are mapped to the checked-out workspace, so unrelated base-branch insertions do not shift them onto the wrong lines. Lines changed again or removed in the integrated checkout are excluded. Inline commenting still depends on GitHub exposing an eligible current diff line.
+
+## Semantic checks
 
 Enable semantic checks explicitly and select the Nim version your project uses:
 
@@ -105,14 +129,14 @@ What the action does:
   Your project does not need `lint` in its own `.nimble`.
 
 2. Compiles your config, caching the binary.
-3. Diffs the pull request against its base commit and passes the changed files to the executable with a JSONL report destination. Human-readable per-file reports and overall totals are always printed; `--github-annotations` is passed only when the `github-annotations` input is enabled.
+3. Selects changed-line ranges (`diff`), changed files (`files`), or all configured sources (`all`), and invokes the executable with a JSONL report destination. Human-readable per-file reports and overall totals are always printed; `--github-annotations` is passed only when the `github-annotations` input is enabled.
 4. On pull requests, reads the report and posts eligible review threads and an updated summary, even after lint findings fail the run.
 
 The compiled binary is cached under a key derived from the config file, the linters it imports, your dependency manifests, the Nim version, and Lint's own source. Updating Lint invalidates executables compiled against an older CLI.
 
 The action detects linters imported by the config with a simple pattern: `import a` and `import a/b/c`. Relative imports (`import ./a`, `import ../a`), bracket groups (`import a/[b, c]`), `from x import y`, and `include` are not detected. If your config imports a linter that way, changes to it will not invalidate the cache; write the import as a plain `import a/b` line instead.
 
-For pull requests, file selection compares the recorded PR base with the PR head, not GitHub's synthetic merge commit. This excludes unrelated changes from a newer base branch. Files are still analyzed in the checked-out workspace (normally the synthetic merge), so checks see the integrated code.
+For pull requests, diff-based selection compares the recorded PR base with the PR head, not GitHub's synthetic merge commit. This excludes unrelated changes from a newer base branch. Files are still analyzed in the checked-out workspace (normally the synthetic merge), so checks see the integrated code.
 
 ## Merge queues
 

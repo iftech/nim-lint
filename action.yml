@@ -1,5 +1,5 @@
 name: "lint"
-description: "Run lint on the files changed by a commit or pull request."
+description: "Run lint on changed lines, changed files, or all configured sources."
 author: "Constantine Molchanov"
 
 inputs:
@@ -11,6 +11,11 @@ inputs:
     description: "Nim version used to build the config."
     required: false
     default: "stable"
+
+  scope:
+    description: "What to lint: diff (changed lines), files (whole changed files), or all (all configured sources)."
+    required: false
+    default: "diff"
 
   github-annotations:
     description: "Emit GitHub annotations in addition to logs and PR comments."
@@ -120,7 +125,7 @@ runs:
           --path:"$LINT_SRC" \
           --out:.lint-cache/linter "${{ inputs.config }}"
 
-    - name: Lint changed files
+    - name: Lint selected scope
       id: lint
       shell: bash
       env:
@@ -131,37 +136,11 @@ runs:
         # A PR checkout is a synthetic merge that may include newer base-branch
         # changes. Select files from the PR head, not that merge commit.
         HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        SCOPE: ${{ inputs.scope }}
+        LINT_ACTION_PATH: ${{ github.action_path }}
         SEMANTIC: ${{ inputs.semantic }}
         GITHUB_ANNOTATIONS: ${{ inputs.github-annotations }}
-      run: |
-        if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-          echo "No base commit to compare against, nothing to do."
-          exit 0
-        fi
-
-        files=$(git diff --name-only --diff-filter=ACMR "$BASE...$HEAD" -- '*.nim')
-        if [ -z "$files" ]; then
-          echo "No Nim files changed."
-          exit 0
-        fi
-
-        echo "Linting:"
-        echo "$files"
-        report=$(mktemp "$RUNNER_TEMP/nim-lint-report-XXXXXX.jsonl")
-        echo "report-path=$report" >> "$GITHUB_OUTPUT"
-        args=("--report:$report")
-        if [ "$GITHUB_ANNOTATIONS" = "true" ]; then
-          args+=(--github-annotations)
-        fi
-        if [ "$SEMANTIC" = "true" ]; then
-          args+=(--semantic)
-        fi
-        # shellcheck disable=SC2086
-        .lint-cache/linter "${args[@]}" $files
-        if [ ! -s "$report" ]; then
-          echo "::error::The linter returned success without producing a report. Rebuild the linter."
-          exit 1
-        fi
+      run: node "$LINT_ACTION_PATH/.github/scripts/scope.cjs"
 
     - name: Comment on the pull request
       continue-on-error: true
