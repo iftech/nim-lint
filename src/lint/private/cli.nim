@@ -80,7 +80,7 @@ proc parseRanges(s: string): seq[tuple[first, last: int]] =
   for part in s.split(','):
     let bounds = part.split('-')
 
-    if bounds.len > 2:
+    if len(bounds) > 2:
       return
 
     var first, last: int
