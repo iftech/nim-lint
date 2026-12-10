@@ -24,6 +24,7 @@ async function main() {
   const warnings = [];
   let writes = 0;
   let deniedStatus;
+  let summaryReads = 0;
   const github = {
     rest: {
       pulls: {
@@ -51,15 +52,15 @@ async function main() {
         { filename: 'src/binary.nim' },
       ];
       if (method === 'reviews') return reviews;
-      if (method === 'summaries') return summaries;
+      if (method === 'summaries') { summaryReads++; return summaries; }
       assert.fail('Unexpected API request');
     },
   };
-  const run = async (records, event = 'pull_request', annotations = false) => {
+  const run = async (records, event = 'pull_request', annotations = false, summaryComment) => {
     fs.writeFileSync(reportPath, records.map(record => JSON.stringify(record)).join('\n') + '\n');
     await comment({ github, context: { ...context, eventName: event },
       core: { info() {}, warning(message) { warnings.push(message); } },
-      reportPath, workspace: __dirname, annotations });
+      reportPath, workspace: __dirname, annotations, summaryComment });
   };
   const findings = [
     finding('src/renamed.nim', 1), // Context line is commentable on the right.
@@ -144,6 +145,20 @@ async function main() {
     '![hints: 1](https://img.shields.io/badge/hints-1-blue) ' +
     '![errors: 0](https://img.shields.io/badge/errors-0-red)'
   ));
+  const previousSummary = summaries[0].body;
+  const previousReads = summaryReads;
+  const previousReviews = reviews.length;
+  const newFinding = finding('src/renamed.nim', 2, 'Summary disabled');
+  await run([newFinding, summary(1)], 'pull_request', false, false);
+  assert.equal(reviews.length, previousReviews + 1);
+  assert.equal(summaries[0].body, previousSummary);
+  assert.equal(summaryReads, previousReads);
+  summaries.length = 0;
+  await run([newFinding, summary(1)], 'pull_request', false, false);
+  assert.equal(summaries.length, 0);
+  assert.equal(summaryReads, previousReads);
+  await run([newFinding, summary(1)]);
+  assert.equal(summaries.length, 1);
   console.log('Commenting flow passed: diff lines, deduplication, summary updates, partial reports, skipped events and permission denial.');
 }
 

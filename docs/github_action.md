@@ -42,7 +42,7 @@ Each finding creates a review thread only if GitHub exposes its line on the righ
 
 Before creating a thread, the action checks all existing review comments, including resolved threads. The same file, current line, and exact generated body is not posted again. Finding threads are never edited, reopened, resolved, deleted, or relocated by the action; GitHub manages outdated status. Changed messages can create new threads. Avoid overlapping runs for the same PR if duplicate-free posting is important: simultaneous runs can both observe a missing comment before either creates it.
 
-One bot-owned summary comment is updated rather than recreated on each run. After a handled check crash, available findings from completed files are posted and the summary is marked incomplete. If execution stops without a final report summary, no comments are posted; inspect the failed job's logs. When no lint run is needed, existing comments are left unchanged.
+One bot-owned summary comment is updated rather than recreated on each run. Set `summary-comment: 'false'` to disable creating or updating it without disabling inline finding comments. Any existing summary is left unchanged. After a handled check crash, available findings from completed files are posted and the summary is marked incomplete. If execution stops without a final report summary, no comments are posted; inspect the failed job's logs. When no lint run is needed, existing comments are left unchanged.
 
 Possible inputs:
 
@@ -51,6 +51,7 @@ Possible inputs:
 | `config`      | `linter.nim` | Path to the config file.              |
 | `nim-version` | `stable`     | Nim version used to build the config. |
 | `scope`       | `diff`       | `diff`: changed lines; `files`: whole changed files; `all`: all configured sources. |
+| `summary-comment` | `true` | Create or update the PR summary comment; inline finding comments are unaffected. |
 | `github-annotations` | `false` | Emit GitHub annotations in addition to logs and PR comments. |
 | `semantic`    | `false`      | Enable semantic checks (`--semantic`). |
 | `setup`       | `nimble setup --requires:"file://$LINT_ROOT" -y` | Dependency setup command; runs only with `semantic: 'true'`. `LINT_ROOT` points to the action checkout. Empty to skip. |

@@ -17,6 +17,11 @@ inputs:
     required: false
     default: "diff"
 
+  summary-comment:
+    description: "Create or update the PR summary comment; inline finding comments are unaffected."
+    required: false
+    default: "true"
+
   github-annotations:
     description: "Emit GitHub annotations in addition to logs and PR comments."
     required: false
@@ -149,6 +154,7 @@ runs:
       env:
         LINT_ACTION_PATH: ${{ github.action_path }}
         LINT_REPORT_PATH: ${{ steps.lint.outputs.report-path }}
+        SUMMARY_COMMENT: ${{ inputs.summary-comment }}
         GITHUB_ANNOTATIONS: ${{ inputs.github-annotations }}
       with:
         script: |
@@ -156,4 +162,5 @@ runs:
           await comment({github, context, core,
             reportPath: process.env.LINT_REPORT_PATH,
             workspace: process.env.GITHUB_WORKSPACE,
-            annotations: process.env.GITHUB_ANNOTATIONS === 'true'});
+            annotations: process.env.GITHUB_ANNOTATIONS === 'true',
+            summaryComment: process.env.SUMMARY_COMMENT !== 'false'});

@@ -4,7 +4,7 @@ const readline = require('node:readline');
 
 const summaryMarker = '<!-- nim-lint-summary -->';
 
-module.exports = async ({ github, context, core, reportPath, workspace, annotations = false }) => {
+module.exports = async ({ github, context, core, reportPath, workspace, annotations = false, summaryComment = true }) => {
   const pr = context.payload.pull_request;
   if (context.eventName !== 'pull_request' || !pr || !reportPath || !fs.existsSync(reportPath)) return;
 
@@ -96,6 +96,8 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
         core.warning('GitHub could not attach a lint finding to the PR diff; see annotations and logs.');
       }
     }
+
+    if (!summaryComment) return;
 
     const status = summary.complete ? (summary.exitCode === 0 ? 'run succeeded' : 'run failed') : 'run incomplete';
     const color = summary.complete ? (summary.exitCode === 0 ? 'green' : 'red') : 'yellow';

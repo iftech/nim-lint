@@ -9,6 +9,7 @@
 
 ## 1.3.1 (Unreleased)
 
+- `[+]` GitHub Action: Add `summary-comment` (default `true`) to toggle summary creation and updates independently of inline finding comments; disabling it leaves existing summaries unchanged.
 - `[!]` GitHub Action: Default to linting changed lines with `scope: diff`; use `scope: files` for the previous whole-changed-file behavior, or `scope: all` to check all configured sources. Map PR-head line ranges into the integrated checkout.
 - `[f]` Include deletion boundaries in diff scope, so removing a required header or emptying a file still runs checks and reports findings at the affected surviving lines.
 - `[r]` Use Nim's human-readable `Duration` formatting in logs and PR summaries, including microseconds and nanoseconds when present. Add human-readable `elapsed` to JSONL summaries alongside whole-millisecond `elapsedMs` totals.
