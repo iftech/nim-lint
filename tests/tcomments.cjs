@@ -80,9 +80,13 @@ async function main() {
   assert.match(summaries[0].body, /errors: 5/);
   assert.ok(summaries[0].body.includes('![lint: run failed](https://img.shields.io/badge/lint-run_failed-red)'));
   assert.match(summaries[0].body, /incomplete files: 1/);
-  assert.ok(summaries[0].body.includes('### hints: 0, errors: 5\n\n'));
-  assert.ok(summaries[0].body.includes(
-    'files checked: 2  \nchecks run: 10  \nchecks skipped: 2  \nincomplete files: 1  \ntotal time: 42 milliseconds'
+  assert.ok(summaries[0].body.startsWith(
+    '<!-- nim-lint-summary -->\n' +
+    '![lint: run failed](https://img.shields.io/badge/lint-run_failed-red) ' +
+    '![hints: 0](https://img.shields.io/badge/hints-0-blue) ' +
+    '![errors: 5](https://img.shields.io/badge/errors-5-red)\n\n' +
+    '<details>\n\n' +
+    'files checked: 2  \nchecks run: 10  \nchecks skipped: 2  \nincomplete files: 1  \ntotal time: 42 milliseconds\n</details>'
   ));
   assert.doesNotMatch(summaries[0].body, /Exit code|commentable diff lines/);
   assert.ok(summaries[0].body.includes('some findings are outside the PR diff. [view logs](https://github.com/owner/repo/actions/runs/123)'));
@@ -101,7 +105,7 @@ async function main() {
   assert.equal(reviews.length, 2);
   assert.equal(summaries.length, 1);
   assert.ok(summaries[0].body.includes('![lint: run incomplete](https://img.shields.io/badge/lint-run_incomplete-yellow)'));
-  assert.match(summaries[0].body, /run stopped early; totals cover completed files only/);
+  assert.ok(summaries[0].body.includes('</details>\n\nthe run stopped early; totals cover completed files only.'));
   assert.ok(!summaries[0].body.includes('outside the PR diff'));
   assert.doesNotMatch(summaries[0].body, /Exit code/);
   await run([finding('src/renamed.nim', 2, 'Changed message'), summary(1)]);
@@ -134,6 +138,10 @@ async function main() {
   await run([hint, { ...summary(0), hints: 1, exitCode: 0 }]);
   assert.ok(reviews.at(-1).body.startsWith('![lint: hint](https://img.shields.io/badge/lint-hint-blue)'));
   assert.ok(summaries[0].body.includes('![lint: run succeeded](https://img.shields.io/badge/lint-run_succeeded-green)'));
+  assert.ok(summaries[0].body.includes(
+    '![hints: 1](https://img.shields.io/badge/hints-1-blue) ' +
+    '![errors: 0](https://img.shields.io/badge/errors-0-red)'
+  ));
   console.log('Commenting flow passed: diff lines, deduplication, summary updates, partial reports, skipped events and permission denial.');
 }
 

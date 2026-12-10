@@ -103,13 +103,15 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
     const detailsUrl = annotations
       ? `${pr.html_url}/files`
       : `${context.serverUrl || 'https://github.com'}/${repository.owner}/${repository.repo}/actions/runs/${context.runId}`;
-    const body = `${summaryMarker}\n${badge}\n\n` +
-      `### hints: ${summary.hints}, errors: ${summary.errors}\n\n` +
+    const body = `${summaryMarker}\n${badge} ` +
+      `![hints: ${summary.hints}](https://img.shields.io/badge/hints-${summary.hints}-blue) ` +
+      `![errors: ${summary.errors}](https://img.shields.io/badge/errors-${summary.errors}-red)\n\n` +
+      '<details>\n\n' +
       `files checked: ${summary.filesChecked}  \n` +
       `checks run: ${summary.checksRun}  \n` +
       `checks skipped: ${summary.checksSkipped}  \n` +
       `incomplete files: ${summary.incompleteFiles}  \n` +
-      `total time: ${summary.elapsed}` +
+      `total time: ${summary.elapsed}\n</details>` +
       (summary.complete ? '' : '\n\nthe run stopped early; totals cover completed files only.') +
       (outsideDiff ? `\n\nsome findings are outside the PR diff. [${annotations ? 'view files changed' : 'view logs'}](${detailsUrl})` : '');
     const comments = await github.paginate(github.rest.issues.listComments, {
