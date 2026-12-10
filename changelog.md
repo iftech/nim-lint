@@ -10,6 +10,7 @@
 ## 1.3.1 (Unreleased)
 
 - `[!]` GitHub Action: Default to linting changed lines with `scope: diff`; use `scope: files` for the previous whole-changed-file behavior, or `scope: all` to check all configured sources. Map PR-head line ranges into the integrated checkout.
+- `[f]` Include deletion boundaries in diff scope, so removing a required header or emptying a file still runs checks and reports findings at the affected surviving lines.
 - `[r]` Use Nim's human-readable `Duration` formatting in logs and PR summaries, including microseconds and nanoseconds when present. Add human-readable `elapsed` to JSONL summaries alongside whole-millisecond `elapsedMs` totals.
 - `[r]` GitHub Action: Make finding comments more compact, with severity and check-name badges on one line, no step heading, and the original message Markdown preserved.
 - `[r]` GitHub Action: Show run status and hint/error totals as badges, with run statistics in a table inside collapsed details. Keep partial-run warnings visible and omit exit-code and unconditional footer text.

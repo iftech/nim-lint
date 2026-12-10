@@ -59,7 +59,7 @@ Possible inputs:
 
 Choose `scope` according to how much existing code should be checked:
 
-- `diff` (default): report findings only on added or modified lines, without surrounding context. New files are checked in full. Deleted files, deletion-only changes, and unchanged renames do not produce targets.
+- `diff` (default): report findings on added or modified lines and the surviving lines immediately before and after a deletion. A deletion at the start selects line 1; a deletion at the end selects the last remaining line; an emptied file selects line 1 so file-level checks such as the required header still run. New files are checked in full. Deleted files and unchanged renames do not produce targets.
 - `files`: check whole added, modified, or renamed Nim files, including findings on unchanged lines. This preserves the action's previous behavior.
 - `all`: check every source selected by the config, even when no Nim files changed or no base commit is available. The action invokes the linter without targets; it does not scan files outside the config's `sources`.
 

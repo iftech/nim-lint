@@ -60,9 +60,18 @@ function selectTargets(scope, base, head) {
   for (const { file, previous } of files) {
     if (!fs.existsSync(file)) continue;
     const diffArgs = ['diff', '--no-ext-diff', '--no-textconv', '--unified=0', '--inter-hunk-context=0', '--no-color'];
-    const ranges = hunks(git([...diffArgs, '--find-renames', comparison, '--', ...new Set([previous, file])]))
-      .filter(hunk => hunk.afterCount > 0)
-      .map(hunk => [hunk.after, hunk.after + hunk.afterCount - 1]);
+    const changes = hunks(git([...diffArgs, '--find-renames', comparison, '--', ...new Set([previous, file])]));
+    let lineCount;
+    const ranges = changes.map(hunk => {
+      if (hunk.afterCount > 0) return [hunk.after, hunk.after + hunk.afterCount - 1];
+      // Deleted lines have no right-side coordinates. Select the surviving
+      // lines on both sides of the gap (line 1 for an emptied file).
+      if (lineCount === undefined) {
+        const source = git(['show', `${head}:${file}`]);
+        lineCount = Math.max(1, source.split('\n').length - Number(source.endsWith('\n')));
+      }
+      return [Math.max(1, hunk.after), Math.min(lineCount, hunk.after + 1)];
+    });
     const mapped = mapRanges(ranges, hunks(git([...diffArgs, '--no-renames', head, '--', file])));
     if (mapped.length) targets.push(`./${file}:` + mapped.map(([first, last]) =>
       first === last ? `${first}` : `${first}-${last}`).join(','));

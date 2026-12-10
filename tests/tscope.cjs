@@ -44,7 +44,7 @@ try {
   const head = commit('head');
 
   assert.deepEqual(selectTargets('diff', base, head), [
-    './added space.nim:1-2', './changed.nim:3,15', './converted.nim:1', './edit new.nim:3,15',
+    './added space.nim:1-2', './changed.nim:3,15', './converted.nim:1', './delete-only.nim:1-2', './edit new.nim:3,15',
   ]);
   const files = selectTargets('files', base, head);
   assert.ok(files.includes('./new name.nim'));
@@ -66,7 +66,7 @@ try {
   const advancedBase = commit('advanced base');
   git('merge', '--no-gpg-sign', '--no-edit', head);
   assert.deepEqual(selectTargets('diff', base, head), [
-    './added space.nim:1-2', './changed.nim:4,16', './converted.nim:1', './edit new.nim:3,15',
+    './added space.nim:1-2', './changed.nim:4,16', './converted.nim:1', './delete-only.nim:1-2', './edit new.nim:3,15',
   ]);
   assert.deepEqual(selectTargets('diff', advancedBase, head), selectTargets('diff', base, head));
   assert.deepEqual(mapRanges([[3, 8]], [
@@ -107,7 +107,7 @@ process.exitCode = Number(process.env.LINTER_EXIT || 0);
   const args = JSON.parse(fs.readFileSync('argv.json'));
   assert.deepEqual(args.slice(1), [
     '--github-annotations', '--semantic', './added space.nim:1-2', './changed.nim:4,16',
-    './converted.nim:1', './edit new.nim:3,15',
+    './converted.nim:1', './delete-only.nim:1-2', './edit new.nim:3,15',
   ]);
   assert.match(fs.readFileSync('output', 'utf8'), /^report-path=.+report\.jsonl\n$/);
   assert.equal(run({ LINTER_EXIT: '4' }).status, 4);
@@ -127,7 +127,7 @@ process.exitCode = Number(process.env.LINTER_EXIT || 0);
   write('changed.nim', '// base-only insertion\n' + replaced.join(''));
   fs.unlinkSync('added space.nim');
   assert.deepEqual(selectTargets('diff', base, head), [
-    './changed.nim:16', './converted.nim:1', './edit new.nim:3,15',
+    './changed.nim:16', './converted.nim:1', './delete-only.nim:1-2', './edit new.nim:3,15',
   ]);
   assert.equal(run({ BASE: 'missing-commit' }).status, 1);
   assert.equal(fs.readFileSync('output', 'utf8'), '');
@@ -136,10 +136,30 @@ process.exitCode = Number(process.env.LINTER_EXIT || 0);
   const deletionBase = git('rev-parse', 'HEAD');
   write('changed.nim', modified.slice(0, -1).join(''));
   const deletionHead = commit('only deletions');
-  assert.deepEqual(selectTargets('diff', deletionBase, deletionHead), []);
+  assert.deepEqual(selectTargets('diff', deletionBase, deletionHead), ['./changed.nim:19']);
   assert.deepEqual(selectTargets('files', deletionBase, deletionHead), ['./changed.nim']);
   assert.equal(run({ BASE: deletionBase, HEAD: deletionHead }).status, 0);
-  assert.equal(fs.readFileSync('output', 'utf8'), '');
+  assert.deepEqual(JSON.parse(fs.readFileSync('argv.json')).slice(-1), ['./changed.nim:19']);
+
+  fs.mkdirSync('src');
+  write('src/header.nim', '# Required license header\nlet value = 1\n');
+  write('src/empty.nim', '# Required license header\n');
+  const headerBase = commit('required headers');
+  write('src/header.nim', 'let value = 1\n');
+  write('src/empty.nim', '');
+  const headerHead = commit('remove headers');
+  assert.deepEqual(selectTargets('diff', headerBase, headerHead), ['./src/empty.nim:1', './src/header.nim:1']);
+  if (process.env.LINT_TEST_EXECUTABLE) {
+    fs.copyFileSync(process.env.LINT_TEST_EXECUTABLE, '.lint-cache/linter');
+    const result = run({ BASE: headerBase, HEAD: headerHead, SEMANTIC: 'false' });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    const report = fs.readFileSync('output', 'utf8').trim().slice('report-path='.length);
+    const records = fs.readFileSync(report, 'utf8').trim().split('\n').map(line => JSON.parse(line));
+    for (const file of ['src/header.nim', 'src/empty.nim']) {
+      assert.ok(records.some(record => record.type === 'finding' && record.check === 'header' &&
+        record.file === file && record.line === 1 && record.severity === 'error'));
+    }
+  }
   console.log('Scope flow passed: diff/files/all, line mapping, renames, deletions, argv, reports and exit codes.');
 } finally {
   process.chdir(original);
