@@ -70,7 +70,7 @@ proc parseRanges(s: string): seq[tuple[first, last: int]] =
   ## range list, which is how a Windows path like `C:\src\a.nim` stays a path.
 
   for part in s.split(','):
-    let bounds = part.split('-')
+    let bounds = part.split '-'
 
     if bounds.len > 2:
       return
@@ -78,10 +78,10 @@ proc parseRanges(s: string): seq[tuple[first, last: int]] =
     var first, last: int
 
     try:
-      first = parseInt(bounds[0])
+      first = parseInt bounds[0]
       last =
         if len(bounds) == 2:
-          parseInt(bounds[1])
+          parseInt bounds[1]
         else:
           first
     except ValueError:
@@ -98,7 +98,7 @@ proc parseTarget*(arg: string): Target =
   ## The split is on the last `:`, and only when the suffix parses as ranges, so
   ## paths containing colons (Windows drive letters) are left alone.
 
-  let colonPosition = arg.rfind(':')
+  let colonPosition = arg.rfind ':'
 
   if colonPosition <= 0:
     Target(path: arg)
@@ -120,13 +120,13 @@ proc parseOptions*(args: seq[string]): Options =
     of cmdEnd:
       break
     of cmdArgument:
-      result.targets.add(parseTarget(key))
+      result.targets.add parseTarget(key)
     of cmdShortOption, cmdLongOption:
       case key
       of "github-annotations":
         result.githubAnnotations = true
       of "report":
-        if len(val) == 0:
+        if val.len == 0:
           result.error = "--report requires a path"
         else:
           result.reportPath = val
