@@ -17,6 +17,8 @@ proc runLinter(targets = ""): tuple[output: string, exitCode: int] =
   let command = "$# $#" % [findExe(testsDir / linterExecutable), targets]
   result = execCmdEx(command, workingDir = testsDir)
   result.output = result.output.replace("\r\n", "\n").replace('\\', '/')
+  check "hints: 0" notin result.output
+  check "errors: 0" notin result.output
 
 proc removeLinterExecutable() =
   removeFile(findExe(testsDir / linterExecutable))
@@ -39,7 +41,7 @@ suite "Run options":
     try:
       let (output, exitCode) = runLinter("--report:report.jsonl src/main.nim:9")
       check exitCode == 0
-      check "src/main.nim    hints: 1, errors: 0" in output
+      check "src/main.nim    hints: 1 (" in output
       let records = readFile(reportPath).strip().splitLines().mapIt(parseJson(it))
       check records.len == 2
       check records[0]["type"].getStr == "finding"
@@ -54,7 +56,11 @@ suite "Run options":
       check summary["checksRun"].getInt == 5
       check summary["checksSkipped"].getInt == 1
       check summary["elapsedMs"].getInt >= 0
-      check output.endsWith("total time: " & $summary["elapsedMs"].getInt & " ms\n")
+      check "microsecond" notin summary["elapsed"].getStr
+      check "nanosecond" notin summary["elapsed"].getStr
+      if summary["elapsedMs"].getInt == 0:
+        check summary["elapsed"].getStr == "<1 millisecond"
+      check output.endsWith("total time: " & summary["elapsed"].getStr & "\n")
     finally:
       removeFile(reportPath)
 
@@ -85,11 +91,13 @@ suite "Run options":
     check "src/header.nim    OK (" in validOutput
     let fileSummary =
       validOutput.splitLines().filterIt(it.startsWith("src/header.nim"))[0]
-    check fileSummary.endsWith(" ms)")
-    check parseInt(fileSummary.split('(')[^1].split(' ')[0]) >= 0
+    check fileSummary.endsWith(")")
+    check ("second" in fileSummary or "<1 millisecond" in fileSummary)
+    check "microsecond" notin fileSummary
+    check "nanosecond" notin fileSummary
     check "::warning" notin validOutput
     check "::error" notin validOutput
-    check "---\nhints: 0, errors: 0\n" &
+    check "---\nno findings\n" &
       "files checked: 1, checks run: 5, checks skipped: 1, incomplete files: 0\n" in
       validOutput
 
@@ -97,7 +105,7 @@ suite "Run options":
     check exitCode == 0
     check "[header][hint]" in output
     check ":1:0] missing or incorrect license header" in output
-    check "hints: 2, errors: 0" in output
+    check "hints: 2" in output
 
   test "Regex patterns report forbidden matches and exclude whole allowed matches":
     let (output, exitCode) = runLinter("src/patterns.nim")
@@ -127,7 +135,8 @@ suite "Run options":
       check "Checking:" notin output
       check "Semantic analysis:" notin output
       check "parse error" notin output
-      check "hints: 0, errors: 0" in output
+      check "hints: 0" notin output
+      check "errors: 0" notin output
     finally:
       removeDir(directory)
 
@@ -138,7 +147,7 @@ suite "Run options":
     check exitCode == 0
     check "variable `y` is shorter than 3 characters" in output
     check "src/skip2/comments.nim:5:4] unfinished comment: TODO" in output
-    check "hints: 7, errors: 0" in output
+    check "hints: 7" in output
     check "constant `invalid`" notin output
     check "not_source.nims" notin output
     check output.count("Checking: src/ignores/naming.nim") == 1
@@ -149,13 +158,14 @@ suite "Run options":
         runLinter("src/ignores/naming.nim src/ignores/naming.nim:1-2")
       check exitCode == 0
       check "variable `y` is shorter than 3 characters" in output
-      check "hints: 2, errors: 0" in output
+      check "hints: 2" in output
 
     block findingOutsideRange:
       let (output, exitCode) = runLinter("./src/ignores/naming.nim:2")
       check exitCode == 0
       check "variable `y`" notin output
-      check "hints: 0, errors: 0" in output
+      check "hints: 0" notin output
+      check "errors: 0" notin output
 
   test "Ignores skip invalid files but leave applicable steps running":
     let ignored = testsDir / "src" / "ignores" / "ignored.nim"
@@ -174,7 +184,7 @@ suite "Run options":
     check "Skipped step:" notin output
     check "::warning file=src/ignores/partial.nim,line=1,col=3," in output
     check "[todoComments][hint]" in output
-    check "src/ignores/partial.nim    hints: 2, errors: 0" in output
+    check "src/ignores/partial.nim    hints: 2 (" in output
     check "unfinished comment: TODO" in output
     check "variable `z`" notin output
     check "::error" notin output
@@ -204,7 +214,7 @@ suite "Run options":
     check "Checking: src/ignores/all_steps_ignored.nim" notin output
     check "Checking: src/ignores/partial.nim" in output
     check "Semantic analysis:" notin output
-    check "hints: 2, errors: 0" in output
+    check "hints: 2" in output
 
   test "Source comments preserve positions and suppression without verbose progress":
     let (output, exitCode) = runLinter("src/skip2/comments.nim")
@@ -212,7 +222,7 @@ suite "Run options":
     check "[Check comments][todoComments][hint]" in output
     check ":1:2] unfinished comment: TODO" in output
     check ":5:4] unfinished comment: TODO" in output
-    check "hints: 3, errors: 0" in output
+    check "hints: 3" in output
     check ":3:" notin output
     check ":4:" notin output
     check "Checking:" notin output
@@ -243,7 +253,7 @@ suite "Run options":
     check output.find("Semantic analysis:") < output.find("Checking:")
     check output.find("Checking:") < output.find("hints:")
     check "semantic checks skipped" notin output
-    check "hints: 3, errors: 0" in output
+    check "hints: 3" in output
 
   test "Semantic configuration resolves the Nim installation prefix":
     let directory = createTempDir("lint-nim-prefix-", "", testsDir / "src")
@@ -302,8 +312,8 @@ static:
     check "::error file=" in output
     check ",line=11," in output
     check "[customDollar][error]" in output
-    check "src/stringify.nim    hints: 0, errors: 1" in output
-    check "---\nhints: 0, errors: 1\n" &
+    check "src/stringify.nim    errors: 1 (" in output
+    check "---\nerrors: 1\n" &
       "files checked: 1, checks run: 6, checks skipped: 0, incomplete files: 0\n" in
       output
     check "type `Account` has no custom `$` overload" in output

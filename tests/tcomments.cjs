@@ -6,8 +6,8 @@ const comment = require('../.github/scripts/comment.cjs');
 
 const reportPath = path.join(__dirname, 'comment-report.jsonl');
 const context = {
-  eventName: 'pull_request', repo: { owner: 'owner', repo: 'repo' },
-  payload: { pull_request: { number: 7, head: { sha: 'head' } } },
+  eventName: 'pull_request', repo: { owner: 'owner', repo: 'repo' }, runId: 123,
+  payload: { pull_request: { number: 7, html_url: 'https://github.com/owner/repo/pull/7', head: { sha: 'head' } } },
 };
 const finding = (file, line, message = 'Use `k` prefix\nsecond line') => ({
   type: 'finding', schemaVersion: 1, file, line, column: 1,
@@ -15,7 +15,7 @@ const finding = (file, line, message = 'Use `k` prefix\nsecond line') => ({
 });
 const summary = (errors, complete = true) => ({
   type: 'summary', schemaVersion: 1, complete, exitCode: complete ? 1 : 4,
-  hints: 0, errors, filesChecked: 2, incompleteFiles: 1, checksRun: 10, checksSkipped: 2, elapsedMs: 42,
+  hints: 0, errors, filesChecked: 2, incompleteFiles: 1, checksRun: 10, checksSkipped: 2, elapsedMs: 42, elapsed: '42 milliseconds',
 });
 
 async function main() {
@@ -24,6 +24,7 @@ async function main() {
   const warnings = [];
   let writes = 0;
   let deniedStatus;
+  let summaryReads = 0;
   const github = {
     rest: {
       pulls: {
@@ -51,15 +52,15 @@ async function main() {
         { filename: 'src/binary.nim' },
       ];
       if (method === 'reviews') return reviews;
-      if (method === 'summaries') return summaries;
+      if (method === 'summaries') { summaryReads++; return summaries; }
       assert.fail('Unexpected API request');
     },
   };
-  const run = async (records, event = 'pull_request') => {
+  const run = async (records, event = 'pull_request', annotations = false, summaryComment) => {
     fs.writeFileSync(reportPath, records.map(record => JSON.stringify(record)).join('\n') + '\n');
     await comment({ github, context: { ...context, eventName: event },
       core: { info() {}, warning(message) { warnings.push(message); } },
-      reportPath, workspace: __dirname });
+      reportPath, workspace: __dirname, annotations, summaryComment });
   };
   const findings = [
     finding('src/renamed.nim', 1), // Context line is commentable on the right.
@@ -72,22 +73,31 @@ async function main() {
   assert.equal(reviews.length, 2);
   assert.equal(reviews[0].commit_id, 'head');
   assert.equal(reviews[0].side, 'RIGHT');
-  assert.ok(reviews[0].body.startsWith('![lint: error](https://img.shields.io/badge/lint-error-red)'));
-  assert.ok(reviews[0].body.includes('### Naming\n\ncheck: ` constNames `\n\nUse \\`k\\` prefix\nsecond line'));
-  assert.ok(!reviews[0].body.includes('```'));
+  assert.equal(reviews[0].body,
+    '![Lint: error](https://img.shields.io/badge/Lint-error-red) ' +
+    '![check: constNames](https://img.shields.io/badge/check-constNames-white)\n\n' +
+    'Use `k` prefix\nsecond line');
   assert.equal(summaries.length, 1);
   assert.match(summaries[0].body, /errors: 5/);
-  assert.ok(summaries[0].body.includes('![lint: run failed](https://img.shields.io/badge/lint-run_failed-red)'));
-  assert.match(summaries[0].body, /incomplete files: 1/);
-  assert.ok(summaries[0].body.includes('### hints: 0, errors: 5\n\n'));
-  assert.ok(summaries[0].body.includes(
-    'files checked: 2  \nchecks run: 10  \nchecks skipped: 2  \nincomplete files: 1  \ntotal time: 42 ms'
+  assert.doesNotMatch(summaries[0].body, /lint: run|hints: 0|lint: no findings/);
+  assert.ok(summaries[0].body.includes('| incomplete files | 1 |'));
+  assert.ok(summaries[0].body.startsWith(
+    '<!-- nim-lint-summary -->\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ' +
+    '![errors: 5](https://img.shields.io/badge/errors-5-red)\n\n' +
+    '<details>\n\n' +
+    '| statistic | value |\n| --- | --- |\n' +
+    '| files checked | 2 |\n| checks run | 10 |\n| checks skipped | 2 |\n' +
+    '| incomplete files | 1 |\n| total time | 42 milliseconds |\n\n</details>'
   ));
   assert.doesNotMatch(summaries[0].body, /Exit code|commentable diff lines/);
+  assert.ok(summaries[0].body.includes('some findings are outside the PR diff. [view logs](https://github.com/owner/repo/actions/runs/123)'));
   const initialWrites = writes;
   reviews[0].isResolved = true; // Resolution must not affect duplicate detection.
   await run([...findings, summary(5)]);
   assert.equal(writes, initialWrites);
+
+  await run([...findings, summary(5)], 'pull_request', true);
+  assert.ok(summaries[0].body.includes('[view files changed](https://github.com/owner/repo/pull/7/files)'));
 
   // Current lines, not original lines, determine identity after code moves.
   reviews[0].original_line = 1;
@@ -95,8 +105,9 @@ async function main() {
   await run([finding('src/renamed.nim', 3), summary(1, false)]);
   assert.equal(reviews.length, 2);
   assert.equal(summaries.length, 1);
-  assert.ok(summaries[0].body.includes('![lint: run incomplete](https://img.shields.io/badge/lint-run_incomplete-yellow)'));
-  assert.match(summaries[0].body, /run stopped early; totals cover completed files only/);
+  assert.doesNotMatch(summaries[0].body, /lint: run/);
+  assert.ok(summaries[0].body.includes('</details>\n\nthe run stopped early; totals cover completed files only.'));
+  assert.ok(!summaries[0].body.includes('outside the PR diff'));
   assert.doesNotMatch(summaries[0].body, /Exit code/);
   await run([finding('src/renamed.nim', 2, 'Changed message'), summary(1)]);
   assert.equal(reviews.length, 3);
@@ -117,7 +128,7 @@ async function main() {
   deniedStatus = 422;
   await run([finding('src/renamed.nim', 1, 'Unattachable'), summary(1, false)]);
   assert.equal(reviews.length, 3);
-  assert.match(summaries[0].body, /lint: run incomplete/);
+  assert.match(summaries[0].body, /the run stopped early/);
   assert.equal(warnings.length, 2);
   const beforeInvalid = writes;
   await run([finding('src/renamed.nim', 1), summary(2)]);
@@ -126,8 +137,35 @@ async function main() {
   deniedStatus = undefined;
   const hint = { ...finding('src/renamed.nim', 1, 'A hint'), severity: 'hint' };
   await run([hint, { ...summary(0), hints: 1, exitCode: 0 }]);
-  assert.ok(reviews.at(-1).body.startsWith('![lint: hint](https://img.shields.io/badge/lint-hint-blue)'));
-  assert.ok(summaries[0].body.includes('![lint: run succeeded](https://img.shields.io/badge/lint-run_succeeded-green)'));
+  assert.ok(reviews.at(-1).body.startsWith('![Lint: hint](https://img.shields.io/badge/Lint-hint-blue)'));
+  assert.ok(summaries[0].body.startsWith(
+    '<!-- nim-lint-summary -->\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ![hints: 1](https://img.shields.io/badge/hints-1-blue)\n\n'
+  ));
+  assert.doesNotMatch(summaries[0].body, /errors: 0|lint: run|lint: no findings/);
+  await run([hint, finding('src/renamed.nim', 2), { ...summary(1), hints: 1 }]);
+  assert.ok(summaries[0].body.includes(
+    '![hints: 1](https://img.shields.io/badge/hints-1-blue) ' +
+    '![errors: 1](https://img.shields.io/badge/errors-1-red)'
+  ));
+  await run([{ ...summary(0), exitCode: 0, incompleteFiles: 0 }]);
+  assert.ok(summaries[0].body.startsWith(
+    '<!-- nim-lint-summary -->\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ![Lint: no findings](https://img.shields.io/badge/no_findings-green)\n\n'
+  ));
+  assert.doesNotMatch(summaries[0].body, /hints: 0|errors: 0|lint: run/);
+  const previousSummary = summaries[0].body;
+  const previousReads = summaryReads;
+  const previousReviews = reviews.length;
+  const newFinding = finding('src/renamed.nim', 2, 'Summary disabled');
+  await run([newFinding, summary(1)], 'pull_request', false, false);
+  assert.equal(reviews.length, previousReviews + 1);
+  assert.equal(summaries[0].body, previousSummary);
+  assert.equal(summaryReads, previousReads);
+  summaries.length = 0;
+  await run([newFinding, summary(1)], 'pull_request', false, false);
+  assert.equal(summaries.length, 0);
+  assert.equal(summaryReads, previousReads);
+  await run([newFinding, summary(1)]);
+  assert.equal(summaries.length, 1);
   console.log('Commenting flow passed: diff lines, deduplication, summary updates, partial reports, skipped events and permission denial.');
 }
 

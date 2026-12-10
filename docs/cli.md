@@ -10,19 +10,19 @@ nim c -d:release linter.nim
 The output you get looks like this:
 
 ```
-src/clean.nim    OK (1 ms)
-src/foo.nim    hints: 1, errors: 1 (2 ms)
+src/clean.nim    OK (1 millisecond)
+src/foo.nim    hints: 1, errors: 1 (2 milliseconds)
 [Check naming][varNames][hint][src/foo.nim:7:2] variable `ok` is shorter than 3 characters
 [Check naming][constNames][error][src/foo.nim:4:2] constant `answer` should start with `k`
 ---
 hints: 1, errors: 1
 files checked: 2, checks run: 4, checks skipped: 0, incomplete files: 0
-total time: 4 ms
+total time: 4 milliseconds
 ```
 
-Elapsed times use a monotonic clock and are shown in whole milliseconds. Per-file time covers parsing, semantic analysis, and checks; total time also includes discovery and reporting up to the final summary.
+Elapsed times use a monotonic clock and are rounded to the nearest millisecond for display with Nim's built-in `Duration` formatting, such as `1 second and 42 milliseconds`. Durations shorter than one millisecond are displayed as `<1 millisecond`. Per-file time covers parsing, semantic analysis, and checks; total time also includes discovery and reporting up to the final summary.
 
-Each file's summary and findings are printed and flushed as soon as checking that file finishes, so completed results remain visible if a later check crashes. Overall totals are printed only when the run finishes. Each file has a summary followed by its findings. Finding lines carry the step label, check name, severity, position, and message. `OK` means no findings remain after suppression and requested line filtering. If enabled semantic checks cannot run because no typed tree is available, the summary says `INCOMPLETE` (or appends `(INCOMPLETE)` to its counts), not `OK`. Analysis warnings still need attention even when a partial tree is available. The final summary after `---` totals all findings and always includes files checked, checks run, checks skipped, and incomplete files, including zero counts. These are the same counters as in the structured report: checks count per-file invocations, not distinct configured checks. Skipped checks include ignores, parse failures, and disabled or unavailable semantic checks; incomplete files are those whose enabled semantic checks lacked a typed tree.
+Each file's summary and findings are printed and flushed as soon as checking that file finishes, so completed results remain visible if a later check crashes. Overall totals are printed only when the run finishes. Each file has a summary followed by its findings. Finding lines carry the step label, check name, severity, position, and message. `OK` means no findings remain after suppression and requested line filtering. If enabled semantic checks cannot run because no typed tree is available, the summary says `INCOMPLETE` (or appends `(INCOMPLETE)` to its counts), not `OK`. Analysis warnings still need attention even when a partial tree is available. Per-file and total finding counts omit zero hints and errors. When neither has findings, the total summary prints `no findings`. The final summary after `---` totals all findings and always includes files checked, checks run, checks skipped, and incomplete files, including zero values for those statistics. These are the same counters as in the structured report: checks count per-file invocations, not distinct configured checks. Skipped checks include ignores, parse failures, and disabled or unavailable semantic checks; incomplete files are those whose enabled semantic checks lacked a typed tree.
 
 ## Structured JSONL reports
 
@@ -38,7 +38,7 @@ Each physical line is a JSON object with `schemaVersion: 1` and an explicit `typ
 
 ```json
 {"type":"finding","schemaVersion":1,"file":"src/foo.nim","step":"Naming","check":"constNames","severity":"error","line":7,"column":3,"message":"Expected prefix k"}
-{"type":"summary","schemaVersion":1,"complete":true,"exitCode":1,"hints":0,"errors":1,"filesChecked":1,"incompleteFiles":0,"checksRun":2,"checksSkipped":0,"elapsedMs":4}
+{"type":"summary","schemaVersion":1,"complete":true,"exitCode":1,"hints":0,"errors":1,"filesChecked":1,"incompleteFiles":0,"checksRun":2,"checksSkipped":0,"elapsedMs":4,"elapsed":"4 milliseconds"}
 ```
 
 Finding records contain `file`, `step`, `check`, `severity` (`hint` or `error`), `line`, `column`, and `message`. Positions are one-based, with unavailable positions represented as 1. File paths are as selected by the runner, relative to the runtime working directory unless an absolute target was used. Messages contain the original text, encoded as JSON strings (including escaped newlines). Findings respect suppression, ignores, and requested line ranges, just like readable output.
@@ -48,6 +48,7 @@ Summary fields:
 - `complete`: whether the runner reached its normal end, including a handled parse failure or no matching sources. This does not imply success or availability of all semantic checks.
 - `exitCode`: the linter exit code.
 - `elapsedMs`: total elapsed run time in whole milliseconds, including time before a handled crash.
+- `elapsed`: the same duration rounded to the nearest millisecond for display in CLI and PR summaries, or `<1 millisecond` when shorter than one millisecond.
 - `hints`, `errors`: finding totals for completed files; their sum is the number of finding records.
 - `filesChecked`: files with completed reports, including parse failures and files without findings. Ignored and outside-sources files are excluded.
 - `incompleteFiles`: completed files whose enabled semantic checks could not run because no typed tree was available.

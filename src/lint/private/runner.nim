@@ -8,11 +8,7 @@
 
 ## The runner: walks sources, parses files, runs steps, assembles reports.
 
-import
-  std/[
-    algorithm, os, strformat, strutils, tables, sequtils, terminal, json, monotimes,
-    times,
-  ]
+import std/[algorithm, os, strutils, tables, sequtils, terminal, json, monotimes, times]
 
 import glob
 
@@ -109,7 +105,15 @@ proc parseFile(path: string): tuple[ast: PNode, source: string] =
   result.source = src
 
 proc renderFinding(finding: ReportedFinding): string =
-  fmt"[{finding.stepLabel}][{finding.checkName}][{finding.severity}][{finding.file}:{finding.finding.line}:{finding.finding.col}] {finding.finding.msg}"
+  "[$1][$2][$3][$4:$5:$6] $7" % [
+    finding.stepLabel,
+    finding.checkName,
+    $finding.severity,
+    finding.file,
+    $finding.finding.line,
+    $finding.finding.col,
+    finding.finding.msg,
+  ]
 
 proc escapeWorkflowCommand(value: string, property = false): string =
   ## Escapes GitHub Actions workflow-command data: percent signs and CR/LF.
@@ -135,7 +139,8 @@ proc renderGithubAnnotation(finding: ReportedFinding): string =
     line = max(1, finding.finding.line)
     col = max(1, finding.finding.col + 1)
 
-  fmt"::{kind} file={file},line={line},col={col},title={escapedTitle}::{message}"
+  "::$1 file=$2,line=$3,col=$4,title=$5::$6" %
+    [kind, file, $line, $col, escapedTitle, message]
 
 proc countHintsAndErrors(report: FileReport): tuple[hints, errors: int] =
   for stepReport in report.stepReports:
@@ -146,11 +151,26 @@ proc countHintsAndErrors(report: FileReport): tuple[hints, errors: int] =
       of Severity.error:
         inc result.errors
 
+proc formatDuration(duration: Duration): string =
+  if duration < initDuration(milliseconds = 1):
+    "<1 millisecond"
+  else:
+    let milliseconds = (duration + initDuration(microseconds = 500)).inMilliseconds
+    $initDuration(milliseconds = milliseconds)
+
 proc renderStatusLabel(text: string, color: bool, foreground: ForegroundColor): string =
   if color:
     ansiForegroundColorCode(foreground) & text & ansiResetCode
   else:
     text
+
+proc renderCounts(hints, errors: int): string =
+  var counts: seq[string]
+  if hints > 0:
+    counts.add("hints: $1" % [$hints])
+  if errors > 0:
+    counts.add("errors: $1" % [$errors])
+  counts.join(", ")
 
 proc renderFileReport(
     report: FileReport, githubAnnotations: bool, color = false
@@ -159,7 +179,7 @@ proc renderFileReport(
     (hints, errors) = report.countHintsAndErrors
     summary =
       if hints + errors > 0:
-        let counts = &"hints: {hints}, errors: {errors}"
+        let counts = renderCounts(hints, errors)
         if report.incomplete:
           counts & " (" & renderStatusLabel("INCOMPLETE", color, fgYellow) & ")"
         else:
@@ -169,9 +189,7 @@ proc renderFileReport(
       else:
         renderStatusLabel("OK", color, fgGreen)
 
-  result.add(
-    report.file & "    " & summary & &" ({report.elapsed.inMilliseconds} ms)\n"
-  )
+  result.add("$1    $2 ($3)\n" % [report.file, summary, formatDuration(report.elapsed)])
 
   for stepReport in report.stepReports:
     for finding in stepReport.findings:
@@ -191,11 +209,21 @@ proc countRunTotals(report: RunReport): tuple[hints, errors, incompleteFiles: in
 
 proc renderTotals(report: RunReport): string =
   let totals = report.countRunTotals
-  result = &"---\nhints: {totals.hints}, errors: {totals.errors}\n"
+  result = "---\n"
+  let counts = renderCounts(totals.hints, totals.errors)
+  if len(counts) > 0:
+    result.add(counts & "\n")
+  else:
+    result.add("no findings\n")
   result.add(
-    &"files checked: {len(report.fileReports)}, checks run: {report.checksRun}, checks skipped: {report.checksSkipped}, incomplete files: {totals.incompleteFiles}\n"
+    "files checked: $1, checks run: $2, checks skipped: $3, incomplete files: $4\n" % [
+      $len(report.fileReports),
+      $report.checksRun,
+      $report.checksSkipped,
+      $totals.incompleteFiles,
+    ]
   )
-  result.add(&"total time: {report.elapsed.inMilliseconds} ms\n")
+  result.add("total time: $1\n" % [formatDuration(report.elapsed)])
 
 proc `$`*(report: RunReport, githubAnnotations = false, color = false): string =
   ## Renders per-file findings and totals, optionally adding GitHub annotations.
@@ -248,6 +276,7 @@ proc writeSummary(reportFile: File, report: RunReport, complete: bool, exitCode:
       "checksRun": report.checksRun,
       "checksSkipped": report.checksSkipped,
       "elapsedMs": report.elapsed.inMilliseconds,
+      "elapsed": formatDuration(report.elapsed),
     }
 
   reportFile.writeLine($record)
@@ -399,7 +428,8 @@ proc run*(
                       if len(diagnostic.file) == 0:
                         ""
                       elif diagnostic.line > 0:
-                        &"{diagnostic.file}:{diagnostic.line}:{diagnostic.col}: "
+                        "$1:$2:$3: " %
+                          [diagnostic.file, $diagnostic.line, $diagnostic.col]
                       else:
                         diagnostic.file & ": "
                     stderr.writeLine("warning: " & location & diagnostic.message)
@@ -422,7 +452,8 @@ proc run*(
               inc report.checksSkipped
               fileReport.incomplete = true
               stderr.writeLine(
-                &"warning: [{step.label}][{check.name}] {file}: semantic check could not run; no typed tree available"
+                "warning: [$1][$2] $3: semantic check could not run; no typed tree available" %
+                  [step.label, check.name, file]
               )
               continue
 
@@ -436,7 +467,7 @@ proc run*(
                 check.run(source, ast)
           except Exception as e:
             stderr.writeLine(
-              &"check error: [{step.label}][{check.name}] {file}: {e.msg}"
+              "check error: [$1][$2] $3: $4" % [step.label, check.name, file, e.msg]
             )
             report.elapsed = getMonoTime() - runStarted
             reportFile.writeSummary(

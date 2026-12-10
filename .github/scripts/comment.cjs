@@ -3,10 +3,8 @@ const path = require('node:path');
 const readline = require('node:readline');
 
 const summaryMarker = '<!-- nim-lint-summary -->';
-const escapeMarkdown = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;').replace(/([\\`*_{}\[\]()#+.!|~-])/g, '\\$1').replace(/@/g, '&#64;');
 
-module.exports = async ({ github, context, core, reportPath, workspace }) => {
+module.exports = async ({ github, context, core, reportPath, workspace, annotations = false, summaryComment = true }) => {
   const pr = context.payload.pull_request;
   if (context.eventName !== 'pull_request' || !pr || !reportPath || !fs.existsSync(reportPath)) return;
 
@@ -24,7 +22,7 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
             !Number.isSafeInteger(record.column) || record.column < 1) throw new Error('Invalid finding');
         findings.push(record);
       } else if (record.type === 'summary') {
-        if (typeof record.complete !== 'boolean' ||
+        if (typeof record.complete !== 'boolean' || typeof record.elapsed !== 'string' ||
             !Number.isInteger(record.exitCode) || record.exitCode < 0 || record.exitCode > 4 ||
             !['hints', 'errors', 'filesChecked', 'incompleteFiles', 'checksRun', 'checksSkipped', 'elapsedMs']
               .every(key => Number.isSafeInteger(record[key]) && record[key] >= 0)) throw new Error('Invalid summary');
@@ -71,17 +69,21 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       .filter(comment => !comment.in_reply_to_id && comment.side === 'RIGHT' && comment.line != null)
       .map(comment => key(comment.path, comment.line, comment.body)));
 
+    let outsideDiff = false;
     for (const finding of findings) {
       const relative = path.isAbsolute(finding.file) ? path.relative(workspace, finding.file) : finding.file;
       const file = path.posix.normalize(relative.replaceAll('\\', '/'));
-      if (!commentable.get(file)?.has(finding.line)) continue;
+      if (!commentable.get(file)?.has(finding.line)) {
+        outsideDiff = true;
+        continue;
+      }
       const badge = finding.severity === 'error'
-        ? '![lint: error](https://img.shields.io/badge/lint-error-red)'
-        : '![lint: hint](https://img.shields.io/badge/lint-hint-blue)';
-      const delimiter = '`'.repeat(Math.max(1, ...[...finding.check.matchAll(/`+/g)].map(match => match[0].length + 1)));
-      const body = `${badge}\n\n### ${escapeMarkdown(finding.step.replace(/[\r\n]+/g, ' '))}\n\n` +
-        `check: ${delimiter} ${finding.check.replace(/[\r\n]+/g, ' ')} ${delimiter}\n\n` +
-        escapeMarkdown(finding.message);
+        ? '![Lint: error](https://img.shields.io/badge/Lint-error-red)'
+        : '![Lint: hint](https://img.shields.io/badge/Lint-hint-blue)';
+      const checkLabel = encodeURIComponent(finding.check.replaceAll('-', '--').replaceAll('_', '__'));
+      const checkAlt = finding.check.replace(/([\\\[\]])/g, '\\$1').replace(/[\r\n]+/g, ' ');
+      const checkBadge = `![check: ${checkAlt}](https://img.shields.io/badge/check-${checkLabel}-white)`;
+      const body = `${badge} ${checkBadge}\n\n${finding.message}`;
       const identity = key(file, finding.line, body);
       if (seen.has(identity)) continue;
       try {
@@ -95,17 +97,25 @@ module.exports = async ({ github, context, core, reportPath, workspace }) => {
       }
     }
 
-    const status = summary.complete ? (summary.exitCode === 0 ? 'run succeeded' : 'run failed') : 'run incomplete';
-    const color = summary.complete ? (summary.exitCode === 0 ? 'green' : 'red') : 'yellow';
-    const badge = `![lint: ${status}](https://img.shields.io/badge/lint-${status.replaceAll(' ', '_')}-${color})`;
-    const body = `${summaryMarker}\n${badge}\n\n` +
-      `### hints: ${summary.hints}, errors: ${summary.errors}\n\n` +
-      `files checked: ${summary.filesChecked}  \n` +
-      `checks run: ${summary.checksRun}  \n` +
-      `checks skipped: ${summary.checksSkipped}  \n` +
-      `incomplete files: ${summary.incompleteFiles}  \n` +
-      `total time: ${summary.elapsedMs} ms` +
-      (summary.complete ? '' : '\n\nthe run stopped early; totals cover completed files only.');
+    if (!summaryComment) return;
+
+    const badges = [];
+    if (summary.hints > 0) badges.push(`![hints: ${summary.hints}](https://img.shields.io/badge/hints-${summary.hints}-blue)`);
+    if (summary.errors > 0) badges.push(`![errors: ${summary.errors}](https://img.shields.io/badge/errors-${summary.errors}-red)`);
+    if (badges.length === 0) badges.push('![Lint: no findings](https://img.shields.io/badge/no_findings-green)');
+    const detailsUrl = annotations
+      ? `${pr.html_url}/files`
+      : `${context.serverUrl || 'https://github.com'}/${repository.owner}/${repository.repo}/actions/runs/${context.runId}`;
+    const body = `${summaryMarker}\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ${badges.join(' ')}\n\n` +
+      '<details>\n\n' +
+      '| statistic | value |\n| --- | --- |\n' +
+      `| files checked | ${summary.filesChecked} |\n` +
+      `| checks run | ${summary.checksRun} |\n` +
+      `| checks skipped | ${summary.checksSkipped} |\n` +
+      `| incomplete files | ${summary.incompleteFiles} |\n` +
+      `| total time | ${summary.elapsed} |\n\n</details>` +
+      (summary.complete ? '' : '\n\nthe run stopped early; totals cover completed files only.') +
+      (outsideDiff ? `\n\nsome findings are outside the PR diff. [${annotations ? 'view files changed' : 'view logs'}](${detailsUrl})` : '');
     const comments = await github.paginate(github.rest.issues.listComments, {
       ...repository, issue_number: pr.number, per_page: 100,
     });
