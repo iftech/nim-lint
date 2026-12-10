@@ -7,7 +7,7 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
-## 1.3.1 (Unreleased)
+## 1.3.1 (December 10, 2026)
 
 - `[+]` GitHub Action: Add `summary-comment` (default `true`) to toggle summary creation and updates independently of inline finding comments; disabling it leaves existing summaries unchanged.
 - `[!]` GitHub Action: Default to linting changed lines with `scope: diff`; use `scope: files` for the previous whole-changed-file behavior, or `scope: all` to check all configured sources. Map PR-head line ranges into the integrated checkout.
