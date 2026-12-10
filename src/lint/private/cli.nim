@@ -1,11 +1,3 @@
-# Copyright 2026 Status Research & Development GmbH
-# Licensed under either of
-#
-#  * Apache License, version 2.0, ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
-#  * MIT license ([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)
-#
-# at your option. This file may not be copied, modified, or distributed except according to those terms.
-
 ## Command-line arguments.
 ##
 ## The executable takes optional positional arguments that narrow the config's
@@ -80,7 +72,7 @@ proc parseRanges(s: string): seq[tuple[first, last: int]] =
   for part in s.split(','):
     let bounds = part.split('-')
 
-    if len(bounds) > 2:
+    if bounds.len > 2:
       return
 
     var first, last: int
