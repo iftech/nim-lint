@@ -54,7 +54,7 @@ suite "Run options":
       check summary["hints"].getInt == 1
       check summary["errors"].getInt == 0
       check summary["checksRun"].getInt == 5
-      check summary["checksSkipped"].getInt == 1
+      check summary["checksSkipped"].getInt == 2
       check summary["elapsedMs"].getInt >= 0
       check "microsecond" notin summary["elapsed"].getStr
       check "nanosecond" notin summary["elapsed"].getStr
@@ -98,7 +98,7 @@ suite "Run options":
     check "::warning" notin validOutput
     check "::error" notin validOutput
     check "---\nno findings\n" &
-      "files checked: 1, checks run: 5, checks skipped: 1, incomplete files: 0\n" in
+      "files checked: 1, checks run: 6, checks skipped: 1, incomplete files: 0\n" in
       validOutput
 
     let (output, exitCode) = runLinter("src/ignores/naming.nim")
@@ -122,6 +122,24 @@ suite "Run options":
     check "Forbidden: PeerId.random(42) " notin output
     check "Forbidden: PeerId.random(-7) " notin output
     check "hints: 2, errors: 7" in output
+
+  test "Globals reports module-scope declarations and ignores routine locals":
+    let (output, exitCode) = runLinter("src/globals.nim")
+    check exitCode == 0
+    check output.count("[globals][hint]") == 9
+    check ":1:4] `counter` is declared at module scope." in output
+    check ":3:2] `first` is declared at module scope." in output
+    check ":3:9] `second` is declared at module scope." in output
+    check ":4:12] `exported` is declared at module scope." in output
+    check ":5:13] `threaded` is declared at module scope." in output
+    check ":6:4] `limit` is declared at module scope." in output
+    check ":7:6] `name` is declared at module scope." in output
+    check ":10:6] `conditional` is declared at module scope." in output
+    check ":12:6] `conditional` is declared at module scope." in output
+    check "`localVar`" notin output
+    check "`localLet`" notin output
+    check "`localConst`" notin output
+    check "`templateVar`" notin output
 
   test "Targets outside configured sources are skipped before parsing":
     let directory = createTempDir("lint-outside-", "")
@@ -206,7 +224,7 @@ suite "Run options":
       "--semantic --verbose src/ignores/all_steps_ignored.nim src/ignores/partial.nim"
     )
     check exitCode == 0
-    check output.count("Skipped step:") == 5
+    check output.count("Skipped step:") == 7
     check "Skipped step: [Check naming] src/ignores/partial.nim (ignored)" in output
     check "Skipped step: [Check string representations] src/ignores/partial.nim (ignored)" in
       output
@@ -314,7 +332,7 @@ static:
     check "[customDollar][error]" in output
     check "src/stringify.nim    errors: 1 (" in output
     check "---\nerrors: 1\n" &
-      "files checked: 1, checks run: 6, checks skipped: 0, incomplete files: 0\n" in
+      "files checked: 1, checks run: 7, checks skipped: 0, incomplete files: 0\n" in
       output
     check "type `Account` has no custom `$` overload" in output
     check "type `AccountId` has no custom `$` overload" notin output

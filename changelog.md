@@ -7,6 +7,10 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
+## Unreleased
+
+- `[+]` Stock checks: Add `globals` check that reports module-scope declarations, configurable through `forbidden` to forbid `vars`, `lets`, `consts`, or any combination. Defaults to `{vars}`.
+
 ## 1.3.1 (December 10, 2026)
 
 - `[+]` GitHub Action: Add `summary-comment` (default `true`) to toggle summary creation and updates independently of inline finding comments; disabling it leaves existing summaries unchanged.
