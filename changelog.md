@@ -7,7 +7,7 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
-## Unreleased
+## 1.3.2 (December 11, 2026)
 
 - `[+]` Add `initCheck` constructors for ordinary and semantic checks. Deprecate the empty `Linter` type and `addCheck` while retaining compatible adapters.
 - `[+]` Stock checks: Add `globals` check that reports module-scope declarations, configurable through `forbidden` to forbid `vars`, `lets`, `consts`, or any combination. Defaults to `{vars}`.
