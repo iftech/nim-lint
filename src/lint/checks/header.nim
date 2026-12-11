@@ -22,5 +22,5 @@ func runHeader*(source: string, ast: PNode, settings: HeaderSettings): seq[Findi
   if not source.replace("\r\n", "\n").startsWith(settings.header.replace("\r\n", "\n")):
     return @[Finding(line: 1, col: 0, msg: settings.findingMsg)]
 
-let header* = Linter().addCheck(runHeader)
+let header* = initCheck(runHeader)
   ## Check that a file starts with the given header.

@@ -86,5 +86,5 @@ proc runGlobals*(source: string, ast: PNode, settings: GlobalsSettings): seq[Fin
   visit(ast)
   findings
 
-let globals* = Linter().addCheck(runGlobals)
+let globals* = initCheck(runGlobals)
   ## Check that a file declares no module-scope variables, lets, or consts.

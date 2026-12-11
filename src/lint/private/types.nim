@@ -33,7 +33,8 @@ type
     run*: proc(source: string, ast: PNode, typed: PNode, settings: S): seq[Finding]
     defaults*: S
 
-  Linter* = object ## A group of checks. A linter module exports one `Linter` value.
+  Linter* {.deprecated: "Construct checks with initCheck instead.".} = object
+    ## Compatibility placeholder; checks are grouped by their Nim modules.
 
   StepSetting* = object
     ## Runtime form of one `check` or `semCheck` entry, with its settings,
@@ -56,8 +57,7 @@ type
     ignoredPatterns*: seq[string]
     steps*: seq[Step]
 
-proc addCheck*[S](
-    linter: Linter,
+proc initCheck*[S](
     run: proc(source: string, ast: PNode, settings: S): seq[Finding],
     defaults: S = default(S),
 ): Check[S] =
@@ -69,17 +69,32 @@ proc addCheck*[S](
 
   Check[S](run: run, defaults: defaults)
 
+proc initCheck*[S](
+    run: proc(source: string, ast: PNode, typed: PNode, settings: S): seq[Finding],
+    defaults: S = default(S),
+): SemCheck[S] =
+  ## Constructs a semantic check with its default settings.
+  SemCheck[S](run: run, defaults: defaults)
+
+{.push warning[Deprecated]: off.}
+proc addCheck*[S](
+    linter: Linter,
+    run: proc(source: string, ast: PNode, settings: S): seq[Finding],
+    defaults: S = default(S),
+): Check[S] {.deprecated: "Use initCheck(run, defaults) instead.".} =
+  ## Compatibility adapter for ordinary checks.
+  initCheck(run, defaults)
+
 proc addCheck*[S](
     linter: Linter,
     run: proc(ast: PNode, settings: S): seq[Finding],
     defaults: S = default(S),
 ): Check[S] {.
     deprecated:
-      "Use addCheck with proc(source: string, ast: PNode, settings: S) to receive the original source text."
+      "Use initCheck with proc(source: string, ast: PNode, settings: S) to receive the original source text."
 .} =
   ## Adapts a legacy AST-only callback; new checks also receive source text.
-  addCheck(
-    linter,
+  initCheck(
     proc(source: string, ast: PNode, settings: S): seq[Finding] =
       run(ast, settings),
     defaults,
@@ -89,9 +104,11 @@ proc addCheck*[S](
     linter: Linter,
     run: proc(source: string, ast: PNode, typed: PNode, settings: S): seq[Finding],
     defaults: S = default(S),
-): SemCheck[S] =
-  ## Declares a semantic check, with the same settings rules as an ordinary check.
-  SemCheck[S](run: run, defaults: defaults)
+): SemCheck[S] {.deprecated: "Use initCheck(run, defaults) instead.".} =
+  ## Compatibility adapter for semantic checks.
+  initCheck(run, defaults)
+
+{.pop.}
 
 proc toFinding*(node: PNode, msg: string): Finding =
   ## Builds a finding located at a node.

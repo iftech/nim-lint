@@ -49,5 +49,5 @@ func runPatterns*(
             )
           )
 
-let patterns* = Linter().addCheck(runPatterns)
+let patterns* = initCheck(runPatterns)
   ## Check that a file doesn't contain forbidden regex patterns.
