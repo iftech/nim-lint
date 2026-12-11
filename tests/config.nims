@@ -1,2 +1,2 @@
 --"path":
-  "$projectDir/../src"
+  "../src"
