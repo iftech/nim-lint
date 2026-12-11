@@ -22,19 +22,22 @@ proc `$`(x: Safe): string = "safe"
         severity = error
   block resolved_symbols:
     let outcome = evaluate(config, semantic = true)
-    doAssert outcome.complete and outcome.exitMode == ExitMode.emErrorsFound
+    doAssert outcome.complete and outcome.exitMode == ExitMode.emErrorsFound,
+      $outcome
     let findings = outcome.report.fileReports[0].stepReports[0].findings
-    doAssert findings.len == 1 and findings[0].finding.line == 4
-    doAssert outcome.events.allIt(it.kind != RunEventKind.diagnostic)
+    doAssert findings.len == 1 and findings[0].finding.line == 4, $outcome
+    doAssert outcome.events.allIt(it.kind != RunEventKind.diagnostic), $outcome.events
   block partial_tree_and_later_files:
     writeFile("input.nim", "type Missing = object\nlet invalid: int = \"wrong\"\n")
     writeFile("later.nim", "type Later = object\n")
     var both = config
     both.sources.add("later.nim")
     let outcome = evaluate(both, semantic = true)
-    doAssert outcome.report.fileReports.len == 2
-    doAssert outcome.report.fileReports.allIt(it.stepReports[0].findings.len == 1)
-    doAssert outcome.events.anyIt(it.kind == RunEventKind.diagnostic and it.line == 2)
+    doAssert outcome.report.fileReports.len == 2, $outcome
+    doAssert outcome.report.fileReports.allIt(it.stepReports[0].findings.len == 1),
+      $outcome
+    doAssert outcome.events.anyIt(it.kind == RunEventKind.diagnostic and it.line == 2),
+      $outcome.events
 finally:
   setCurrentDir(previous)
   removeDir(directory)
