@@ -13,5 +13,5 @@
 
 - References
   - [Changelog](./changelog.md)
-  - [Stock Checks](/api/lint/checks.html)
-  - [API Index](/api/theindex.html)
+  - [Stock Checks](api/lint/checks.html)
+  - [API Index](api/theindex.html)
