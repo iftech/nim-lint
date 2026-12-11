@@ -24,6 +24,8 @@ runLint:
         forbidden = ["&\"", "\\bfmt\""]
         findingMsg =
           "Do not use `&` or `fmt` from `strformat`. Use `%` from `strutils` instead."
+    check globals:
+      severity = error
 
   step "License header":
     ignoredPatterns = ["./tools/**/", "linter.nim"]
