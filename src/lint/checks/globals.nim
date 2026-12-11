@@ -20,7 +20,11 @@ type
 
   GlobalsSettings* = object ## Settings for the `globals` check.
     forbidden*: set[ForbiddenCategory] = {vars}
-    findingMsg* = "`$forbiddenDeclaration` is declared at module scope."
+    findingMsg* = "`$forbiddenDeclaration` is declared at module scope. " &
+      "Avoid global variables as they introduce implicit dependencies that are not " &
+      "visible in function signatures, complicate testing, reduce readability, " &
+      "increase code complexity, and hinder reusability by coupling functions to " &
+      "external state."
 
 func declaredName(node: PNode): string =
   ## The identifier a declaration binds, unwrapping export and pragma markers.

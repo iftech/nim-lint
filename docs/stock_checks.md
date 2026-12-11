@@ -97,7 +97,7 @@ This is an ordinary `check`, not a `semCheck`, so it does not require `--semanti
 | Setting      | Type                       | Default                                        | Description                                                                                       |
 | ------------ | -------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `forbidden`  | `set[ForbiddenCategory]`   | `{vars}`                                       | Which kinds of module-scope declarations to report.                                               |
-| `findingMsg` | `string`                   | `$forbiddenDeclaration` is declared at module scope. | Message template. `$forbiddenDeclaration` is replaced with the declared name. |
+| `findingMsg` | `string`                   | `$forbiddenDeclaration` is declared at module scope. Avoid global variables as they introduce implicit dependencies that are not visible in function signatures, complicate testing, reduce readability, increase code complexity, and hinder reusability by coupling functions to external state. | Message template. `$forbiddenDeclaration` is replaced with the declared name. |
 
 `ForbiddenCategory` has three values: `vars`, `lets`, and `consts`. Combine them freely: `{vars, lets}` forbids mutable and immutable module-scope values but permits constants, and `{}` disables the check.
 

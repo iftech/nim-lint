@@ -27,6 +27,16 @@ block local_scopes:
       routine & " example() =\n  var x = 1\n  let y = 2\n  const z = 3",
       GlobalsSettings(forbidden: {vars, lets, consts})).len == 0
 
+block default_message:
+  let found = findings(globals.globals, "var counter = 0")
+  doAssert found.len == 1
+  doAssert found[0].msg ==
+    "`counter` is declared at module scope. " &
+    "Avoid global variables as they introduce implicit dependencies that are not " &
+    "visible in function signatures, complicate testing, reduce readability, " &
+    "increase code complexity, and hinder reusability by coupling functions to " &
+    "external state."
+
 block custom_message:
   let found = findings(globals.globals, "var x = 1",
     GlobalsSettings(findingMsg: "forbidden: $forbiddenDeclaration"))
