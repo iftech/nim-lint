@@ -85,7 +85,7 @@
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check naming&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span>
       <span class="StringLit">&quot;./src/skip/skipped2.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span>
-      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span>
+      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/globals.nim&quot;</span><span class="Punctuation">,</span>
     <span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">varNames</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
@@ -101,7 +101,7 @@
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">todoComments</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
-<span class="Comment">#ANCHOR: headerCheck</span>
+    <span class="Comment">#ANCHOR: headerCheck</span>
     <span class="Identifier">check</span> <span class="Identifier">header</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
       <span class="Identifier">settings</span><span class="Punctuation">:</span>
@@ -109,8 +109,8 @@
 # SPDX-License-Identifier: MIT
 &quot;&quot;&quot;</span>
         <span class="Identifier">findingMsg</span> <span class="Operator">=</span> <span class="StringLit">&quot;missing or incorrect license header&quot;</span>
-<span class="Comment">#ANCHOR_END: headerCheck</span>
-<span class="Comment">#ANCHOR: patternsCheck</span>
+    <span class="Comment">#ANCHOR_END: headerCheck</span>
+    <span class="Comment">#ANCHOR: patternsCheck</span>
     <span class="Identifier">check</span> <span class="Identifier">patterns</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
       <span class="Identifier">settings</span><span class="Punctuation">:</span>
@@ -118,8 +118,16 @@
           <span class="Punctuation">[</span><span class="RawData">r&quot;\bPeerId\.random\([^)]*\)&quot;</span><span class="Punctuation">,</span> <span class="RawData">r&quot;\.withTimeout\(\d+\.\w+\)&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;regex fixture&quot;</span><span class="Punctuation">]</span>
         <span class="Identifier">allowed</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="RawData">r&quot;PeerId\.random\(\s*(?:-?\d+)?\s*\)&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;PeerId&quot;</span><span class="Punctuation">]</span>
         <span class="Identifier">findingMsg</span> <span class="Operator">=</span> <span class="StringLit">&quot;Forbidden: $forbiddenMatch (pattern: $forbiddenPattern)&quot;</span>
-<span class="Comment">#ANCHOR_END: patternsCheck</span>
-
+  <span class="Comment">#ANCHOR_END: patternsCheck</span>
+  <span class="Identifier">step</span> <span class="StringLit">&quot;Check globals&quot;</span><span class="Punctuation">:</span>
+    <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
+      <span class="Punctuation">[</span><span class="StringLit">&quot;./src/main.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/patterns.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/*&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/skip*/*&quot;</span><span class="Punctuation">]</span>
+    <span class="Comment">#ANCHOR: globalsCheck</span>
+    <span class="Identifier">check</span> <span class="Identifier">globals</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">forbidden</span> <span class="Operator">=</span> <span class="Punctuation">{</span><span class="Identifier">vars</span><span class="Punctuation">,</span> <span class="Identifier">lets</span><span class="Punctuation">,</span> <span class="Identifier">consts</span><span class="Punctuation">}</span>
+  <span class="Comment">#ANCHOR_END: globalsCheck</span>
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check string representations&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
       <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
@@ -148,7 +156,7 @@ Patterns are always written in UNIX form, with <tt class="docutils literal"><spa
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check naming&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span>
       <span class="StringLit">&quot;./src/skip/skipped2.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span>
-      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span>
+      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/globals.nim&quot;</span><span class="Punctuation">,</span>
     <span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">varNames</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
@@ -187,7 +195,7 @@ Patterns are always written in UNIX form, with <tt class="docutils literal"><spa
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-10 14:37:41 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 07:21:29 UTC</small>
       </div>
     </div>
   </div>
