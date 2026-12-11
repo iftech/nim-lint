@@ -1,6 +1,8 @@
 {.define: lintDebugSemantic.}
 
 import std/[assertions, os, tempfiles, sequtils]
+when defined(windows):
+  import std/osproc
 import lint
 import lint/evaluation
 import linters/stringifylinter
@@ -12,6 +14,16 @@ proc evaluateSemantic(config: Config): RunResult =
       stderr.writeLine($event)
       stderr.flushFile()
   )
+
+when defined(windows):
+  if paramCount() == 0:
+    # Nim's `-r` reports only failure, hiding native Windows exception codes.
+    let child = execCmdEx(quoteShell(getAppFilename()) & " --child")
+    stdout.write(child.output)
+    stdout.flushFile()
+    doAssert child.exitCode == 0,
+      "semantic subprocess exit code: " & $child.exitCode
+    quit(0)
 
 let directory = createTempDir("lint-semantic-", "")
 let previous = getCurrentDir()
