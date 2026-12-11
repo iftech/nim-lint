@@ -1,19 +1,9 @@
-{.define: lintDebugSemantic.}
-
 import std/[assertions, os, tempfiles, sequtils]
 when defined(windows):
   import std/osproc
 import lint
 import lint/evaluation
 import linters/stringifylinter
-
-proc evaluateSemantic(config: Config): RunResult =
-  # The embedded compiler can terminate the process before assertions run.
-  evaluate(config, semantic = true, onEvent = proc(event: RunEvent) {.gcsafe.} =
-    if event.kind in {RunEventKind.analyzing, RunEventKind.diagnostic}:
-      stderr.writeLine($event)
-      stderr.flushFile()
-  )
 
 when defined(windows):
   if paramCount() == 0:
@@ -43,7 +33,7 @@ proc `$`(x: Safe): string = "safe"
       semCheck customDollar:
         severity = error
   block resolved_symbols:
-    let outcome = evaluateSemantic(config)
+    let outcome = evaluate(config, semantic = true)
     doAssert outcome.complete and outcome.exitMode == ExitMode.emErrorsFound,
       $outcome
     let findings = outcome.report.fileReports[0].stepReports[0].findings
@@ -54,7 +44,7 @@ proc `$`(x: Safe): string = "safe"
     writeFile("later.nim", "type Later = object\n")
     var both = config
     both.sources.add("later.nim")
-    let outcome = evaluateSemantic(both)
+    let outcome = evaluate(both, semantic = true)
     doAssert outcome.report.fileReports.len == 2, $outcome
     doAssert outcome.report.fileReports.allIt(it.stepReports[0].findings.len == 1),
       $outcome

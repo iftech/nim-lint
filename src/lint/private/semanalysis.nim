@@ -13,16 +13,18 @@ import std/[json, os, osproc]
 # Compile the stdlib VM callbacks used by configuration scripts and macros.
 {.define: nimcore.}
 
+# Recursive compiler analysis can exhaust the default Windows executable stack.
+when defined(windows):
+  when defined(vcc) or defined(clangcl):
+    {.passL: "/STACK:16777216".}
+  else:
+    {.passL: "-Wl,--stack,16777216".}
+
 import
   compiler/[
     ast, commands, condsyms, extccomp, idents, lineinfos, modulegraphs, msgs, nimconf,
     options, pathutils, pipelines,
   ]
-
-template traceSemantic(message: string) =
-  when defined(lintDebugSemantic):
-    stderr.writeLine("[semantic] " & message)
-    stderr.flushFile()
 
 type
   SemDiagnostic* = object
@@ -70,7 +72,6 @@ proc analyzeFile*(
     )
     return SemResult(diagnostics: diagnostics)
 
-  traceSemantic("initializing compiler context for " & absolutePath(path))
   let
     conf = newConfigRef()
     cache = newIdentCache()
@@ -84,7 +85,7 @@ proc analyzeFile*(
   conf.setErrorMaxHighMaybe()
   conf.hintProcessingDots = false
   conf.writelnHook = proc(output: string) {.gcsafe.} =
-    traceSemantic(output)
+    discard
 
   conf.structuredErrorHook = proc(
       config: ConfigRef, info: TLineInfo, message: string, severity: lineinfos.Severity
@@ -106,11 +107,9 @@ proc analyzeFile*(
   try:
     # Ask Nim itself: deriving its prefix from this executable breaks `$nim`,
     # while deriving it from a PATH entry assumes an installation layout.
-    traceSemantic("locating Nim installation")
     let nimExecutable = findExe("nim")
     if len(nimExecutable) == 0:
       raise newException(IOError, "cannot find nim on PATH")
-    traceSemantic("querying " & nimExecutable)
     let (output, exitCode) = execCmdEx(
       quoteShell(nimExecutable) & " dump --dump.format:json --hints:off" &
         " --skipCfg --skipUserCfg --skipParentCfg --skipProjCfg ."
@@ -121,10 +120,7 @@ proc analyzeFile*(
     conf.prefixDir = AbsoluteDir(installation["prefixdir"].getStr())
     conf.libpath = AbsoluteDir(installation["libpath"].getStr())
 
-    traceSemantic("loading configuration; prefix=" & $conf.prefixDir &
-      "; lib=" & $conf.libpath)
     loadConfigs(DefaultConfig, cache, conf, graph.idgen)
-    traceSemantic("configuration loaded")
     if conf.backend == backendJs:
       recordDiagnostic(
         SemDiagnostic(
@@ -156,9 +152,7 @@ proc analyzeFile*(
       conf.setCmd(cmdIdeTools)
 
     setPipeLinePass(graph, SemPass)
-    traceSemantic("compiling semantic pipeline")
     compilePipelineProject(graph)
-    traceSemantic("semantic pipeline completed")
   except Exception as error:
     recordDiagnostic(
       SemDiagnostic(

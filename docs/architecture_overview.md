@@ -115,6 +115,8 @@ When the flag is present, semantic analysis is needed only for files with applic
 .. warning::
   Semantic mode can be substantially more expensive than a run with only ordinary checks. It also evaluates compiler configuration scripts, macros, and compile-time code. It is not a passive or sandboxed inspection of source files.
 
+On Windows, Lint links executables with a 16 MiB main-thread stack reserve for recursive compiler analysis. Applications calling `evaluate` from a worker thread must provide enough stack for that thread separately.
+
 ## Compiler configuration
 
 Lint delegates compiler configuration discovery and evaluation to the Nim compiler. It does not reproduce Nim's configuration search rules. Applicable system, user, parent-directory, project, and file-specific configuration is resolved by the compiler, including NimScript configuration that computes paths or defines dynamically.

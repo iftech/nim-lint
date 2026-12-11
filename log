@@ -1,0 +1,1053 @@
+Run nim --version
+Nim Compiler Version 2.4.3 [Windows: amd64]
+Compiled at 2026-12-11
+Copyright (c) 2006-2026 by Andreas Rumpf
+git hash: 6e28b6d0ab0922230b54598170b90de983f1ceb0
+active boot switches: -d:release
+nimble v0.24.1 compiled at 2026-12-11 12:08:56
+git hash: a399f502dec7ffcd905c1cf54b13274ad990bada
+clang version 23.1.4 (https://github.com/llvm/llvm-project.git 7a941dfb2877a0b8cf30323fefa85ad019e0b0f5)
+Target: x86_64-w64-windows-gnu
+Thread model: posix
+InstalledDir: D:/a/nim-lint/nim-lint/external/mingw-amd64/bin
+Configuration file: D:/a/nim-lint/nim-lint/external/mingw-amd64/bin/x86_64-w64-windows-gnu.cfg
+clang version 23.1.4 (https://github.com/llvm/llvm-project.git 7a941dfb2877a0b8cf30323fefa85ad019e0b0f5)
+Target: x86_64-w64-windows-gnu
+Thread model: posix
+InstalledDir: D:/a/nim-lint/nim-lint/external/mingw-amd64/bin
+Configuration file: D:/a/nim-lint/nim-lint/external/mingw-amd64/bin/x86_64-w64-windows-gnu.cfg
+    Prompt: No local packages.json found, download it from internet? -> [forced yes]
+Downloading Official package list
+    Success Package list downloaded.
+   Fetching https://github.com/haltcase/glob (>= 0.11.3) using git
+   Fetching https://github.com/nitely/nim-regex (>= 0.21.0) using git
+   Fetching https://github.com/nitely/nim-unicodedb (>= 0.13.2) using git
+   Fetching https://github.com/nitely/nim-unicodeplus (>= 0.5.0) using git
+   Fetching https://github.com/nitely/nim-segmentation (>= 0.1) using git
+   Fetching https://github.com/nitely/nim-graphemes (>= 0.12) using git
+      Info: using D:\a\nim-lint\nim-lint\nim\bin\nim.exe for compilation
+Downloading https://github.com/nitely/nim-unicodedb (0.14.1) using git
+Downloading https://github.com/nitely/nim-regex (0.27.0) using git
+      Info: Package cache path C:\Users\runneradmin\.nimble\pkgcache
+     Info:  Nimble data file "C:\Users\runneradmin\.nimble\nimbledata2.json" has been loaded.
+    Reading official package list
+      Info: using D:\a\nim-lint\nim-lint\nim\bin\nim.exe for compilation
+     Info:  Dependency on nim@>= 1.6.20 already satisfied
+     Info:  Dependency on nim@>= 1.6.0 already satisfied
+     Info:  Dependency on unicodedb@>= 0.13.2 already satisfied
+     Info:  Dependency on nim@>= 1.0.0 already satisfied
+     Info:  Dependency on regex@>= 0.20.0 already satisfied
+     Info:  Dependency on nim@>= 2.2.0 already satisfied
+     Info:  Dependency on glob@>= 0.11.3 already satisfied
+     Info:  Dependency on regex@>= 0.21.0 already satisfied
+     Info:  Dependency on nim@2.4.3 already satisfied
+  Compiling D:\a\nim-lint\nim-lint\tests\tconfig (from package lint) using c backend
+  Executing D:\a\nim-lint\nim-lint\nim\bin\nim.exe c --noNimblePath -d:NimblePkgVersion=1.3.1 --path:C:\Users\runneradmin\.nimble\pkgs2\unicodedb-0.14.1-a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330 --path:D:\a\nim-lint\nim-lint\src --path:C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77 --path:C:\Users\runneradmin\.nimble\pkgs2\regex-0.27.0-30f7499a12c2a25a58591a4ace638afc843b37e0 -r --path:. D:\a\nim-lint\nim-lint\tests\tconfig 
+ Nim Output Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\nim.cfg' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\tests\config.nims' [Conf]
+        ... .................................................................................................................................................................................................................................................................................................................................................................................................................
+        ... D:\a\nim-lint\nim-lint\src\lint\evaluation.nim(101, 23) template/generic instantiation of `walkGlob` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(591, 31) template/generic instantiation of `walkGlobKinds` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(524, 31) Warning: use contains(string, Regex2) instead; contains is deprecated [Deprecated]
+        ... .....
+        ... Hint: codegen mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 261114 lines; 7.867s; 511.656MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\tconfig; out: C:\Users\runneradmin\nimcache\tconfig_d [SuccessX]
+        ... CC: system/exceptions.nim
+        ... CC: std/private/digitsutils.nim
+        ... CC: std/assertions.nim
+        ... CC: std/private/dragonbox.nim
+        ... CC: std/formatfloat.nim
+        ... CC: system/dollars.nim
+        ... CC: std/widestrs.nim
+        ... CC: std/exitprocs.nim
+        ... CC: std/syncio.nim
+        ... CC: system.nim
+        ... CC: parseutils.nim
+        ... CC: math.nim
+        ... CC: algorithm.nim
+        ... CC: unicode.nim
+        ... CC: strutils.nim
+        ... CC: std/private/ntpath.nim
+        ... CC: pathnorm.nim
+        ... CC: dynlib.nim
+        ... CC: winlean.nim
+        ... CC: std/oserrors.nim
+        ... CC: times.nim
+        ... CC: std/private/oscommon.nim
+        ... CC: std/private/ospaths2.nim
+        ... CC: std/private/osfiles.nim
+        ... CC: std/envvars.nim
+        ... CC: std/private/osappdirs.nim
+        ... CC: std/cmdline.nim
+        ... CC: os.nim
+        ... CC: compiler/pathutils.nim
+        ... CC: hashes.nim
+        ... CC: tables.nim
+        ... CC: compiler/lineinfos.nim
+        ... CC: compiler/platform.nim
+        ... CC: compiler/pathcache.nim
+        ... CC: strtabs.nim
+        ... CC: sets.nim
+        ... CC: terminal.nim
+        ... CC: compiler/options.nim
+        ... CC: compiler/idents.nim
+        ... CC: compiler/nodekinds.nim
+        ... CC: compiler/itemids.nim
+        ... CC: compiler/astdef.nim
+        ... CC: compiler/msgs.nim
+        ... CC: dist/nimony/src/lib/bitabs.nim
+        ... CC: dist/nimony/src/lib/lineinfos.nim
+        ... CC: dist/nimony/src/lib/nifcore.nim
+        ... CC: dist/nimony/src/models/tags.nim
+        ... CC: memfiles.nim
+        ... CC: dist/nimony/src/lib/vfs.nim
+        ... CC: dist/nimony/src/lib/nifpools.nim
+        ... CC: compiler/nifstreams.nim
+        ... CC: dist/nimony/src/lib/nifindexes.nim
+        ... CC: std/varints.nim
+        ... CC: dist/nimony/src/lib/bif.nim
+        ... CC: compiler/icbif.nim
+        ... CC: dist/nimony/src/lib/tinyhashes.nim
+        ... CC: compiler/icmodnames.nim
+        ... CC: compiler/ic/enum2nif.nim
+        ... CC: compiler/typekeys.nim
+        ... CC: compiler/icnifcore.nim
+        ... CC: compiler/ast2nif.nim
+        ... CC: compiler/ast.nim
+        ... CC: lint/private/types.nim
+        ... CC: unicodedb/properties_data.nim
+        ... CC: unicodedb/properties.nim
+        ... CC: regex/common.nim
+        ... CC: regex/types.nim
+        ... CC: regex/exptype.nim
+        ... CC: regex/scanner.nim
+        ... CC: regex/parser.nim
+        ... CC: unicodedb/casing_data.nim
+        ... CC: unicodedb/casing.nim
+        ... CC: regex/exptransformation.nim
+        ... CC: unicodedb/types_data.nim
+        ... CC: unicodedb/types.nim
+        ... CC: regex/nodematch.nim
+        ... CC: deques.nim
+        ... CC: regex/nfa.nim
+        ... CC: regex/litopt.nim
+        ... CC: regex/nfatype.nim
+        ... CC: regex/compiler.nim
+        ... CC: regex/nfamatch2.nim
+        ... CC: regex/nfafindall2.nim
+        ... CC: regex.nim
+        ... CC: compiler/rodutils.nim
+        ... CC: compiler/astyaml.nim
+        ... CC: compiler/astalgo.nim
+        ... CC: compiler/ic/sharedcounters.nim
+        ... CC: lint/evaluation.nim
+        ... CC: lint/checks/header.nim
+        ... CC: lint/checks/patterns.nim
+        ... CC: lint/checks/globals.nim
+        ... CC: tconfig.nim
+        ... Hint:  [Link]
+        ... Hint: mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 32427 lines; 10.666s; 37.734MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\tconfig; out: D:\a\nim-lint\nim-lint\tests\tconfig.exe [SuccessX]
+        ... Hint: D:\a\nim-lint\nim-lint\tests\tconfig.exe [Exec]
+   Success: Execution finished
+  Compiling D:\a\nim-lint\nim-lint\tests\texitcodes (from package lint) using c backend
+  Executing D:\a\nim-lint\nim-lint\nim\bin\nim.exe c --noNimblePath -d:NimblePkgVersion=1.3.1 --path:C:\Users\runneradmin\.nimble\pkgs2\unicodedb-0.14.1-a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330 --path:D:\a\nim-lint\nim-lint\src --path:C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77 --path:C:\Users\runneradmin\.nimble\pkgs2\regex-0.27.0-30f7499a12c2a25a58591a4ace638afc843b37e0 -r --path:. D:\a\nim-lint\nim-lint\tests\texitcodes 
+ Nim Output Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\nim.cfg' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\tests\config.nims' [Conf]
+        ... .................................................................................................................................................
+        ... Hint: codegen mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 88738 lines; 0.855s; 111.816MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\texitcodes; out: C:\Users\runneradmin\nimcache\texitcodes_d [SuccessX]
+        ... CC: system/exceptions.nim
+        ... CC: std/private/digitsutils.nim
+        ... CC: std/assertions.nim
+        ... CC: system/dollars.nim
+        ... CC: std/widestrs.nim
+        ... CC: std/exitprocs.nim
+        ... CC: std/syncio.nim
+        ... CC: system.nim
+        ... CC: parseutils.nim
+        ... CC: math.nim
+        ... CC: algorithm.nim
+        ... CC: unicode.nim
+        ... CC: strutils.nim
+        ... CC: std/private/ntpath.nim
+        ... CC: pathnorm.nim
+        ... CC: dynlib.nim
+        ... CC: winlean.nim
+        ... CC: std/oserrors.nim
+        ... CC: times.nim
+        ... CC: std/private/oscommon.nim
+        ... CC: std/private/ospaths2.nim
+        ... CC: std/private/osfiles.nim
+        ... CC: std/private/osdirs.nim
+        ... CC: std/private/osappdirs.nim
+        ... CC: std/cmdline.nim
+        ... CC: os.nim
+        ... CC: hashes.nim
+        ... CC: streams.nim
+        ... CC: osproc.nim
+        ... CC: std/sysrand.nim
+        ... CC: random.nim
+        ... CC: std/tempfiles.nim
+        ... CC: tables.nim
+        ... CC: lexbase.nim
+        ... CC: parsejson.nim
+        ... CC: json.nim
+        ... CC: texitcodes.nim
+        ... Hint:  [Link]
+        ... Hint: mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 32427 lines; 2.403s; 37.734MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\texitcodes; out: D:\a\nim-lint\nim-lint\tests\texitcodes.exe [SuccessX]
+        ... Hint: D:\a\nim-lint\nim-lint\tests\texitcodes.exe [Exec]
+   Success: Execution finished
+  Compiling D:\a\nim-lint\nim-lint\tests\tglobals (from package lint) using c backend
+  Executing D:\a\nim-lint\nim-lint\nim\bin\nim.exe c --noNimblePath -d:NimblePkgVersion=1.3.1 --path:C:\Users\runneradmin\.nimble\pkgs2\unicodedb-0.14.1-a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330 --path:D:\a\nim-lint\nim-lint\src --path:C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77 --path:C:\Users\runneradmin\.nimble\pkgs2\regex-0.27.0-30f7499a12c2a25a58591a4ace638afc843b37e0 -r --path:. D:\a\nim-lint\nim-lint\tests\tglobals 
+ Nim Output Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\nim.cfg' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\tests\config.nims' [Conf]
+        ... ..................................................................................................................................................................................................................................................................................................................................................................................................................
+        ... D:\a\nim-lint\nim-lint\src\lint\evaluation.nim(101, 23) template/generic instantiation of `walkGlob` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(591, 31) template/generic instantiation of `walkGlobKinds` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(524, 31) Warning: use contains(string, Regex2) instead; contains is deprecated [Deprecated]
+        ... .
+        ... Hint: codegen mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 260938 lines; 8.185s; 511.688MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\tglobals; out: C:\Users\runneradmin\nimcache\tglobals_d [SuccessX]
+        ... CC: system/exceptions.nim
+        ... CC: std/private/digitsutils.nim
+        ... CC: std/assertions.nim
+        ... CC: std/private/dragonbox.nim
+        ... CC: std/formatfloat.nim
+        ... CC: system/dollars.nim
+        ... CC: std/widestrs.nim
+        ... CC: std/exitprocs.nim
+        ... CC: std/syncio.nim
+        ... CC: system.nim
+        ... CC: parseutils.nim
+        ... CC: math.nim
+        ... CC: algorithm.nim
+        ... CC: strutils.nim
+        ... CC: std/private/ntpath.nim
+        ... CC: pathnorm.nim
+        ... CC: dynlib.nim
+        ... CC: winlean.nim
+        ... CC: std/oserrors.nim
+        ... CC: times.nim
+        ... CC: std/private/oscommon.nim
+        ... CC: std/private/ospaths2.nim
+        ... CC: std/private/osfiles.nim
+        ... CC: std/envvars.nim
+        ... CC: std/private/osappdirs.nim
+        ... CC: std/cmdline.nim
+        ... CC: os.nim
+        ... CC: compiler/pathutils.nim
+        ... CC: hashes.nim
+        ... CC: tables.nim
+        ... CC: compiler/lineinfos.nim
+        ... CC: compiler/platform.nim
+        ... CC: compiler/pathcache.nim
+        ... CC: strtabs.nim
+        ... CC: sets.nim
+        ... CC: terminal.nim
+        ... CC: compiler/options.nim
+        ... CC: compiler/wordrecg.nim
+        ... CC: compiler/idents.nim
+        ... CC: compiler/nodekinds.nim
+        ... CC: compiler/itemids.nim
+        ... CC: compiler/astdef.nim
+        ... CC: compiler/msgs.nim
+        ... CC: dist/nimony/src/lib/bitabs.nim
+        ... CC: dist/nimony/src/lib/lineinfos.nim
+        ... CC: dist/nimony/src/lib/nifcore.nim
+        ... CC: dist/nimony/src/models/tags.nim
+        ... CC: memfiles.nim
+        ... CC: dist/nimony/src/lib/vfs.nim
+        ... CC: dist/nimony/src/lib/nifpools.nim
+        ... CC: compiler/nifstreams.nim
+        ... CC: dist/nimony/src/lib/nifindexes.nim
+        ... CC: std/varints.nim
+        ... CC: dist/nimony/src/lib/bif.nim
+        ... CC: compiler/icbif.nim
+        ... CC: dist/nimony/src/lib/tinyhashes.nim
+        ... CC: compiler/icmodnames.nim
+        ... CC: compiler/ic/enum2nif.nim
+        ... CC: compiler/typekeys.nim
+        ... CC: compiler/icnifcore.nim
+        ... CC: compiler/ast2nif.nim
+        ... CC: compiler/ast.nim
+        ... CC: lint/private/types.nim
+        ... CC: lint/private/cli.nim
+        ... CC: compiler/llstream.nim
+        ... CC: compiler/nimlexbase.nim
+        ... CC: compiler/lexer.nim
+        ... CC: compiler/parser.nim
+        ... CC: compiler/rodutils.nim
+        ... CC: compiler/astyaml.nim
+        ... CC: compiler/astalgo.nim
+        ... CC: compiler/ic/sharedcounters.nim
+        ... CC: lint/evaluation.nim
+        ... CC: lint/checks/globals.nim
+        ... CC: checksupport.nim
+        ... CC: tglobals.nim
+        ... Hint:  [Link]
+        ... Hint: mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 32427 lines; 11.250s; 37.734MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\tglobals; out: D:\a\nim-lint\nim-lint\tests\tglobals.exe [SuccessX]
+        ... Hint: D:\a\nim-lint\nim-lint\tests\tglobals.exe [Exec]
+   Success: Execution finished
+  Compiling D:\a\nim-lint\nim-lint\tests\theader (from package lint) using c backend
+  Executing D:\a\nim-lint\nim-lint\nim\bin\nim.exe c --noNimblePath -d:NimblePkgVersion=1.3.1 --path:C:\Users\runneradmin\.nimble\pkgs2\unicodedb-0.14.1-a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330 --path:D:\a\nim-lint\nim-lint\src --path:C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77 --path:C:\Users\runneradmin\.nimble\pkgs2\regex-0.27.0-30f7499a12c2a25a58591a4ace638afc843b37e0 -r --path:. D:\a\nim-lint\nim-lint\tests\theader 
+ Nim Output Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\nim.cfg' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\tests\config.nims' [Conf]
+        ... ..................................................................................................................................................................................................................................................................................................................................................................................................................
+        ... D:\a\nim-lint\nim-lint\src\lint\evaluation.nim(101, 23) template/generic instantiation of `walkGlob` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(591, 31) template/generic instantiation of `walkGlobKinds` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(524, 31) Warning: use contains(string, Regex2) instead; contains is deprecated [Deprecated]
+        ... .
+        ... Hint: codegen mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 260854 lines; 8.100s; 511.676MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\theader; out: C:\Users\runneradmin\nimcache\theader_d [SuccessX]
+        ... CC: system/exceptions.nim
+        ... CC: std/private/digitsutils.nim
+        ... CC: std/assertions.nim
+        ... CC: std/private/dragonbox.nim
+        ... CC: std/formatfloat.nim
+        ... CC: system/dollars.nim
+        ... CC: std/widestrs.nim
+        ... CC: std/exitprocs.nim
+        ... CC: std/syncio.nim
+        ... CC: system.nim
+        ... CC: parseutils.nim
+        ... CC: math.nim
+        ... CC: algorithm.nim
+        ... CC: strutils.nim
+        ... CC: std/private/ntpath.nim
+        ... CC: pathnorm.nim
+        ... CC: dynlib.nim
+        ... CC: winlean.nim
+        ... CC: std/oserrors.nim
+        ... CC: times.nim
+        ... CC: std/private/oscommon.nim
+        ... CC: std/private/ospaths2.nim
+        ... CC: std/private/osfiles.nim
+        ... CC: std/envvars.nim
+        ... CC: std/private/osappdirs.nim
+        ... CC: std/cmdline.nim
+        ... CC: os.nim
+        ... CC: compiler/pathutils.nim
+        ... CC: hashes.nim
+        ... CC: tables.nim
+        ... CC: compiler/lineinfos.nim
+        ... CC: compiler/platform.nim
+        ... CC: compiler/pathcache.nim
+        ... CC: strtabs.nim
+        ... CC: sets.nim
+        ... CC: terminal.nim
+        ... CC: compiler/options.nim
+        ... CC: compiler/wordrecg.nim
+        ... CC: compiler/idents.nim
+        ... CC: compiler/nodekinds.nim
+        ... CC: compiler/itemids.nim
+        ... CC: compiler/astdef.nim
+        ... CC: compiler/msgs.nim
+        ... CC: dist/nimony/src/lib/bitabs.nim
+        ... CC: dist/nimony/src/lib/lineinfos.nim
+        ... CC: dist/nimony/src/lib/nifcore.nim
+        ... CC: dist/nimony/src/models/tags.nim
+        ... CC: memfiles.nim
+        ... CC: dist/nimony/src/lib/vfs.nim
+        ... CC: dist/nimony/src/lib/nifpools.nim
+        ... CC: compiler/nifstreams.nim
+        ... CC: dist/nimony/src/lib/nifindexes.nim
+        ... CC: std/varints.nim
+        ... CC: dist/nimony/src/lib/bif.nim
+        ... CC: compiler/icbif.nim
+        ... CC: dist/nimony/src/lib/tinyhashes.nim
+        ... CC: compiler/icmodnames.nim
+        ... CC: compiler/ic/enum2nif.nim
+        ... CC: compiler/typekeys.nim
+        ... CC: compiler/icnifcore.nim
+        ... CC: compiler/ast2nif.nim
+        ... CC: compiler/ast.nim
+        ... CC: lint/private/types.nim
+        ... CC: lint/private/cli.nim
+        ... CC: compiler/llstream.nim
+        ... CC: compiler/nimlexbase.nim
+        ... CC: compiler/lexer.nim
+        ... CC: compiler/parser.nim
+        ... CC: compiler/rodutils.nim
+        ... CC: compiler/astyaml.nim
+        ... CC: compiler/astalgo.nim
+        ... CC: compiler/ic/sharedcounters.nim
+        ... CC: lint/evaluation.nim
+        ... CC: lint/checks/header.nim
+        ... CC: checksupport.nim
+        ... CC: theader.nim
+        ... Hint:  [Link]
+        ... Hint: mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 32427 lines; 11.235s; 37.734MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\theader; out: D:\a\nim-lint\nim-lint\tests\theader.exe [SuccessX]
+        ... Hint: D:\a\nim-lint\nim-lint\tests\theader.exe [Exec]
+   Success: Execution finished
+  Compiling D:\a\nim-lint\nim-lint\tests\tpatterns (from package lint) using c backend
+  Executing D:\a\nim-lint\nim-lint\nim\bin\nim.exe c --noNimblePath -d:NimblePkgVersion=1.3.1 --path:C:\Users\runneradmin\.nimble\pkgs2\unicodedb-0.14.1-a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330 --path:D:\a\nim-lint\nim-lint\src --path:C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77 --path:C:\Users\runneradmin\.nimble\pkgs2\regex-0.27.0-30f7499a12c2a25a58591a4ace638afc843b37e0 -r --path:. D:\a\nim-lint\nim-lint\tests\tpatterns 
+ Nim Output Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\nim.cfg' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\tests\config.nims' [Conf]
+        ... ...................................................................................................................................................................................................................................................................................................................................................................................................................
+        ... D:\a\nim-lint\nim-lint\src\lint\evaluation.nim(101, 23) template/generic instantiation of `walkGlob` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(591, 31) template/generic instantiation of `walkGlobKinds` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(524, 31) Warning: use contains(string, Regex2) instead; contains is deprecated [Deprecated]
+        ... .
+        ... Hint: codegen mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 260956 lines; 14.143s; 510.684MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\tpatterns; out: C:\Users\runneradmin\nimcache\tpatterns_d [SuccessX]
+        ... CC: system/exceptions.nim
+        ... CC: std/private/digitsutils.nim
+        ... CC: std/assertions.nim
+        ... CC: std/private/dragonbox.nim
+        ... CC: std/formatfloat.nim
+        ... CC: system/dollars.nim
+        ... CC: std/widestrs.nim
+        ... CC: std/exitprocs.nim
+        ... CC: std/syncio.nim
+        ... CC: system.nim
+        ... CC: parseutils.nim
+        ... CC: math.nim
+        ... CC: algorithm.nim
+        ... CC: unicode.nim
+        ... CC: strutils.nim
+        ... CC: std/private/ntpath.nim
+        ... CC: pathnorm.nim
+        ... CC: dynlib.nim
+        ... CC: winlean.nim
+        ... CC: std/oserrors.nim
+        ... CC: times.nim
+        ... CC: std/private/oscommon.nim
+        ... CC: std/private/ospaths2.nim
+        ... CC: std/private/osfiles.nim
+        ... CC: std/envvars.nim
+        ... CC: std/private/osappdirs.nim
+        ... CC: std/cmdline.nim
+        ... CC: os.nim
+        ... CC: compiler/pathutils.nim
+        ... CC: hashes.nim
+        ... CC: tables.nim
+        ... CC: compiler/lineinfos.nim
+        ... CC: compiler/platform.nim
+        ... CC: compiler/pathcache.nim
+        ... CC: strtabs.nim
+        ... CC: sets.nim
+        ... CC: terminal.nim
+        ... CC: compiler/options.nim
+        ... CC: compiler/wordrecg.nim
+        ... CC: compiler/idents.nim
+        ... CC: compiler/nodekinds.nim
+        ... CC: compiler/itemids.nim
+        ... CC: compiler/astdef.nim
+        ... CC: compiler/msgs.nim
+        ... CC: dist/nimony/src/lib/bitabs.nim
+        ... CC: dist/nimony/src/lib/lineinfos.nim
+        ... CC: dist/nimony/src/lib/nifcore.nim
+        ... CC: dist/nimony/src/models/tags.nim
+        ... CC: memfiles.nim
+        ... CC: dist/nimony/src/lib/vfs.nim
+        ... CC: dist/nimony/src/lib/nifpools.nim
+        ... CC: compiler/nifstreams.nim
+        ... CC: dist/nimony/src/lib/nifindexes.nim
+        ... CC: std/varints.nim
+        ... CC: dist/nimony/src/lib/bif.nim
+        ... CC: compiler/icbif.nim
+        ... CC: dist/nimony/src/lib/tinyhashes.nim
+        ... CC: compiler/icmodnames.nim
+        ... CC: compiler/ic/enum2nif.nim
+        ... CC: compiler/typekeys.nim
+        ... CC: compiler/icnifcore.nim
+        ... CC: compiler/ast2nif.nim
+        ... CC: compiler/ast.nim
+        ... CC: unicodedb/properties_data.nim
+        ... CC: unicodedb/properties.nim
+        ... CC: regex/common.nim
+        ... CC: regex/types.nim
+        ... CC: regex/exptype.nim
+        ... CC: regex/scanner.nim
+        ... CC: regex/parser.nim
+        ... CC: unicodedb/casing_data.nim
+        ... CC: unicodedb/casing.nim
+        ... CC: regex/exptransformation.nim
+        ... CC: unicodedb/types_data.nim
+        ... CC: unicodedb/types.nim
+        ... CC: regex/nodematch.nim
+        ... CC: deques.nim
+        ... CC: regex/nfa.nim
+        ... CC: regex/litopt.nim
+        ... CC: regex/nfatype.nim
+        ... CC: regex/compiler.nim
+        ... CC: regex/nfamatch2.nim
+        ... CC: regex/nfafindall2.nim
+        ... CC: regex.nim
+        ... CC: lint/private/types.nim
+        ... CC: lint/private/cli.nim
+        ... CC: compiler/llstream.nim
+        ... CC: compiler/nimlexbase.nim
+        ... CC: compiler/lexer.nim
+        ... CC: compiler/parser.nim
+        ... CC: compiler/rodutils.nim
+        ... CC: compiler/astyaml.nim
+        ... CC: compiler/astalgo.nim
+        ... CC: compiler/ic/sharedcounters.nim
+        ... CC: lint/evaluation.nim
+        ... CC: lint/checks/patterns.nim
+        ... CC: checksupport.nim
+        ... CC: tpatterns.nim
+        ... Hint:  [Link]
+        ... Hint: mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 32427 lines; 18.994s; 37.734MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\tpatterns; out: D:\a\nim-lint\nim-lint\tests\tpatterns.exe [SuccessX]
+        ... Hint: D:\a\nim-lint\nim-lint\tests\tpatterns.exe [Exec]
+   Success: Execution finished
+  Compiling D:\a\nim-lint\nim-lint\tests\trun (from package lint) using c backend
+  Executing D:\a\nim-lint\nim-lint\nim\bin\nim.exe c --noNimblePath -d:NimblePkgVersion=1.3.1 --path:C:\Users\runneradmin\.nimble\pkgs2\unicodedb-0.14.1-a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330 --path:D:\a\nim-lint\nim-lint\src --path:C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77 --path:C:\Users\runneradmin\.nimble\pkgs2\regex-0.27.0-30f7499a12c2a25a58591a4ace638afc843b37e0 -r --path:. D:\a\nim-lint\nim-lint\tests\trun 
+ Nim Output Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\nim.cfg' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\tests\config.nims' [Conf]
+        ... .....................................................................................................................................................................................................................................................................................................................................................................................................................
+        ... D:\a\nim-lint\nim-lint\src\lint\evaluation.nim(101, 23) template/generic instantiation of `walkGlob` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(591, 31) template/generic instantiation of `walkGlobKinds` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(524, 31) Warning: use contains(string, Regex2) instead; contains is deprecated [Deprecated]
+        ... Hint: codegen mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 262254 lines; 14.789s; 634.887MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\trun; out: C:\Users\runneradmin\nimcache\trun_d [SuccessX]
+        ... CC: system/exceptions.nim
+        ... CC: std/private/digitsutils.nim
+        ... CC: std/assertions.nim
+        ... CC: std/private/dragonbox.nim
+        ... CC: std/private/schubfach.nim
+        ... CC: std/formatfloat.nim
+        ... CC: std/objectdollar.nim
+        ... CC: system/dollars.nim
+        ... CC: system/repr_v2.nim
+        ... CC: std/widestrs.nim
+        ... CC: std/exitprocs.nim
+        ... CC: std/syncio.nim
+        ... CC: system.nim
+        ... CC: parseutils.nim
+        ... CC: math.nim
+        ... CC: algorithm.nim
+        ... CC: std/enumutils.nim
+        ... CC: unicode.nim
+        ... CC: strutils.nim
+        ... CC: std/private/ntpath.nim
+        ... CC: pathnorm.nim
+        ... CC: dynlib.nim
+        ... CC: winlean.nim
+        ... CC: std/oserrors.nim
+        ... CC: times.nim
+        ... CC: std/private/oscommon.nim
+        ... CC: std/private/ospaths2.nim
+        ... CC: std/private/osfiles.nim
+        ... CC: std/private/osdirs.nim
+        ... CC: std/private/win_setenv.nim
+        ... CC: std/envvars.nim
+        ... CC: std/private/osappdirs.nim
+        ... CC: std/cmdline.nim
+        ... CC: os.nim
+        ... CC: hashes.nim
+        ... CC: std/sysrand.nim
+        ... CC: std/monotimes.nim
+        ... CC: random.nim
+        ... CC: std/tempfiles.nim
+        ... CC: sequtils.nim
+        ... CC: compiler/pathutils.nim
+        ... CC: compiler/ropes.nim
+        ... CC: tables.nim
+        ... CC: compiler/lineinfos.nim
+        ... CC: compiler/platform.nim
+        ... CC: compiler/prefixmatches.nim
+        ... CC: compiler/nimpaths.nim
+        ... CC: compiler/pathcache.nim
+        ... CC: strtabs.nim
+        ... CC: sets.nim
+        ... CC: terminal.nim
+        ... CC: std/private/globs.nim
+        ... CC: compiler/options.nim
+        ... CC: compiler/wordrecg.nim
+        ... CC: compiler/idents.nim
+        ... CC: compiler/int128.nim
+        ... CC: compiler/nodekinds.nim
+        ... CC: compiler/itemids.nim
+        ... CC: compiler/astdef.nim
+        ... CC: dist/checksums/src/checksums/sha1.nim
+        ... CC: compiler/msgs.nim
+        ... CC: dist/nimony/src/lib/bitabs.nim
+        ... CC: dist/nimony/src/lib/lineinfos.nim
+        ... CC: dist/nimony/src/lib/nifcore.nim
+        ... CC: dist/nimony/src/models/tags.nim
+        ... CC: streams.nim
+        ... CC: memfiles.nim
+        ... CC: dist/nimony/src/lib/stringviews.nim
+        ... CC: dist/nimony/src/lib/vfs.nim
+        ... CC: dist/nimony/src/lib/nifreader.nim
+        ... CC: dist/nimony/src/lib/nifbuilder.nim
+        ... CC: dist/nimony/src/lib/nifcoreparse.nim
+        ... CC: dist/nimony/src/lib/nifpools.nim
+        ... CC: compiler/nifstreams.nim
+        ... CC: dist/nimony/src/lib/nifindexes.nim
+        ... CC: std/varints.nim
+        ... CC: dist/nimony/src/lib/bif.nim
+        ... CC: compiler/icbif.nim
+        ... CC: dist/nimony/src/lib/treemangler.nim
+        ... CC: dist/nimony/src/lib/tinyhashes.nim
+        ... CC: compiler/icmodnames.nim
+        ... CC: compiler/ic/enum2nif.nim
+        ... CC: compiler/typekeys.nim
+        ... CC: compiler/icnifcore.nim
+        ... CC: compiler/ast2nif.nim
+        ... CC: compiler/ast.nim
+        ... CC: lint/private/types.nim
+        ... CC: lint/private/cli.nim
+        ... CC: lexbase.nim
+        ... CC: parsejson.nim
+        ... CC: json.nim
+        ... CC: unicodedb/properties_data.nim
+        ... CC: unicodedb/properties.nim
+        ... CC: regex/common.nim
+        ... CC: regex/types.nim
+        ... CC: regex/exptype.nim
+        ... CC: regex/scanner.nim
+        ... CC: regex/parser.nim
+        ... CC: unicodedb/casing_data.nim
+        ... CC: unicodedb/casing.nim
+        ... CC: regex/exptransformation.nim
+        ... CC: unicodedb/types_data.nim
+        ... CC: unicodedb/types.nim
+        ... CC: regex/nodematch.nim
+        ... CC: deques.nim
+        ... CC: regex/nfa.nim
+        ... CC: regex/litopt.nim
+        ... CC: regex/nfatype.nim
+        ... CC: regex/compiler.nim
+        ... CC: regex/nfafindall2.nim
+        ... CC: regex/nfamatch.nim
+        ... CC: regex/nfafindall.nim
+        ... CC: regex/oldregex.nim
+        ... CC: glob/regexer.nim
+        ... CC: glob.nim
+        ... CC: compiler/llstream.nim
+        ... CC: compiler/nimlexbase.nim
+        ... CC: compiler/lexer.nim
+        ... CC: compiler/parser.nim
+        ... CC: lint/private/suppress.nim
+        ... CC: osproc.nim
+        ... CC: compiler/condsyms.nim
+        ... CC: compiler/trees.nim
+        ... CC: compiler/renderer.nim
+        ... CC: compiler/modulepaths.nim
+        ... CC: compiler/extccomp.nim
+        ... CC: compiler/nimblecmd.nim
+        ... CC: compiler/commands.nim
+        ... CC: std/packedsets.nim
+        ... CC: dist/checksums/src/checksums/md5.nim
+        ... CC: compiler/rodutils.nim
+        ... CC: compiler/astyaml.nim
+        ... CC: compiler/astalgo.nim
+        ... CC: compiler/btrees.nim
+        ... CC: compiler/packages.nim
+        ... CC: compiler/suggestsymdb.nim
+        ... CC: compiler/modulegraphs.nim
+        ... CC: compiler/astmsgs.nim
+        ... CC: compiler/types.nim
+        ... CC: compiler/magicsys.nim
+        ... CC: compiler/filters.nim
+        ... CC: compiler/filter_tmpl.nim
+        ... CC: compiler/syntaxes.nim
+        ... CC: compiler/modules.nim
+        ... CC: compiler/bitsets.nim
+        ... CC: compiler/nimsets.nim
+        ... CC: compiler/semmacrosanity.nim
+        ... CC: compiler/ic/sharedcounters.nim
+        ... CC: compiler/vmlayout.nim
+        ... CC: compiler/vmmem.nim
+        ... CC: compiler/vmdef.nim
+        ... CC: compiler/lowerings.nim
+        ... CC: compiler/semfold.nim
+        ... CC: compiler/saturate.nim
+        ... CC: compiler/guards.nim
+        ... CC: compiler/layeredtable.nim
+        ... CC: compiler/parampatterns.nim
+        ... CC: compiler/semdata.nim
+        ... CC: compiler/typeallowed.nim
+        ... CC: compiler/isolation_check.nim
+        ... CC: compiler/varpartitions.nim
+        ... CC: compiler/treetab.nim
+        ... CC: compiler/nilcheck.nim
+        ... CC: compiler/errorhandling.nim
+        ... CC: compiler/aliasanalysis.nim
+        ... CC: compiler/semstrictfuncs.nim
+        ... CC: std/editdistance.nim
+        ... CC: heapqueue.nim
+        ... CC: compiler/lookups.nim
+        ... CC: compiler/linter.nim
+        ... CC: compiler/semtypinst.nim
+        ... CC: compiler/concepts.nim
+        ... CC: compiler/sigmatch.nim
+        ... CC: compiler/pragmas.nim
+        ... CC: compiler/pushpoppragmas.nim
+        ... CC: compiler/sighashes.nim
+        ... CC: compiler/cbuilderbase.nim
+        ... CC: compiler/cgendata.nim
+        ... CC: compiler/mangleutils.nim
+        ... CC: compiler/ccgutils.nim
+        ... CC: compiler/liftdestructors.nim
+        ... CC: compiler/sempass2.nim
+        ... CC: compiler/cgmeth.nim
+        ... CC: compiler/liftlocals.nim
+        ... CC: compiler/lambdalifting.nim
+        ... CC: compiler/closureiters.nim
+        ... CC: compiler/transf.nim
+        ... CC: compiler/optimizer.nim
+        ... CC: compiler/dfa.nim
+        ... CC: compiler/aliases.nim
+        ... CC: compiler/injectdestructors.nim
+        ... CC: compiler/vmvalue.nim
+        ... CC: compiler/vmgen.nim
+        ... CC: compiler/vmdeps.nim
+        ... CC: compiler/gorgeimpl.nim
+        ... CC: compiler/macrocacheimpl.nim
+        ... CC: compiler/vmprofiler.nim
+        ... CC: compiler/evaltempl.nim
+        ... CC: compiler/vmconv.nim
+        ... CC: compiler/vmmarshal.nim
+        ... CC: compiler/vm.nim
+        ... CC: compiler/importer.nim
+        ... CC: compiler/procfind.nim
+        ... CC: compiler/patterns.nim
+        ... CC: compiler/pluginsupport.nim
+        ... CC: compiler/plugins/locals.nim
+        ... CC: compiler/plugins/itersgen.nim
+        ... CC: compiler/plugins/active.nim
+        ... CC: compiler/enumtostr.nim
+        ... CC: compiler/vtables.nim
+        ... CC: compiler/spawn.nim
+        ... CC: compiler/sem.nim
+        ... CC: compiler/expanddefaults.nim
+        ... CC: compiler/cnif.nim
+        ... CC: compiler/ic/replayer.nim
+        ... CC: compiler/pipelineutils.nim
+        ... CC: compiler/semparallel.nim
+        ... CC: compiler/cgen.nim
+        ... CC: compiler/reorder.nim
+        ... CC: compiler/depends.nim
+        ... CC: dist/nimony/src/models/nifler_tags.nim
+        ... CC: compiler/nifgen.nim
+        ... CC: compiler/sourcemap.nim
+        ... CC: compiler/jsgen.nim
+        ... CC: lists.nim
+        ... CC: packages/docutils/rstast.nim
+        ... CC: packages/docutils/dochelpers.nim
+        ... CC: packages/docutils/rstidx.nim
+        ... CC: packages/docutils/highlite.nim
+        ... CC: packages/docutils/rst.nim
+        ... CC: packages/docutils/rstgen.nim
+        ... CC: compiler/typesrenderer.nim
+        ... CC: compiler/renderverbatim.nim
+        ... CC: xmltree.nim
+        ... CC: uri.nim
+        ... CC: compiler/docgen.nim
+        ... CC: compiler/docgen2.nim
+        ... CC: compiler/pipelines.nim
+        ... CC: compiler/scriptconfig.nim
+        ... CC: compiler/icconfig.nim
+        ... CC: compiler/nimconf.nim
+        ... CC: lint/private/semanalysis.nim
+        ... CC: lint/evaluation.nim
+        ... CC: trun.nim
+        ... Hint:  [Link]
+        ... Hint: mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 32427 lines; 30.751s; 37.734MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\trun; out: D:\a\nim-lint\nim-lint\tests\trun.exe [SuccessX]
+        ... Hint: D:\a\nim-lint\nim-lint\tests\trun.exe [Exec]
+   Success: Execution finished
+  Compiling D:\a\nim-lint\nim-lint\tests\tsemantic (from package lint) using c backend
+  Executing D:\a\nim-lint\nim-lint\nim\bin\nim.exe c --noNimblePath -d:NimblePkgVersion=1.3.1 --path:C:\Users\runneradmin\.nimble\pkgs2\unicodedb-0.14.1-a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330 --path:D:\a\nim-lint\nim-lint\src --path:C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77 --path:C:\Users\runneradmin\.nimble\pkgs2\regex-0.27.0-30f7499a12c2a25a58591a4ace638afc843b37e0 -r --path:. D:\a\nim-lint\nim-lint\tests\tsemantic 
+ Nim Output Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\nim.cfg' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\config.nims' [Conf]
+        ... Hint: used config file 'D:\a\nim-lint\nim-lint\tests\config.nims' [Conf]
+        ... .....................................................................................................................................................................................................................................................................................................................................................................................................................
+        ... D:\a\nim-lint\nim-lint\src\lint\evaluation.nim(101, 23) template/generic instantiation of `walkGlob` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(591, 31) template/generic instantiation of `walkGlobKinds` from here
+        ... C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77\glob.nim(524, 31) Warning: use contains(string, Regex2) instead; contains is deprecated [Deprecated]
+        ... .
+        ... Hint: codegen mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 262263 lines; 13.182s; 633.504MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\tsemantic; out: C:\Users\runneradmin\nimcache\tsemantic_d [SuccessX]
+        ... CC: system/exceptions.nim
+        ... CC: std/private/digitsutils.nim
+        ... CC: std/assertions.nim
+        ... CC: std/private/dragonbox.nim
+        ... CC: std/private/schubfach.nim
+        ... CC: std/formatfloat.nim
+        ... CC: std/objectdollar.nim
+        ... CC: system/dollars.nim
+        ... CC: system/repr_v2.nim
+        ... CC: std/widestrs.nim
+        ... CC: std/exitprocs.nim
+        ... CC: std/syncio.nim
+        ... CC: system.nim
+        ... CC: parseutils.nim
+        ... CC: math.nim
+        ... CC: algorithm.nim
+        ... CC: std/enumutils.nim
+        ... CC: unicode.nim
+        ... CC: strutils.nim
+        ... CC: std/private/ntpath.nim
+        ... CC: pathnorm.nim
+        ... CC: dynlib.nim
+        ... CC: winlean.nim
+        ... CC: std/oserrors.nim
+        ... CC: times.nim
+        ... CC: std/private/oscommon.nim
+        ... CC: std/private/ospaths2.nim
+        ... CC: std/private/osfiles.nim
+        ... CC: std/private/osdirs.nim
+        ... CC: std/private/win_setenv.nim
+        ... CC: std/envvars.nim
+        ... CC: std/private/osappdirs.nim
+        ... CC: std/cmdline.nim
+        ... CC: os.nim
+        ... CC: hashes.nim
+        ... CC: std/sysrand.nim
+        ... CC: std/monotimes.nim
+        ... CC: random.nim
+        ... CC: std/tempfiles.nim
+        ... CC: sequtils.nim
+        ... CC: strtabs.nim
+        ... CC: streams.nim
+        ... CC: deques.nim
+        ... CC: osproc.nim
+        ... CC: compiler/pathutils.nim
+        ... CC: compiler/ropes.nim
+        ... CC: tables.nim
+        ... CC: compiler/lineinfos.nim
+        ... CC: compiler/platform.nim
+        ... CC: compiler/prefixmatches.nim
+        ... CC: compiler/nimpaths.nim
+        ... CC: compiler/pathcache.nim
+        ... CC: sets.nim
+        ... CC: terminal.nim
+        ... CC: std/private/globs.nim
+        ... CC: compiler/options.nim
+        ... CC: compiler/wordrecg.nim
+        ... CC: compiler/idents.nim
+        ... CC: compiler/int128.nim
+        ... CC: compiler/nodekinds.nim
+        ... CC: compiler/itemids.nim
+        ... CC: compiler/astdef.nim
+        ... CC: dist/checksums/src/checksums/sha1.nim
+        ... CC: compiler/msgs.nim
+        ... CC: dist/nimony/src/lib/bitabs.nim
+        ... CC: dist/nimony/src/lib/lineinfos.nim
+        ... CC: dist/nimony/src/lib/nifcore.nim
+        ... CC: dist/nimony/src/models/tags.nim
+        ... CC: memfiles.nim
+        ... CC: dist/nimony/src/lib/stringviews.nim
+        ... CC: dist/nimony/src/lib/vfs.nim
+        ... CC: dist/nimony/src/lib/nifreader.nim
+        ... CC: dist/nimony/src/lib/nifbuilder.nim
+        ... CC: dist/nimony/src/lib/nifcoreparse.nim
+        ... CC: dist/nimony/src/lib/nifpools.nim
+        ... CC: compiler/nifstreams.nim
+        ... CC: dist/nimony/src/lib/nifindexes.nim
+        ... CC: std/varints.nim
+        ... CC: dist/nimony/src/lib/bif.nim
+        ... CC: compiler/icbif.nim
+        ... CC: dist/nimony/src/lib/treemangler.nim
+        ... CC: dist/nimony/src/lib/tinyhashes.nim
+        ... CC: compiler/icmodnames.nim
+        ... CC: compiler/ic/enum2nif.nim
+        ... CC: compiler/typekeys.nim
+        ... CC: compiler/icnifcore.nim
+        ... CC: compiler/ast2nif.nim
+        ... CC: compiler/ast.nim
+        ... CC: lint/private/types.nim
+        ... CC: lint/private/cli.nim
+        ... CC: lexbase.nim
+        ... CC: parsejson.nim
+        ... CC: json.nim
+        ... CC: unicodedb/properties_data.nim
+        ... CC: unicodedb/properties.nim
+        ... CC: regex/common.nim
+        ... CC: regex/types.nim
+        ... CC: regex/exptype.nim
+        ... CC: regex/scanner.nim
+        ... CC: regex/parser.nim
+        ... CC: unicodedb/casing_data.nim
+        ... CC: unicodedb/casing.nim
+        ... CC: regex/exptransformation.nim
+        ... CC: unicodedb/types_data.nim
+        ... CC: unicodedb/types.nim
+        ... CC: regex/nodematch.nim
+        ... CC: regex/nfa.nim
+        ... CC: regex/litopt.nim
+        ... CC: regex/nfatype.nim
+        ... CC: regex/compiler.nim
+        ... CC: regex/nfafindall2.nim
+        ... CC: regex/nfamatch.nim
+        ... CC: regex/nfafindall.nim
+        ... CC: regex/oldregex.nim
+        ... CC: glob/regexer.nim
+        ... CC: glob.nim
+        ... CC: compiler/llstream.nim
+        ... CC: compiler/nimlexbase.nim
+        ... CC: compiler/lexer.nim
+        ... CC: compiler/parser.nim
+        ... CC: lint/private/suppress.nim
+        ... CC: compiler/condsyms.nim
+        ... CC: compiler/trees.nim
+        ... CC: compiler/renderer.nim
+        ... CC: compiler/modulepaths.nim
+        ... CC: compiler/extccomp.nim
+        ... CC: compiler/nimblecmd.nim
+        ... CC: compiler/commands.nim
+        ... CC: std/packedsets.nim
+        ... CC: dist/checksums/src/checksums/md5.nim
+        ... CC: compiler/rodutils.nim
+        ... CC: compiler/astyaml.nim
+        ... CC: compiler/astalgo.nim
+        ... CC: compiler/btrees.nim
+        ... CC: compiler/packages.nim
+        ... CC: compiler/suggestsymdb.nim
+        ... CC: compiler/modulegraphs.nim
+        ... CC: compiler/astmsgs.nim
+        ... CC: compiler/types.nim
+        ... CC: compiler/magicsys.nim
+        ... CC: compiler/filters.nim
+        ... CC: compiler/filter_tmpl.nim
+        ... CC: compiler/syntaxes.nim
+        ... CC: compiler/modules.nim
+        ... CC: compiler/bitsets.nim
+        ... CC: compiler/nimsets.nim
+        ... CC: compiler/semmacrosanity.nim
+        ... CC: compiler/ic/sharedcounters.nim
+        ... CC: compiler/vmlayout.nim
+        ... CC: compiler/vmmem.nim
+        ... CC: compiler/vmdef.nim
+        ... CC: compiler/lowerings.nim
+        ... CC: compiler/semfold.nim
+        ... CC: compiler/saturate.nim
+        ... CC: compiler/guards.nim
+        ... CC: compiler/layeredtable.nim
+        ... CC: compiler/parampatterns.nim
+        ... CC: compiler/semdata.nim
+        ... CC: compiler/typeallowed.nim
+        ... CC: compiler/isolation_check.nim
+        ... CC: compiler/varpartitions.nim
+        ... CC: compiler/treetab.nim
+        ... CC: compiler/nilcheck.nim
+        ... CC: compiler/errorhandling.nim
+        ... CC: compiler/aliasanalysis.nim
+        ... CC: compiler/semstrictfuncs.nim
+        ... CC: std/editdistance.nim
+        ... CC: heapqueue.nim
+        ... CC: compiler/lookups.nim
+        ... CC: compiler/linter.nim
+        ... CC: compiler/semtypinst.nim
+        ... CC: compiler/concepts.nim
+        ... CC: compiler/sigmatch.nim
+        ... CC: compiler/pragmas.nim
+        ... CC: compiler/pushpoppragmas.nim
+        ... CC: compiler/sighashes.nim
+        ... CC: compiler/cbuilderbase.nim
+        ... CC: compiler/cgendata.nim
+        ... CC: compiler/mangleutils.nim
+        ... CC: compiler/ccgutils.nim
+        ... CC: compiler/liftdestructors.nim
+        ... CC: compiler/sempass2.nim
+        ... CC: compiler/cgmeth.nim
+        ... CC: compiler/liftlocals.nim
+        ... CC: compiler/lambdalifting.nim
+        ... CC: compiler/closureiters.nim
+        ... CC: compiler/transf.nim
+        ... CC: compiler/optimizer.nim
+        ... CC: compiler/dfa.nim
+        ... CC: compiler/aliases.nim
+        ... CC: compiler/injectdestructors.nim
+        ... CC: compiler/vmvalue.nim
+        ... CC: compiler/vmgen.nim
+        ... CC: compiler/vmdeps.nim
+        ... CC: compiler/gorgeimpl.nim
+        ... CC: compiler/macrocacheimpl.nim
+        ... CC: compiler/vmprofiler.nim
+        ... CC: compiler/evaltempl.nim
+        ... CC: compiler/vmconv.nim
+        ... CC: compiler/vmmarshal.nim
+        ... CC: compiler/vm.nim
+        ... CC: compiler/importer.nim
+        ... CC: compiler/procfind.nim
+        ... CC: compiler/patterns.nim
+        ... CC: compiler/pluginsupport.nim
+        ... CC: compiler/plugins/locals.nim
+        ... CC: compiler/plugins/itersgen.nim
+        ... CC: compiler/plugins/active.nim
+        ... CC: compiler/enumtostr.nim
+        ... CC: compiler/vtables.nim
+        ... CC: compiler/spawn.nim
+        ... CC: compiler/sem.nim
+        ... CC: compiler/expanddefaults.nim
+        ... CC: compiler/cnif.nim
+        ... CC: compiler/ic/replayer.nim
+        ... CC: compiler/pipelineutils.nim
+        ... CC: compiler/semparallel.nim
+        ... CC: compiler/cgen.nim
+        ... CC: compiler/reorder.nim
+        ... CC: compiler/depends.nim
+        ... CC: dist/nimony/src/models/nifler_tags.nim
+        ... CC: compiler/nifgen.nim
+        ... CC: compiler/sourcemap.nim
+        ... CC: compiler/jsgen.nim
+        ... CC: lists.nim
+        ... CC: packages/docutils/rstast.nim
+        ... CC: packages/docutils/dochelpers.nim
+        ... CC: packages/docutils/rstidx.nim
+        ... CC: packages/docutils/highlite.nim
+        ... CC: packages/docutils/rst.nim
+        ... CC: packages/docutils/rstgen.nim
+        ... CC: compiler/typesrenderer.nim
+        ... CC: compiler/renderverbatim.nim
+        ... CC: xmltree.nim
+        ... CC: uri.nim
+        ... CC: compiler/docgen.nim
+        ... CC: compiler/docgen2.nim
+        ... CC: compiler/pipelines.nim
+        ... CC: compiler/scriptconfig.nim
+        ... CC: compiler/icconfig.nim
+        ... CC: compiler/nimconf.nim
+        ... CC: lint/private/semanalysis.nim
+        ... CC: lint/evaluation.nim
+        ... CC: linters/stringifylinter.nim
+        ... CC: tsemantic.nim
+        ... Hint:  [Link]
+        ... Hint: mm: orc; threads: on; opt: none (DEBUG BUILD, `-d:release` generates faster code)
+        ... 32427 lines; 24.618s; 37.734MiB peakmem; proj: D:\a\nim-lint\nim-lint\tests\tsemantic; out: D:\a\nim-lint\nim-lint\tests\tsemantic.exe [SuccessX]
+        ... Hint: D:\a\nim-lint\nim-lint\tests\tsemantic.exe [Exec]
+        ... (kind: analyzing, file: "input.nim", stepLabel: "", checkName: "", message: "", checkNames: @[], line: 0, col: 0, fileReport: (file: "", stepReports: @[], incomplete: false, elapsed: (seconds: 0, nanosecond: 0)))
+        ... [semantic] initializing compiler context for C:\Users\RUNNER~1\AppData\Local\Temp\lint-semantic-c8zqS8qU\input.nim
+        ... [semantic] locating Nim installation
+        ... [semantic] querying D:\a\nim-lint\nim-lint\nim\bin\nim.exe
+        ... [semantic] loading configuration; prefix=D:\a\nim-lint\nim-lint\nim; lib=D:\a\nim-lint\nim-lint\nim\lib
+        ... [semantic] Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\nim.cfg' [Conf]
+        ... [semantic] Hint: used config file 'D:\a\nim-lint\nim-lint\nim\config\config.nims' [Conf]
+        ... [semantic] Hint: used config file 'C:\Users\RUNNER~1\AppData\Local\Temp\lint-semantic-c8zqS8qU\input.nims' [Conf]
+        ... [semantic] configuration loaded
+        ... [semantic] compiling semantic pipeline
+        ... D:\a\nim-lint\nim-lint\tests\tsemantic.nim(24) tsemantic
+        ... D:\a\nim-lint\nim-lint\nim\lib\std\assertions.nim(45) failedAssertImpl
+        ... D:\a\nim-lint\nim-lint\nim\lib\std\assertions.nim(40) raiseAssert
+        ... D:\a\nim-lint\nim-lint\nim\lib\system\fatal.nim(62) sysFatal
+        ... Error: unhandled exception: D:\a\nim-lint\nim-lint\tests\tsemantic.nim(24, 5) `child.exitCode == 0` semantic subprocess exit code: -1073741571 [AssertionDefect]
+        ... Error: execution of an external program failed: 'D:\a\nim-lint\nim-lint\tests\tsemantic.exe'
+tools.nim(40)            doCmd
+    Error:  Execution failed with exit code 1
+        ... Command: D:\a\nim-lint\nim-lint\nim\bin\nim.exe c --noNimblePath -d:NimblePkgVersion=1.3.1 --path:C:\Users\runneradmin\.nimble\pkgs2\unicodedb-0.14.1-a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330 --path:D:\a\nim-lint\nim-lint\src --path:C:\Users\runneradmin\.nimble\pkgs2\glob-0.11.3-ceddaa1c2f75c3c2421a8ce1d4251045415fad77 --path:C:\Users\runneradmin\.nimble\pkgs2\regex-0.27.0-30f7499a12c2a25a58591a4ace638afc843b37e0 -r --path:. D:\a\nim-lint\nim-lint\tests\tsemantic 
+     Info:  Nimble data file "C:\Users\runneradmin\.nimble\nimbledata2.json" has been saved.
+Error: Process completed with exit code 1.
