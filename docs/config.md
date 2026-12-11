@@ -76,6 +76,42 @@ A check section specifies how to report its findings.
 
 Semantic checks are disabled unless the executable is run with `--semantic` (or `-s`). Without that flag, ordinary checks still run and a warning names the configured semantic checks that were skipped. Declaring `semCheck` does not implicitly enable expensive analysis. See [the CLI guide](./cli.html#semantic-checks).
 
+# Programmatic evaluation
+
+Use `lintConfig` instead of `runLint` to build the same typed configuration
+without reading command-line arguments or starting a run. Import `lint/evaluation`
+to evaluate it without console output, report files, or process termination:
+
+.. code-block:: nim
+
+  import lint
+  import lint/checks/globals
+  import lint/evaluation
+
+  let config = lintConfig:
+    sources = ["src"]
+    step "Globals":
+      check globals:
+        severity = error
+
+  let outcome = evaluate(config)
+  for file in outcome.report.fileReports:
+    for step in file.stepReports:
+      for finding in step.findings:
+        discard finding.finding.line
+
+`RunResult` includes attributed findings, run counts, elapsed time, typed events,
+`exitMode`, and `complete`. A check exception returns an incomplete result with
+previously completed files preserved. Parse failures are recorded and later files
+are still checked. Source-read failures retain the existing per-file parse-error
+behavior; discovery errors and consumer callback exceptions propagate. Optional `targets` narrow the
+configured sources; `semantic = true` enables semantic checks. Semantic analysis
+still executes Nim compile-time code and is not a sandbox.
+
+An optional GC-safe `onEvent` callback receives notifications immediately, so
+consumers can stream completed file reports and diagnostics before the run ends.
+The CLI uses this same evaluator; formatting and `quit` live in its adapter.
+
 # Linters
 
 Lint ships with some stock checks that you enable by importing them and adding them in your config. Import `lint/checks` for all of them, or a single module such as `lint/checks/header` for just one. See [Stock Checks](./stock_checks.html) for the available checks and their settings.

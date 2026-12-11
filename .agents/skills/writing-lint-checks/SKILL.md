@@ -60,7 +60,7 @@ Load only the relevant implementation reference:
 Ordinary checks still require a parseable file; they are not a raw-text mode
 that runs despite syntax errors. Both callbacks receive source and parsed AST.
 A semantic callback additionally
-receives a separate typed AST. Register either with `linter.addCheck`; select
+receives a separate typed AST. Construct either with `initCheck`; select
 `check` or `semCheck` in the config to match. Do not generate the deprecated
 AST-only callback or invent `addSemCheck`/`addSynCheck` registration helpers.
 

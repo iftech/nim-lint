@@ -9,7 +9,7 @@ A semantic callback is:
 proc runRule(source: string, ast, typed: PNode, settings: Settings): seq[Finding]
 ```
 
-Register with `linter.addCheck`; it returns `SemCheck[Settings]`. Use `semCheck` in
+Construct with `initCheck`; it returns `SemCheck[Settings]`. Use `semCheck` in
 the config. Do not use a typed tree as a replacement for parsed syntax: identifiers
 can become symbols, macros can expand, and dot calls can become ordinary calls.
 
@@ -46,9 +46,7 @@ proc runFloatVariables(
   inspect(typed)
   findings
 
-let
-  floatLinter* = Linter()
-  floatVariables* = floatLinter.addCheck(runFloatVariables)
+let floatVariables* = initCheck(runFloatVariables)
 ```
 
 `linter.nim`:

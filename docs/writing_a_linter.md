@@ -1,7 +1,7 @@
 .. title:: Writing a Linter
 .. importdoc:: api/lint/private/types
 
-A linter is a Nim module that declares ordinary [Check] or semantic [SemCheck] rules and exports a [Linter] value. Like any other Nim module, it can sit next to the config that uses it in your project or be installed with Nimble.
+A linter is a Nim module that exports ordinary [Check] or semantic [SemCheck] rules. Like any other Nim module, it can sit next to the config that uses it in your project or be installed with Nimble.
 
 # Using an LLM agent
 
@@ -40,7 +40,13 @@ Three things make this a linter:
 
 - a settings type, which may be empty
 - a proc taking the original source text, the file's AST, and the settings, returning a sequence of [Finding]
-- a [Linter] value and one [Check] per rule, created with [addCheck]
+- one [Check] per rule, created with [initCheck]
+
+For example, `let varNames* = initCheck(runVarNames)` constructs a check; use
+`initCheck(runVarNames, VarNamesSettings(minLength: 4))` to supply explicit defaults.
+The test example above retains the deprecated `Linter().addCheck(...)` spelling
+as compatibility coverage. `Linter` and all `addCheck` overloads remain supported,
+but new code should use `initCheck`.
 
 Checks receive the original source as a `string` and the parsed file as a `PNode` from Nim's own compiler AST module (`compiler/ast`). Lint neither converts the tree nor provides a tree type of its own: the node a check walks is exactly the node the parser produced.
 
@@ -67,7 +73,7 @@ The original source preserves comments, whitespace, and line endings. This examp
 
 A semantic check receives a separate typed AST in addition to the original source and parsed AST. Its callback has the signature `proc(source: string, ast, typed: PNode, settings: S): seq[Finding]`, where `S` is the check's settings type.
 
-Register it with [addCheck], just like an ordinary check. The callback's extra `typed` parameter selects the overload returning a [SemCheck]. The config declares it with `semCheck` rather than `check`; using the wrong declaration is a compile error. Settings and defaults work the same way for both.
+Construct it with [initCheck], just like an ordinary check. The callback's extra `typed` parameter selects the overload returning a [SemCheck]. The config declares it with `semCheck` rather than `check`; using the wrong declaration is a compile error. Settings and defaults work the same way for both.
 
 This example requires an explicit, type-specific `$` proc or func for every non-generic object or distinct type declared at module level. It compares resolved parameter types rather than names. Standard or user-defined generic fallbacks do not satisfy the rule. The example deliberately searches only declarations in the checked module; it does not perform overload resolution or verify the safety of the formatter's body.
 

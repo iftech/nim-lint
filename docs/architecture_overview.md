@@ -176,6 +176,18 @@ Semantic diagnostics and unavailable-tree warnings do not themselves change the 
 
 The compiler may read and parse files as part of semantic analysis. Reusing the runner's parsed AST across checks does not imply that the compiler can reuse that same tree or avoid its own parsing.
 
+# Evaluation and presentation
+
+`lintConfig` builds a `Config` independently of execution. `lint/evaluation`
+selects and checks files, applies suppression and line ranges, and returns a
+`RunResult`. Its typed events describe skips, progress, diagnostics, check failures,
+and completed files. Consumers may receive those events incrementally.
+
+The CLI adapter in `private/runner.nim` formats these results, writes JSONL and
+GitHub annotations, and chooses when to call `quit`. Evaluation itself does not
+write to stdout/stderr or report files. Semantic compiler configuration still runs
+as before, including its compile-time side effects and termination limitations.
+
 # Library Surface
 
 The library exposes the concepts needed to declare linters, checks, settings, configurations, and findings, together with the runner and CLI. The set of linters and checks is fixed by imports when the config is compiled; there is no runtime linter discovery.
