@@ -1,3 +1,5 @@
+{.define: lintDebugSemantic.}
+
 import std/[assertions, os, tempfiles, sequtils]
 import lint
 import lint/evaluation
