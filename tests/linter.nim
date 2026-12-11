@@ -1,9 +1,9 @@
 import lint
 import lint/checks
 
-import namelinter
+import linters/namelinter
 import commentlinter
-import stringifylinter
+import linters/stringifylinter
 
 runLint:
   #ANCHOR: globalConfig

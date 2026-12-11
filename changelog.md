@@ -9,11 +9,12 @@
 
 ## Unreleased
 
-- `[r]` Separate typed evaluation (`lint/evaluation`) and configuration construction (`lintConfig`) from CLI formatting, report writing, and process termination. Preserve incremental reporting and existing CLI behavior.
 - `[+]` Add `initCheck` constructors for ordinary and semantic checks. Deprecate the empty `Linter` type and `addCheck` while retaining compatible adapters.
 - `[+]` Stock checks: Add `globals` check that reports module-scope declarations, configurable through `forbidden` to forbid `vars`, `lets`, `consts`, or any combination. Defaults to `{vars}`.
-- `[r]` Stock checks: Move each check into its own module under `src/lint/checks/`, keeping `lint/checks` as the single import that registers them and re-exports their settings types.
 - `[f]` Resolve same-named check values when individual check imports shadow them with module names, so `import lint/checks/header` works with `check header:`.
+- `[r]` Stock checks: Move each check into its own module under `src/lint/checks/`, keeping `lint/checks` as the single import that registers them and re-exports their settings types.
+- `[r]` Separate typed evaluation (`lint/evaluation`) and configuration construction (`lintConfig`) from CLI formatting, report writing, and process termination. Preserve incremental reporting and existing CLI behavior.
+- `[t][r]` Replace broad CLI-output tests with smaller typed stock-check, configuration, evaluation, and semantic-analysis tests. Keep a minimal interface smoke test and isolated compiler-termination coverage; remove obsolete failure fixtures.
 
 ## 1.3.1 (December 10, 2026)
 

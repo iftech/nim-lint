@@ -3,9 +3,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
-const { selectTargets, mapRanges } = require('../.github/scripts/scope.cjs');
+const { selectTargets, mapRanges } = require('../../.github/scripts/scope.cjs');
 
-const script = path.resolve(__dirname, '../.github/scripts/scope.cjs');
+const script = path.resolve(__dirname, '../../.github/scripts/scope.cjs');
 const original = process.cwd();
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'nim-lint-scope-'));
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();

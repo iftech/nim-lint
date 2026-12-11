@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const comment = require('../.github/scripts/comment.cjs');
+const comment = require('../../.github/scripts/comment.cjs');
 
 const reportPath = path.join(__dirname, 'comment-report.jsonl');
 const context = {

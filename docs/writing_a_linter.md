@@ -33,7 +33,7 @@ The skill helps clarify the policy, choose ordinary or semantic inputs, implemen
 
 This is an example linter from the tests:
 
-.. include:: ../tests/namelinter.nim
+.. include:: ../tests/linters/namelinter.nim
   :code:
 
 Three things make this a linter:
@@ -44,8 +44,7 @@ Three things make this a linter:
 
 For example, `let varNames* = initCheck(runVarNames)` constructs a check; use
 `initCheck(runVarNames, VarNamesSettings(minLength: 4))` to supply explicit defaults.
-The test example above retains the deprecated `Linter().addCheck(...)` spelling
-as compatibility coverage. `Linter` and all `addCheck` overloads remain supported,
+`Linter` and all `addCheck` overloads remain supported for compatibility,
 but new code should use `initCheck`.
 
 Checks receive the original source as a `string` and the parsed file as a `PNode` from Nim's own compiler AST module (`compiler/ast`). Lint neither converts the tree nor provides a tree type of its own: the node a check walks is exactly the node the parser produced.
@@ -77,7 +76,7 @@ Construct it with [initCheck], just like an ordinary check. The callback's extra
 
 This example requires an explicit, type-specific `$` proc or func for every non-generic object or distinct type declared at module level. It compares resolved parameter types rather than names. Standard or user-defined generic fallbacks do not satisfy the rule. The example deliberately searches only declarations in the checked module; it does not perform overload resolution or verify the safety of the formatter's body.
 
-.. include:: ../tests/stringifylinter.nim
+.. include:: ../tests/linters/stringifylinter.nim
   :code:
 
 The parsed and typed trees both use `PNode`, but they are separate inputs. Semantic analysis resolves identifiers into symbols and can expand or transform code; it does not preserve every syntactic distinction. A semantic check can still consult the parsed tree or original source when it needs those distinctions.
@@ -91,7 +90,7 @@ Semantic checks run only with `--semantic`. See [the CLI guide](./cli.html#seman
 
 Settings are a plain object. Give the fields a default value in the type definition.
 
-.. include:: ../tests/namelinter.nim
+.. include:: ../tests/linters/namelinter.nim
   :code:
   :start-after: #ANCHOR: settings
   :end-before: #ANCHOR_END: settings
@@ -108,7 +107,7 @@ For findings in source text, construct a [Finding] with a 1-based line, a 0-base
 
 Use [toFinding] to build one from an AST node; it extracts the position from the node:
 
-.. include:: ../tests/namelinter.nim
+.. include:: ../tests/linters/namelinter.nim
   :code:
   :start-after:#ANCHOR: runConstNames
   :end-before:#ANCHOR_END: runConstNames

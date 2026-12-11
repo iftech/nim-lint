@@ -116,4 +116,4 @@ The CLI uses this same evaluator; formatting and `quit` live in its adapter.
 
 Lint ships with some stock checks that you enable by importing them and adding them in your config. Import `lint/checks` for all of them, or a single module such as `lint/checks/header` for just one. See [Stock Checks](./stock_checks.html) for the available checks and their settings.
 
-You can also import custom linters from your repository or from a Nimble package. The repository's `tests/namelinter.nim` is an example to start from. See [Writing a Linter](./writing_a_linter.html) for the details.
+You can also import custom linters from your repository or from a Nimble package. The repository's `tests/linters/namelinter.nim` is an example to start from. See [Writing a Linter](./writing_a_linter.html) for the details.
