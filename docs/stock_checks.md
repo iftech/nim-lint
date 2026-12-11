@@ -5,7 +5,22 @@
 
 Lint ships with some universal project-agnostic checks.
 
-To use them, import `lint/checks` in your [config](config.html).
+To use them, import them in your [config](config.html). Each check lives in its own module, so you can import only the ones you need:
+
+.. code-block:: nim
+
+  import lint
+  import lint/checks/header
+  import lint/checks/globals
+
+Or import every stock check at once:
+
+.. code-block:: nim
+
+  import lint
+  import lint/checks
+
+Both forms expose the same check values and settings types. Importing a single module keeps the config's namespace small and makes it obvious which checks the project uses; importing `lint/checks` is shorter when you use most of them.
 
 # header
 
