@@ -48,3 +48,6 @@ func runPatterns*(
                 ["forbiddenMatch", forbiddenMatch, "forbiddenPattern", forbiddenPattern],
             )
           )
+
+let patterns* = Linter().addCheck(runPatterns)
+  ## Check that a file doesn't contain forbidden regex patterns.

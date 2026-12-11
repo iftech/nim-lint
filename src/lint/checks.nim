@@ -8,21 +8,8 @@
 
 ## Stock checks shipped with Lint.
 
-import ../lint
+import ./checks/header
+import ./checks/patterns
+import ./checks/globals
 
-import ./checks/header as header_check
-import ./checks/patterns as patterns_check
-import ./checks/globals as globals_check
-
-export header_check.HeaderSettings
-export patterns_check.PatternsSettings
-export globals_check.ForbiddenCategory, globals_check.GlobalsSettings
-
-let
-  linter = Linter()
-  header* = linter.addCheck(header_check.runHeader)
-    ## Check that a file starts with the given header.
-  patterns* = linter.addCheck(patterns_check.runPatterns)
-    ## Check that a file doesn't contain forbidden regex patterns.
-  globals* = linter.addCheck(globals_check.runGlobals)
-    ## Check that a file declares no module-scope variables, lets, or consts.
+export header, patterns, globals
