@@ -10,6 +10,7 @@
 ## Unreleased
 
 - `[+]` Stock checks: Add `globals` check that reports module-scope declarations, configurable through `forbidden` to forbid `vars`, `lets`, `consts`, or any combination. Defaults to `{vars}`.
+- `[r]` Stock checks: Move each check into its own module under `src/lint/checks/`, keeping `lint/checks` as the single import that registers them and re-exports their settings types.
 
 ## 1.3.1 (December 10, 2026)
 
