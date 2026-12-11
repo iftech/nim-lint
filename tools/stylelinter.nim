@@ -172,10 +172,9 @@ proc runExportDocs(source: string, ast: PNode, settings: StyleSettings): seq[Fin
   findings
 
 let
-  styleLinter* = Linter() ## Lint's project-local coding conventions.
-  redundantResult* = styleLinter.addCheck(runRedundantResult)
+  redundantResult* = initCheck(runRedundantResult)
     ## Prefer implicit final returns.
-  lenCalls* = styleLinter.addCheck(runLenCalls) ## Prefer function-style length queries.
-  callParentheses* = styleLinter.addCheck(runCallParentheses)
+  lenCalls* = initCheck(runLenCalls) ## Prefer function-style length queries.
+  callParentheses* = initCheck(runCallParentheses)
     ## Parenthesize ordinary calls.
-  exportDocs* = styleLinter.addCheck(runExportDocs) ## Document exported declarations.
+  exportDocs* = initCheck(runExportDocs) ## Document exported declarations.

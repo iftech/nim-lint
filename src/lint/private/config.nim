@@ -44,6 +44,16 @@ macro mkStepCheck(
   ## The settings type comes from the check's own `Check[S]` type, so building
   ## an object constructor from it makes a misspelled key a compile error.
 
+  # A directly imported module can shadow its identically named check value.
+  if check.kind == nnkSym and check.symKind == nskModule:
+    return newCall(
+      bindSym"mkStepCheck",
+      newTree(nnkDotExpr, check, ident(check.strVal)),
+      newLit(sev),
+      newLit(semantic),
+      settings,
+    )
+
   let typ = check.getTypeInst
 
   let expectedType = if semantic: "SemCheck" else: "Check"
@@ -196,8 +206,8 @@ proc parseStep(stmt: NimNode): NimNode =
 
       Step(label: `label`, ignoredPatterns: `ignoredId`, checks: `checksId`)
 
-macro runLint*(body: untyped): untyped =
-  ## Declares a lint config and runs it.
+macro lintConfig*(body: untyped): untyped =
+  ## Builds a typed configuration without running checks or reading CLI options.
 
   var
     sources: NimNode = nnkBracket.newTree()
@@ -226,7 +236,6 @@ macro runLint*(body: untyped): untyped =
     sourcesId = genSym(nskLet, "sources")
     ignoredId = genSym(nskLet, "ignored")
     stepsId = genSym(nskLet, "steps")
-    configId = genSym(nskLet, "config")
 
   quote:
     block:
@@ -234,20 +243,25 @@ macro runLint*(body: untyped): untyped =
         `sourcesId`: seq[string] = @`sources`
         `ignoredId`: seq[string] = @`ignored`
         `stepsId`: seq[Step] = @`steps`
-        `configId` =
-          Config(sources: `sourcesId`, ignoredPatterns: `ignoredId`, steps: `stepsId`)
-        options = parseOptions(commandLineParams())
+      Config(sources: `sourcesId`, ignoredPatterns: `ignoredId`, steps: `stepsId`)
 
-      if len(options.error) > 0:
-        stderr.writeLine(options.error)
-        stderr.write helpText
-        quit(1)
+template runLint*(body: untyped) =
+  ## Declares a lint config and runs the command-line interface.
+  block:
+    let
+      config = lintConfig(body)
+      options = parseOptions(commandLineParams())
 
-      if options.help:
-        stdout.write helpText
-        quit(0)
+    if len(options.error) > 0:
+      stderr.writeLine(options.error)
+      stderr.write(helpText)
+      quit(1)
 
-      run(
-        `configId`, options.targets, options.githubAnnotations, options.semantic,
-        options.verbose, options.reportPath,
-      )
+    if options.help:
+      stdout.write(helpText)
+      quit(0)
+
+    run(
+      config, options.targets, options.githubAnnotations, options.semantic,
+      options.verbose, options.reportPath,
+    )

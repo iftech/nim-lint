@@ -1,7 +1,7 @@
 # Ordinary checks
 
 Read this after choosing an ordinary rule. These examples target Lint's
-source-aware `addCheck` API; confirm the project's installed version first.
+source-aware `initCheck` API; confirm the project's installed version first.
 
 An ordinary callback is:
 
@@ -39,9 +39,7 @@ proc runTrailingWhitespace(
         line: index + 1, col: ending, msg: "trailing whitespace"
       )
 
-let
-  whitespaceLinter* = Linter()
-  trailingWhitespace* = whitespaceLinter.addCheck(runTrailingWhitespace)
+let trailingWhitespace* = initCheck(runTrailingWhitespace)
 ```
 
 `linter.nim`:
@@ -86,7 +84,7 @@ check someRule:
 ```
 
 Use only real fields from that rule's settings type. Omitting `settings` uses the
-registered defaults. `linter.addCheck(callback, Settings(...))` can supply those
+registered defaults. `initCheck(callback, Settings(...))` can supply those
 defaults explicitly. Registration does not name the report entry; the config's
 check identifier does.
 

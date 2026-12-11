@@ -1,7 +1,7 @@
 .. title:: Writing a Linter
 .. importdoc:: api/lint/private/types
 
-A linter is a Nim module that declares ordinary [Check] or semantic [SemCheck] rules and exports a [Linter] value. Like any other Nim module, it can sit next to the config that uses it in your project or be installed with Nimble.
+A linter is a Nim module that exports ordinary [Check] or semantic [SemCheck] rules. Like any other Nim module, it can sit next to the config that uses it in your project or be installed with Nimble.
 
 # Using an LLM agent
 
@@ -33,14 +33,19 @@ The skill helps clarify the policy, choose ordinary or semantic inputs, implemen
 
 This is an example linter from the tests:
 
-.. include:: ../tests/namelinter.nim
+.. include:: ../tests/linters/namelinter.nim
   :code:
 
 Three things make this a linter:
 
 - a settings type, which may be empty
 - a proc taking the original source text, the file's AST, and the settings, returning a sequence of [Finding]
-- a [Linter] value and one [Check] per rule, created with [addCheck]
+- one [Check] per rule, created with [initCheck]
+
+For example, `let varNames* = initCheck(runVarNames)` constructs a check; use
+`initCheck(runVarNames, VarNamesSettings(minLength: 4))` to supply explicit defaults.
+`Linter` and all `addCheck` overloads remain supported for compatibility,
+but new code should use `initCheck`.
 
 Checks receive the original source as a `string` and the parsed file as a `PNode` from Nim's own compiler AST module (`compiler/ast`). Lint neither converts the tree nor provides a tree type of its own: the node a check walks is exactly the node the parser produced.
 
@@ -67,11 +72,11 @@ The original source preserves comments, whitespace, and line endings. This examp
 
 A semantic check receives a separate typed AST in addition to the original source and parsed AST. Its callback has the signature `proc(source: string, ast, typed: PNode, settings: S): seq[Finding]`, where `S` is the check's settings type.
 
-Register it with [addCheck], just like an ordinary check. The callback's extra `typed` parameter selects the overload returning a [SemCheck]. The config declares it with `semCheck` rather than `check`; using the wrong declaration is a compile error. Settings and defaults work the same way for both.
+Construct it with [initCheck], just like an ordinary check. The callback's extra `typed` parameter selects the overload returning a [SemCheck]. The config declares it with `semCheck` rather than `check`; using the wrong declaration is a compile error. Settings and defaults work the same way for both.
 
 This example requires an explicit, type-specific `$` proc or func for every non-generic object or distinct type declared at module level. It compares resolved parameter types rather than names. Standard or user-defined generic fallbacks do not satisfy the rule. The example deliberately searches only declarations in the checked module; it does not perform overload resolution or verify the safety of the formatter's body.
 
-.. include:: ../tests/stringifylinter.nim
+.. include:: ../tests/linters/stringifylinter.nim
   :code:
 
 The parsed and typed trees both use `PNode`, but they are separate inputs. Semantic analysis resolves identifiers into symbols and can expand or transform code; it does not preserve every syntactic distinction. A semantic check can still consult the parsed tree or original source when it needs those distinctions.
@@ -85,7 +90,7 @@ Semantic checks run only with `--semantic`. See [the CLI guide](./cli.html#seman
 
 Settings are a plain object. Give the fields a default value in the type definition.
 
-.. include:: ../tests/namelinter.nim
+.. include:: ../tests/linters/namelinter.nim
   :code:
   :start-after: #ANCHOR: settings
   :end-before: #ANCHOR_END: settings
@@ -102,7 +107,7 @@ For findings in source text, construct a [Finding] with a 1-based line, a 0-base
 
 Use [toFinding] to build one from an AST node; it extracts the position from the node:
 
-.. include:: ../tests/namelinter.nim
+.. include:: ../tests/linters/namelinter.nim
   :code:
   :start-after:#ANCHOR: runConstNames
   :end-before:#ANCHOR_END: runConstNames

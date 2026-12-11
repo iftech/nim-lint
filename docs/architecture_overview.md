@@ -115,6 +115,8 @@ When the flag is present, semantic analysis is needed only for files with applic
 .. warning::
   Semantic mode can be substantially more expensive than a run with only ordinary checks. It also evaluates compiler configuration scripts, macros, and compile-time code. It is not a passive or sandboxed inspection of source files.
 
+On Windows, Lint links executables with a 16 MiB main-thread stack reserve for recursive compiler analysis. Applications calling `evaluate` from a worker thread must provide enough stack for that thread separately.
+
 ## Compiler configuration
 
 Lint delegates compiler configuration discovery and evaluation to the Nim compiler. It does not reproduce Nim's configuration search rules. Applicable system, user, parent-directory, project, and file-specific configuration is resolved by the compiler, including NimScript configuration that computes paths or defines dynamically.
@@ -175,6 +177,18 @@ Semantic diagnostics and unavailable-tree warnings do not themselves change the 
 9. The runner prints a readable report with a summary for each checked file, its findings, and overall totals. `--github-annotations` adds annotation commands without replacing the report. Globally ignored files and files ignored by every step are reported only in targeted or verbose runs. The runner presents analysis warnings and exits with the appropriate status.
 
 The compiler may read and parse files as part of semantic analysis. Reusing the runner's parsed AST across checks does not imply that the compiler can reuse that same tree or avoid its own parsing.
+
+# Evaluation and presentation
+
+`lintConfig` builds a `Config` independently of execution. `lint/evaluation`
+selects and checks files, applies suppression and line ranges, and returns a
+`RunResult`. Its typed events describe skips, progress, diagnostics, check failures,
+and completed files. Consumers may receive those events incrementally.
+
+The CLI adapter in `private/runner.nim` formats these results, writes JSONL and
+GitHub annotations, and chooses when to call `quit`. Evaluation itself does not
+write to stdout/stderr or report files. Semantic compiler configuration still runs
+as before, including its compile-time side effects and termination limitations.
 
 # Library Surface
 

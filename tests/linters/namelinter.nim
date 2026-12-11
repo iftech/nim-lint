@@ -14,19 +14,13 @@ type
     prefix*: string = "k"
 #ANCHOR_END: settings
 
-proc runVarNames(ast: PNode, s: VarNamesSettings): seq[Finding] =
+proc runVarNames(source: string, ast: PNode, s: VarNamesSettings): seq[Finding] =
   for node in ast.sons:
     if node.kind == nkVarSection:
       for def in node.sons:
         if def[0].kind != nkIdent:
           continue
         let name = def[0].ident.s
-
-        if name == "killTheLinter":
-          raise newException(ValueError, "There is a bug in this check")
-
-        if name == "killTheLinter2":
-          raise newException(AssertionDefect, "There is a bug in this check")
 
         if name.len < s.minLength:
           result.add def[0].toFinding(
@@ -54,6 +48,5 @@ proc runConstNames(source: string, ast: PNode, s: ConstNamesSettings): seq[Findi
 #ANCHOR_END: runConstNames
 
 let
-  nameLinter* = Linter()
-  varNames* = nameLinter.addCheck(runVarNames)
-  constNames* = nameLinter.addCheck(runConstNames)
+  varNames* = initCheck(runVarNames)
+  constNames* = initCheck(runConstNames)

@@ -15,9 +15,9 @@
 import ./lint/private/[types, config]
 
 # What a linter author needs: the types and helpers for declaring checks.
-export types.Linter, types.Check, types.SemCheck, types.Finding
+export types.Check, types.SemCheck, types.Finding, types.initCheck
 {.push warning[Deprecated]: off.}
-export types.addCheck
+export types.Linter, types.addCheck
 {.pop.}
 export types.toFinding
 

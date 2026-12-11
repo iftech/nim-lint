@@ -59,6 +59,4 @@ proc runCustomDollar(
         "type `" & declaration.sym.name.s & "` has no custom `$` overload"
       )
 
-let
-  stringifyLinter* = Linter()
-  customDollar* = stringifyLinter.addCheck(runCustomDollar)
+let customDollar* = initCheck(runCustomDollar)

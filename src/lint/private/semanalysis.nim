@@ -13,6 +13,13 @@ import std/[json, os, osproc]
 # Compile the stdlib VM callbacks used by configuration scripts and macros.
 {.define: nimcore.}
 
+# Recursive compiler analysis can exhaust the default Windows executable stack.
+when defined(windows):
+  when defined(vcc) or defined(clangcl):
+    {.passL: "/STACK:16777216".}
+  else:
+    {.passL: "-Wl,--stack,16777216".}
+
 import
   compiler/[
     ast, commands, condsyms, extccomp, idents, lineinfos, modulegraphs, msgs, nimconf,

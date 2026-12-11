@@ -5,7 +5,22 @@
 
 Lint ships with some universal project-agnostic checks.
 
-To use them, import `lint/checks` in your [config](config.html).
+To use them, import them in your [config](config.html). Each check lives in its own module, so you can import only the ones you need:
+
+.. code-block:: nim
+
+  import lint
+  import lint/checks/header
+  import lint/checks/globals
+
+Or import every stock check at once:
+
+.. code-block:: nim
+
+  import lint
+  import lint/checks
+
+Both forms expose the same check values and settings types. Importing a single module keeps the config's namespace small and makes it obvious which checks the project uses; importing `lint/checks` is shorter when you use most of them.
 
 # header
 
@@ -61,3 +76,37 @@ Patterns use the syntax supported by the `regex` package. Use Nim raw string lit
 - All matches on a line are checked, not just the first. Forbidden patterns are independent, so overlapping patterns can report the same source text more than once.
 - An allowed expression exempts only the current forbidden match. Matching some other text on the line does not suppress a finding.
 - Findings point to the start of the match. The runner applies the usual `#nolint` suppression and requested line ranges.
+
+# globals
+
+The [let globals] check reports declarations at module scope, where they become state shared by every routine in the file.
+
+Global variables are inputs to functions that their signatures do not show. They complicate testing, hide dependencies, and make code harder to read. Prefer passing state explicitly, or grouping it in a type.
+
+The test config declares:
+
+.. include:: ../tests/linter.nim
+  :code:
+  :start-after: #ANCHOR: globalsCheck
+  :end-before: #ANCHOR_END: globalsCheck
+
+This is an ordinary `check`, not a `semCheck`, so it does not require `--semantic`.
+
+## Settings
+
+| Setting      | Type                       | Default                                        | Description                                                                                       |
+| ------------ | -------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `forbidden`  | `set[ForbiddenCategory]`   | `{vars}`                                       | Which kinds of module-scope declarations to report.                                               |
+| `findingMsg` | `string`                   | `$forbiddenDeclaration` is declared at module scope. Avoid global variables as they introduce implicit dependencies that are not visible in function signatures, complicate testing, reduce readability, increase code complexity, and hinder reusability by coupling functions to external state. | Message template. `$forbiddenDeclaration` is replaced with the declared name. |
+
+`ForbiddenCategory` has three values: `vars`, `lets`, and `consts`. Combine them freely: `{vars, lets}` forbids mutable and immutable module-scope values but permits constants, and `{}` disables the check.
+
+## Reported declarations
+
+- `var` declarations, including `threadvar` and exported `var*` names.
+- `let` and `const` declarations, when the corresponding category is in `forbidden`.
+- Declarations inside a module-scope `when` branch, since they are still module-scope names.
+
+Declarations inside routines are not reported: locals in `proc`, `func`, `method`, `iterator`, `converter`, `template`, and `macro` bodies are invisible to the check. Neither are `type` declarations, imports, or exports.
+
+Each declared name produces its own finding, so `var a, b: int` reports both `a` and `b`. Findings point at the name, and the runner applies the usual `#nolint` suppression and requested line ranges. To keep a justified global, put `#nolint` on the line that declares it.
