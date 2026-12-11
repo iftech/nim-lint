@@ -1,0 +1,12 @@
+nimTitle	evaluation	evaluation.html	module src/lint/evaluation		0
+nim	ExitMode	evaluation.html#ExitMode	enum ExitMode		21
+nim	ReportedFinding	evaluation.html#ReportedFinding	object ReportedFinding		28
+nim	StepReport	evaluation.html#StepReport	object StepReport		35
+nim	FileReport	evaluation.html#FileReport	object FileReport		39
+nim	RunReport	evaluation.html#RunReport	object RunReport		45
+nim	RunEventKind	evaluation.html#RunEventKind	enum RunEventKind		51
+nim	RunEvent	evaluation.html#RunEvent	object RunEvent		65
+nim	RunResult	evaluation.html#RunResult	object RunResult		76
+nim	ParseFailure	evaluation.html#ParseFailure	object ParseFailure		82
+nim	exitMode	evaluation.html#exitMode,RunReport	proc exitMode(report: RunReport): ExitMode		126
+nim	evaluate	evaluation.html#evaluate,Config,seq[Target],proc(RunEvent)	proc evaluate(config: Config; targets: seq[Target] = @[]; semantic = false;\n         onEvent: proc (event: RunEvent) {.gcsafe.} = nil): RunResult		135

@@ -28,7 +28,7 @@
     <label for="nav-toggle" id="nav-overlay"></label>
     <div class="container">
       <h1 class="title">Index</h1>
-      Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
+      Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="checks/globals.html">checks/globals</a>, <a href="checks/header.html">checks/header</a>, <a href="checks/patterns.html">checks/patterns</a>, <a href="evaluation.html">evaluation</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
 <dl><dt><a name="%60%24%60" href="#%60%24%60"><span>`$`:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string" href="private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string</a></li>
@@ -65,33 +65,65 @@
 <li><a class="reference external"
           data-doc-search-tag="types: object Config" href="private/types.html#Config">types: object Config</a></li>
           </ul></dd>
+<dt><a name="consts" href="#consts"><span>consts:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="globals: ForbiddenCategory.consts" href="checks/globals.html#consts">globals: ForbiddenCategory.consts</a></li>
+          </ul></dd>
+<dt><a name="evaluate" href="#evaluate"><span>evaluate:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="evaluation: proc evaluate(config: Config; targets: seq[Target] = @[]; semantic = false;
+         onEvent: proc (event: RunEvent) {.gcsafe.} = nil): RunResult" href="evaluation.html#evaluate%2CConfig%2Cseq%5BTarget%5D%2Cproc%28RunEvent%29">evaluation: proc evaluate(config: Config; targets: seq[Target] = @[]; semantic = false;
+         onEvent: proc (event: RunEvent) {.gcsafe.} = nil): RunResult</a></li>
+          </ul></dd>
 <dt><a name="ExitMode" href="#ExitMode"><span>ExitMode:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: enum ExitMode" href="private/runner.html#ExitMode">runner: enum ExitMode</a></li>
+          data-doc-search-tag="evaluation: enum ExitMode" href="evaluation.html#ExitMode">evaluation: enum ExitMode</a></li>
           </ul></dd>
 <dt><a name="exitMode" href="#exitMode"><span>exitMode:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: proc exitMode(report: RunReport): ExitMode" href="private/runner.html#exitMode%2CRunReport">runner: proc exitMode(report: RunReport): ExitMode</a></li>
+          data-doc-search-tag="evaluation: proc exitMode(report: RunReport): ExitMode" href="evaluation.html#exitMode%2CRunReport">evaluation: proc exitMode(report: RunReport): ExitMode</a></li>
           </ul></dd>
 <dt><a name="FileReport" href="#FileReport"><span>FileReport:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object FileReport" href="private/runner.html#FileReport">runner: object FileReport</a></li>
+          data-doc-search-tag="evaluation: object FileReport" href="evaluation.html#FileReport">evaluation: object FileReport</a></li>
           </ul></dd>
 <dt><a name="Finding" href="#Finding"><span>Finding:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="types: object Finding" href="private/types.html#Finding">types: object Finding</a></li>
           </ul></dd>
+<dt><a name="ForbiddenCategory" href="#ForbiddenCategory"><span>ForbiddenCategory:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="globals: enum ForbiddenCategory" href="checks/globals.html#ForbiddenCategory">globals: enum ForbiddenCategory</a></li>
+          </ul></dd>
+<dt><a name="globals" href="#globals"><span>globals:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="globals: let globals" href="checks/globals.html#globals">globals: let globals</a></li>
+          </ul></dd>
+<dt><a name="GlobalsSettings" href="#GlobalsSettings"><span>GlobalsSettings:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="globals: object GlobalsSettings" href="checks/globals.html#GlobalsSettings">globals: object GlobalsSettings</a></li>
+          </ul></dd>
 <dt><a name="header" href="#header"><span>header:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="checks: let header" href="checks.html#header">checks: let header</a></li>
+          data-doc-search-tag="header: let header" href="checks/header.html#header">header: let header</a></li>
           </ul></dd>
 <dt><a name="HeaderSettings" href="#HeaderSettings"><span>HeaderSettings:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="checks: object HeaderSettings" href="checks.html#HeaderSettings">checks: object HeaderSettings</a></li>
+          data-doc-search-tag="header: object HeaderSettings" href="checks/header.html#HeaderSettings">header: object HeaderSettings</a></li>
           </ul></dd>
 <dt><a name="helpText" href="#helpText"><span>helpText:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="cli: const helpText" href="private/cli.html#helpText">cli: const helpText</a></li>
+          </ul></dd>
+<dt><a name="initCheck" href="#initCheck"><span>initCheck:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="types: proc initCheck[S](run: proc (source: string; ast: PNode; typed: PNode; settings: S): seq[
+    Finding]; defaults: S = default(S)): SemCheck[S]" href="private/types.html#initCheck%2Cproc%28string%2CPNode%2CPNode%2CS%29%2CS">types: proc initCheck[S](run: proc (source: string; ast: PNode; typed: PNode; settings: S): seq[
+    Finding]; defaults: S = default(S)): SemCheck[S]</a></li>
+          <li><a class="reference external"
+          data-doc-search-tag="types: proc initCheck[S](run: proc (source: string; ast: PNode; settings: S): seq[Finding];
+             defaults: S = default(S)): Check[S]" href="private/types.html#initCheck%2Cproc%28string%2CPNode%2CS%29%2CS">types: proc initCheck[S](run: proc (source: string; ast: PNode; settings: S): seq[Finding];
+             defaults: S = default(S)): Check[S]</a></li>
           </ul></dd>
 <dt><a name="inRanges" href="#inRanges"><span>inRanges:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -103,6 +135,14 @@
           <li><a class="reference external"
           data-doc-search-tag="suppress: proc isSuppressed(line: string): bool" href="private/suppress.html#isSuppressed%2Cstring">suppress: proc isSuppressed(line: string): bool</a></li>
           </ul></dd>
+<dt><a name="lets" href="#lets"><span>lets:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="globals: ForbiddenCategory.lets" href="checks/globals.html#lets">globals: ForbiddenCategory.lets</a></li>
+          </ul></dd>
+<dt><a name="lintConfig" href="#lintConfig"><span>lintConfig:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="config: macro lintConfig(body: untyped): untyped" href="private/config.html#lintConfig.m%2Cuntyped">config: macro lintConfig(body: untyped): untyped</a></li>
+          </ul></dd>
 <dt><a name="Linter" href="#Linter"><span>Linter:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="types: object Linter" href="private/types.html#Linter">types: object Linter</a></li>
@@ -113,7 +153,7 @@
           </ul></dd>
 <dt><a name="ParseFailure" href="#ParseFailure"><span>ParseFailure:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object ParseFailure" href="private/runner.html#ParseFailure">runner: object ParseFailure</a></li>
+          data-doc-search-tag="evaluation: object ParseFailure" href="evaluation.html#ParseFailure">evaluation: object ParseFailure</a></li>
           </ul></dd>
 <dt><a name="parseOptions" href="#parseOptions"><span>parseOptions:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -125,15 +165,15 @@
           </ul></dd>
 <dt><a name="patterns" href="#patterns"><span>patterns:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="checks: let patterns" href="checks.html#patterns">checks: let patterns</a></li>
+          data-doc-search-tag="patterns: let patterns" href="checks/patterns.html#patterns">patterns: let patterns</a></li>
           </ul></dd>
 <dt><a name="PatternsSettings" href="#PatternsSettings"><span>PatternsSettings:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="checks: object PatternsSettings" href="checks.html#PatternsSettings">checks: object PatternsSettings</a></li>
+          data-doc-search-tag="patterns: object PatternsSettings" href="checks/patterns.html#PatternsSettings">patterns: object PatternsSettings</a></li>
           </ul></dd>
 <dt><a name="ReportedFinding" href="#ReportedFinding"><span>ReportedFinding:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object ReportedFinding" href="private/runner.html#ReportedFinding">runner: object ReportedFinding</a></li>
+          data-doc-search-tag="evaluation: object ReportedFinding" href="evaluation.html#ReportedFinding">evaluation: object ReportedFinding</a></li>
           </ul></dd>
 <dt><a name="run" href="#run"><span>run:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -141,13 +181,37 @@
     semantic = false; verbose = false; reportPath = &quot;&quot;)" href="private/runner.html#run%2CConfig%2Cseq%5BTarget%5D%2Cstring">runner: proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
     semantic = false; verbose = false; reportPath = &quot;&quot;)</a></li>
           </ul></dd>
+<dt><a name="RunEvent" href="#RunEvent"><span>RunEvent:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="evaluation: object RunEvent" href="evaluation.html#RunEvent">evaluation: object RunEvent</a></li>
+          </ul></dd>
+<dt><a name="RunEventKind" href="#RunEventKind"><span>RunEventKind:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="evaluation: enum RunEventKind" href="evaluation.html#RunEventKind">evaluation: enum RunEventKind</a></li>
+          </ul></dd>
+<dt><a name="runGlobals" href="#runGlobals"><span>runGlobals:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="globals: proc runGlobals(source: string; ast: PNode; settings: GlobalsSettings): seq[Finding]" href="checks/globals.html#runGlobals%2Cstring%2CPNode%2CGlobalsSettings">globals: proc runGlobals(source: string; ast: PNode; settings: GlobalsSettings): seq[Finding]</a></li>
+          </ul></dd>
+<dt><a name="runHeader" href="#runHeader"><span>runHeader:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="header: proc runHeader(source: string; ast: PNode; settings: HeaderSettings): seq[Finding]" href="checks/header.html#runHeader%2Cstring%2CPNode%2CHeaderSettings">header: proc runHeader(source: string; ast: PNode; settings: HeaderSettings): seq[Finding]</a></li>
+          </ul></dd>
 <dt><a name="runLint" href="#runLint"><span>runLint:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="config: macro runLint(body: untyped): untyped" href="private/config.html#runLint.m%2Cuntyped">config: macro runLint(body: untyped): untyped</a></li>
+          data-doc-search-tag="config: template runLint(body: untyped)" href="private/config.html#runLint.t%2Cuntyped">config: template runLint(body: untyped)</a></li>
+          </ul></dd>
+<dt><a name="runPatterns" href="#runPatterns"><span>runPatterns:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="patterns: proc runPatterns(source: string; ast: PNode; settings: PatternsSettings): seq[Finding]" href="checks/patterns.html#runPatterns%2Cstring%2CPNode%2CPatternsSettings">patterns: proc runPatterns(source: string; ast: PNode; settings: PatternsSettings): seq[Finding]</a></li>
           </ul></dd>
 <dt><a name="RunReport" href="#RunReport"><span>RunReport:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object RunReport" href="private/runner.html#RunReport">runner: object RunReport</a></li>
+          data-doc-search-tag="evaluation: object RunReport" href="evaluation.html#RunReport">evaluation: object RunReport</a></li>
+          </ul></dd>
+<dt><a name="RunResult" href="#RunResult"><span>RunResult:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="evaluation: object RunResult" href="evaluation.html#RunResult">evaluation: object RunResult</a></li>
           </ul></dd>
 <dt><a name="SemCheck" href="#SemCheck"><span>SemCheck:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -171,7 +235,7 @@
           </ul></dd>
 <dt><a name="StepReport" href="#StepReport"><span>StepReport:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object StepReport" href="private/runner.html#StepReport">runner: object StepReport</a></li>
+          data-doc-search-tag="evaluation: object StepReport" href="evaluation.html#StepReport">evaluation: object StepReport</a></li>
           </ul></dd>
 <dt><a name="StepSetting" href="#StepSetting"><span>StepSetting:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -189,11 +253,15 @@
 <li><a class="reference external"
           data-doc-search-tag="types: proc toFinding(node: PNode; msg: string): Finding" href="private/types.html#toFinding%2CPNode%2Cstring">types: proc toFinding(node: PNode; msg: string): Finding</a></li>
           </ul></dd>
+<dt><a name="vars" href="#vars"><span>vars:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="globals: ForbiddenCategory.vars" href="checks/globals.html#vars">globals: ForbiddenCategory.vars</a></li>
+          </ul></dd>
 </dl>
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 07:22:49 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:43:06 UTC</small>
       </div>
     </div>
   </div>

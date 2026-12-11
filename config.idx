@@ -2,4 +2,5 @@ markupTitle	Config File	config.html	Config File		0
 heading	Global config	config.html#global-config	 Global config		0
 heading	Step config	config.html#step-config	 Step config		0
 heading	Checks	config.html#checks	 Checks		0
+heading	Programmatic evaluation	config.html#programmatic-evaluation	 Programmatic evaluation		0
 heading	Linters	config.html#linters	 Linters		0

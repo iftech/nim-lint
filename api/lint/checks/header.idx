@@ -1,0 +1,4 @@
+nimTitle	header	checks/header.html	module src/lint/checks/header		0
+nim	HeaderSettings	checks/header.html#HeaderSettings	object HeaderSettings		15
+nim	runHeader	checks/header.html#runHeader,string,PNode,HeaderSettings	proc runHeader(source: string; ast: PNode; settings: HeaderSettings): seq[Finding]		19
+nim	header	checks/header.html#header	let header		25

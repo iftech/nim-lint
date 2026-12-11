@@ -75,7 +75,7 @@
   line*: int
   col*: int
   msg*: string">Finding</a></li>
-<li><a class="reference" href="#Linter" title="Linter = object">Linter</a></li>
+<li><a class="reference" href="#Linter" title="Linter {.deprecated: &quot;Construct checks with initCheck instead.&quot;.} = object">Linter</a></li>
 <li><a class="reference" href="#SemCheck" title="SemCheck[S] = object
   run*: proc (source: string; ast: PNode; typed: PNode; settings: S): seq[
       Finding]
@@ -116,6 +116,15 @@
             defaults: S = default(S)): SemCheck[S]">addCheck[S](linter: Linter; run: proc (source: string; ast: PNode; typed: PNode;
                                        settings: S): seq[Finding];
             defaults: S = default(S)): SemCheck[S]</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">initCheck
+  <li><a class="reference" href="#initCheck%2Cproc%28string%2CPNode%2CS%29%2CS" title="initCheck[S](run: proc (source: string; ast: PNode; settings: S): seq[Finding];
+             defaults: S = default(S)): Check[S]">initCheck[S](run: proc (source: string; ast: PNode; settings: S): seq[Finding];
+             defaults: S = default(S)): Check[S]</a></li>
+<li><a class="reference" href="#initCheck%2Cproc%28string%2CPNode%2CPNode%2CS%29%2CS" title="initCheck[S](run: proc (source: string; ast: PNode; typed: PNode; settings: S): seq[
+    Finding]; defaults: S = default(S)): SemCheck[S]">initCheck[S](run: proc (source: string; ast: PNode; typed: PNode; settings: S): seq[
+    Finding]; defaults: S = default(S)): SemCheck[S]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">toFinding
@@ -162,8 +171,8 @@
   <dd>
     
     Source selection and ordered checking steps for a run.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L54" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L54" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L55" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L55" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -181,10 +190,13 @@
   </dd>
 </div>
 <div id="Linter">
-  <dt><pre><a href="#Linter"><span class="Identifier">Linter</span></a> <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
+  <dt><pre><a href="#Linter"><span class="Identifier">Linter</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">deprecated</span><span class="Other">:</span> <span class="StringLit">&quot;Construct checks with initCheck instead.&quot;</span></span>.} <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
   <dd>
-    
-    A group of checks. A linter module exports one <tt class="docutils literal"><span class="pre"><span class="Identifier">Linter</span></span></tt> value.
+    <div class="deprecation-message">
+  <b>Deprecated:</b> Construct checks with initCheck instead.
+</div>
+
+    Compatibility placeholder; checks are grouped by their Nim modules.
     <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L36" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
 <a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L36" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
@@ -222,8 +234,8 @@
   <dd>
     
     One declared <tt class="docutils literal"><span class="pre"><span class="Identifier">step</span></span></tt> block.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L49" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L49" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L50" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L50" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -239,8 +251,8 @@
   <dd>
     
     Runtime form of one <tt class="docutils literal"><span class="pre"><span class="Identifier">check</span></span></tt> or <tt class="docutils literal"><span class="pre"><span class="Identifier">semCheck</span></span></tt> entry, with its settings, type-erased at the last moment.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L38" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L38" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L39" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L39" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -253,41 +265,74 @@
     <div id="addCheck-procs-all">
   <div id="addCheck,Linter,proc(string,PNode,S),S">
   <dt><pre><span class="Keyword">proc</span> <a href="#addCheck%2CLinter%2Cproc%28string%2CPNode%2CS%29%2CS"><span class="Identifier">addCheck</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">linter</span><span class="Other">:</span> <a href="#Linter"><span class="Identifier">Linter</span></a><span class="Other">;</span> <span class="Identifier">run</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">ast</span><span class="Other">:</span> <span class="Identifier">PNode</span><span class="Other">;</span>
-    <span class="Identifier">settings</span><span class="Other">:</span> <span class="Identifier">S</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Finding"><span class="Identifier">Finding</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">defaults</span><span class="Other">:</span> <span class="Identifier">S</span> <span class="Other">=</span> <span class="Identifier">default</span><span class="Other">(</span><span class="Identifier">S</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <a href="#Check"><span class="Identifier">Check</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span></pre></dt>
+    <span class="Identifier">settings</span><span class="Other">:</span> <span class="Identifier">S</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Finding"><span class="Identifier">Finding</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">defaults</span><span class="Other">:</span> <span class="Identifier">S</span> <span class="Other">=</span> <span class="Identifier">default</span><span class="Other">(</span><span class="Identifier">S</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <a href="#Check"><span class="Identifier">Check</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">deprecated</span><span class="Other">:</span> <span class="StringLit">&quot;Use initCheck(run, defaults) instead.&quot;</span></span>.}</pre></dt>
   <dd>
-    
-    <p>Used by linter modules to declare one check, its settings type, and the settings to use when a config does not provide any.</p>
-<p>The check has no name of its own: a config refers to it by the identifier it binds the result to, and that identifier is what the report shows.</p>
+    <div class="deprecation-message">
+  <b>Deprecated:</b> Use initCheck(run, defaults) instead.
+</div>
 
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L59" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L59" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    Compatibility adapter for ordinary checks.
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L80" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L80" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 <div id="addCheck,Linter,proc(PNode,S),S">
   <dt><pre><span class="Keyword">proc</span> <a href="#addCheck%2CLinter%2Cproc%28PNode%2CS%29%2CS"><span class="Identifier">addCheck</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">linter</span><span class="Other">:</span> <a href="#Linter"><span class="Identifier">Linter</span></a><span class="Other">;</span>
                  <span class="Identifier">run</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">ast</span><span class="Other">:</span> <span class="Identifier">PNode</span><span class="Other">;</span> <span class="Identifier">settings</span><span class="Other">:</span> <span class="Identifier">S</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Finding"><span class="Identifier">Finding</span></a><span class="Other">]</span><span class="Other">;</span>
-                 <span class="Identifier">defaults</span><span class="Other">:</span> <span class="Identifier">S</span> <span class="Other">=</span> <span class="Identifier">default</span><span class="Other">(</span><span class="Identifier">S</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <a href="#Check"><span class="Identifier">Check</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">deprecated</span><span class="Other">:</span> <span class="StringLit">&quot;Use addCheck with proc(source: string, ast: PNode, settings: S) to receive the original source text.&quot;</span></span>.}</pre></dt>
+                 <span class="Identifier">defaults</span><span class="Other">:</span> <span class="Identifier">S</span> <span class="Other">=</span> <span class="Identifier">default</span><span class="Other">(</span><span class="Identifier">S</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <a href="#Check"><span class="Identifier">Check</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">deprecated</span><span class="Other">:</span> <span class="StringLit">&quot;Use initCheck with proc(source: string, ast: PNode, settings: S) to receive the original source text.&quot;</span></span>.}</pre></dt>
   <dd>
     <div class="deprecation-message">
-  <b>Deprecated:</b> Use addCheck with proc(source: string, ast: PNode, settings: S) to receive the original source text.
+  <b>Deprecated:</b> Use initCheck with proc(source: string, ast: PNode, settings: S) to receive the original source text.
 </div>
 
     Adapts a legacy AST-only callback; new checks also receive source text.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L72" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L72" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L88" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L88" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 <div id="addCheck,Linter,proc(string,PNode,PNode,S),S">
   <dt><pre><span class="Keyword">proc</span> <a href="#addCheck%2CLinter%2Cproc%28string%2CPNode%2CPNode%2CS%29%2CS"><span class="Identifier">addCheck</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">linter</span><span class="Other">:</span> <a href="#Linter"><span class="Identifier">Linter</span></a><span class="Other">;</span> <span class="Identifier">run</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">ast</span><span class="Other">:</span> <span class="Identifier">PNode</span><span class="Other">;</span>
     <span class="Identifier">typed</span><span class="Other">:</span> <span class="Identifier">PNode</span><span class="Other">;</span> <span class="Identifier">settings</span><span class="Other">:</span> <span class="Identifier">S</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Finding"><span class="Identifier">Finding</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">defaults</span><span class="Other">:</span> <span class="Identifier">S</span> <span class="Other">=</span> <span class="Identifier">default</span><span class="Other">(</span><span class="Identifier">S</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <a href="#SemCheck"><span class="Identifier">SemCheck</span></a><span class="Other">[</span>
-    <span class="Identifier">S</span><span class="Other">]</span></pre></dt>
+    <span class="Identifier">S</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">deprecated</span><span class="Other">:</span> <span class="StringLit">&quot;Use initCheck(run, defaults) instead.&quot;</span></span>.}</pre></dt>
+  <dd>
+    <div class="deprecation-message">
+  <b>Deprecated:</b> Use initCheck(run, defaults) instead.
+</div>
+
+    Compatibility adapter for semantic checks.
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L103" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L103" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+
+  </dd>
+</div>
+
+</div>
+<div id="initCheck-procs-all">
+  <div id="initCheck,proc(string,PNode,S),S">
+  <dt><pre><span class="Keyword">proc</span> <a href="#initCheck%2Cproc%28string%2CPNode%2CS%29%2CS"><span class="Identifier">initCheck</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">run</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">ast</span><span class="Other">:</span> <span class="Identifier">PNode</span><span class="Other">;</span> <span class="Identifier">settings</span><span class="Other">:</span> <span class="Identifier">S</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span>
+    <a href="#Finding"><span class="Identifier">Finding</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">defaults</span><span class="Other">:</span> <span class="Identifier">S</span> <span class="Other">=</span> <span class="Identifier">default</span><span class="Other">(</span><span class="Identifier">S</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <a href="#Check"><span class="Identifier">Check</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span></pre></dt>
   <dd>
     
-    Declares a semantic check, with the same settings rules as an ordinary check.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L88" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L88" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <p>Used by linter modules to declare one check, its settings type, and the settings to use when a config does not provide any.</p>
+<p>The check has no name of its own: a config refers to it by the identifier it binds the result to, and that identifier is what the report shows.</p>
+
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L60" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L60" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+
+  </dd>
+</div>
+<div id="initCheck,proc(string,PNode,PNode,S),S">
+  <dt><pre><span class="Keyword">proc</span> <a href="#initCheck%2Cproc%28string%2CPNode%2CPNode%2CS%29%2CS"><span class="Identifier">initCheck</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">run</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">ast</span><span class="Other">:</span> <span class="Identifier">PNode</span><span class="Other">;</span> <span class="Identifier">typed</span><span class="Other">:</span> <span class="Identifier">PNode</span><span class="Other">;</span>
+                             <span class="Identifier">settings</span><span class="Other">:</span> <span class="Identifier">S</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Finding"><span class="Identifier">Finding</span></a><span class="Other">]</span><span class="Other">;</span>
+                  <span class="Identifier">defaults</span><span class="Other">:</span> <span class="Identifier">S</span> <span class="Other">=</span> <span class="Identifier">default</span><span class="Other">(</span><span class="Identifier">S</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <a href="#SemCheck"><span class="Identifier">SemCheck</span></a><span class="Other">[</span><span class="Identifier">S</span><span class="Other">]</span></pre></dt>
+  <dd>
+    
+    Constructs a semantic check with its default settings.
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L72" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L72" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -300,8 +345,8 @@
   <dd>
     
     Builds a finding located at a node.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L96" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L96" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/types.nim#L113" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/types.nim#L113" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -317,7 +362,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 07:22:43 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:42:58 UTC</small>
       </div>
     </div>
   </div>

@@ -28,7 +28,7 @@
     <label for="nav-toggle" id="nav-overlay"></label>
     <div class="container">
       <h1 class="title">Index</h1>
-      Modules: <a href="lint.html">lint</a>, <a href="lint/private/cli.html">lint/private/cli</a>, <a href="lint/private/config.html">lint/private/config</a>, <a href="lint/private/runner.html">lint/private/runner</a>, <a href="lint/private/semanalysis.html">lint/private/semanalysis</a>, <a href="lint/private/suppress.html">lint/private/suppress</a>, <a href="lint/private/types.html">lint/private/types</a>.<br/><p /><h2>API symbols</h2>
+      Modules: <a href="lint.html">lint</a>, <a href="lint/evaluation.html">lint/evaluation</a>, <a href="lint/private/cli.html">lint/private/cli</a>, <a href="lint/private/config.html">lint/private/config</a>, <a href="lint/private/runner.html">lint/private/runner</a>, <a href="lint/private/semanalysis.html">lint/private/semanalysis</a>, <a href="lint/private/suppress.html">lint/private/suppress</a>, <a href="lint/private/types.html">lint/private/types</a>.<br/><p /><h2>API symbols</h2>
 <dl><dt><a name="%60%24%60" href="#%60%24%60"><span>`$`:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string" href="lint/private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string</a></li>
@@ -65,17 +65,23 @@
 <li><a class="reference external"
           data-doc-search-tag="types: object Config" href="lint/private/types.html#Config">types: object Config</a></li>
           </ul></dd>
+<dt><a name="evaluate" href="#evaluate"><span>evaluate:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="evaluation: proc evaluate(config: Config; targets: seq[Target] = @[]; semantic = false;
+         onEvent: proc (event: RunEvent) {.gcsafe.} = nil): RunResult" href="lint/evaluation.html#evaluate%2CConfig%2Cseq%5BTarget%5D%2Cproc%28RunEvent%29">evaluation: proc evaluate(config: Config; targets: seq[Target] = @[]; semantic = false;
+         onEvent: proc (event: RunEvent) {.gcsafe.} = nil): RunResult</a></li>
+          </ul></dd>
 <dt><a name="ExitMode" href="#ExitMode"><span>ExitMode:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: enum ExitMode" href="lint/private/runner.html#ExitMode">runner: enum ExitMode</a></li>
+          data-doc-search-tag="evaluation: enum ExitMode" href="lint/evaluation.html#ExitMode">evaluation: enum ExitMode</a></li>
           </ul></dd>
 <dt><a name="exitMode" href="#exitMode"><span>exitMode:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: proc exitMode(report: RunReport): ExitMode" href="lint/private/runner.html#exitMode%2CRunReport">runner: proc exitMode(report: RunReport): ExitMode</a></li>
+          data-doc-search-tag="evaluation: proc exitMode(report: RunReport): ExitMode" href="lint/evaluation.html#exitMode%2CRunReport">evaluation: proc exitMode(report: RunReport): ExitMode</a></li>
           </ul></dd>
 <dt><a name="FileReport" href="#FileReport"><span>FileReport:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object FileReport" href="lint/private/runner.html#FileReport">runner: object FileReport</a></li>
+          data-doc-search-tag="evaluation: object FileReport" href="lint/evaluation.html#FileReport">evaluation: object FileReport</a></li>
           </ul></dd>
 <dt><a name="Finding" href="#Finding"><span>Finding:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -84,6 +90,16 @@
 <dt><a name="helpText" href="#helpText"><span>helpText:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="cli: const helpText" href="lint/private/cli.html#helpText">cli: const helpText</a></li>
+          </ul></dd>
+<dt><a name="initCheck" href="#initCheck"><span>initCheck:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="types: proc initCheck[S](run: proc (source: string; ast: PNode; typed: PNode; settings: S): seq[
+    Finding]; defaults: S = default(S)): SemCheck[S]" href="lint/private/types.html#initCheck%2Cproc%28string%2CPNode%2CPNode%2CS%29%2CS">types: proc initCheck[S](run: proc (source: string; ast: PNode; typed: PNode; settings: S): seq[
+    Finding]; defaults: S = default(S)): SemCheck[S]</a></li>
+          <li><a class="reference external"
+          data-doc-search-tag="types: proc initCheck[S](run: proc (source: string; ast: PNode; settings: S): seq[Finding];
+             defaults: S = default(S)): Check[S]" href="lint/private/types.html#initCheck%2Cproc%28string%2CPNode%2CS%29%2CS">types: proc initCheck[S](run: proc (source: string; ast: PNode; settings: S): seq[Finding];
+             defaults: S = default(S)): Check[S]</a></li>
           </ul></dd>
 <dt><a name="inRanges" href="#inRanges"><span>inRanges:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -95,6 +111,10 @@
           <li><a class="reference external"
           data-doc-search-tag="suppress: proc isSuppressed(line: string): bool" href="lint/private/suppress.html#isSuppressed%2Cstring">suppress: proc isSuppressed(line: string): bool</a></li>
           </ul></dd>
+<dt><a name="lintConfig" href="#lintConfig"><span>lintConfig:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="config: macro lintConfig(body: untyped): untyped" href="lint/private/config.html#lintConfig.m%2Cuntyped">config: macro lintConfig(body: untyped): untyped</a></li>
+          </ul></dd>
 <dt><a name="Linter" href="#Linter"><span>Linter:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="types: object Linter" href="lint/private/types.html#Linter">types: object Linter</a></li>
@@ -105,7 +125,7 @@
           </ul></dd>
 <dt><a name="ParseFailure" href="#ParseFailure"><span>ParseFailure:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object ParseFailure" href="lint/private/runner.html#ParseFailure">runner: object ParseFailure</a></li>
+          data-doc-search-tag="evaluation: object ParseFailure" href="lint/evaluation.html#ParseFailure">evaluation: object ParseFailure</a></li>
           </ul></dd>
 <dt><a name="parseOptions" href="#parseOptions"><span>parseOptions:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -117,7 +137,7 @@
           </ul></dd>
 <dt><a name="ReportedFinding" href="#ReportedFinding"><span>ReportedFinding:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object ReportedFinding" href="lint/private/runner.html#ReportedFinding">runner: object ReportedFinding</a></li>
+          data-doc-search-tag="evaluation: object ReportedFinding" href="lint/evaluation.html#ReportedFinding">evaluation: object ReportedFinding</a></li>
           </ul></dd>
 <dt><a name="run" href="#run"><span>run:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -125,13 +145,25 @@
     semantic = false; verbose = false; reportPath = &quot;&quot;)" href="lint/private/runner.html#run%2CConfig%2Cseq%5BTarget%5D%2Cstring">runner: proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
     semantic = false; verbose = false; reportPath = &quot;&quot;)</a></li>
           </ul></dd>
+<dt><a name="RunEvent" href="#RunEvent"><span>RunEvent:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="evaluation: object RunEvent" href="lint/evaluation.html#RunEvent">evaluation: object RunEvent</a></li>
+          </ul></dd>
+<dt><a name="RunEventKind" href="#RunEventKind"><span>RunEventKind:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="evaluation: enum RunEventKind" href="lint/evaluation.html#RunEventKind">evaluation: enum RunEventKind</a></li>
+          </ul></dd>
 <dt><a name="runLint" href="#runLint"><span>runLint:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="config: macro runLint(body: untyped): untyped" href="lint/private/config.html#runLint.m%2Cuntyped">config: macro runLint(body: untyped): untyped</a></li>
+          data-doc-search-tag="config: template runLint(body: untyped)" href="lint/private/config.html#runLint.t%2Cuntyped">config: template runLint(body: untyped)</a></li>
           </ul></dd>
 <dt><a name="RunReport" href="#RunReport"><span>RunReport:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object RunReport" href="lint/private/runner.html#RunReport">runner: object RunReport</a></li>
+          data-doc-search-tag="evaluation: object RunReport" href="lint/evaluation.html#RunReport">evaluation: object RunReport</a></li>
+          </ul></dd>
+<dt><a name="RunResult" href="#RunResult"><span>RunResult:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="evaluation: object RunResult" href="lint/evaluation.html#RunResult">evaluation: object RunResult</a></li>
           </ul></dd>
 <dt><a name="SemCheck" href="#SemCheck"><span>SemCheck:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -155,7 +187,7 @@
           </ul></dd>
 <dt><a name="StepReport" href="#StepReport"><span>StepReport:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="runner: object StepReport" href="lint/private/runner.html#StepReport">runner: object StepReport</a></li>
+          data-doc-search-tag="evaluation: object StepReport" href="lint/evaluation.html#StepReport">evaluation: object StepReport</a></li>
           </ul></dd>
 <dt><a name="StepSetting" href="#StepSetting"><span>StepSetting:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -177,7 +209,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 07:22:41 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:42:56 UTC</small>
       </div>
     </div>
   </div>

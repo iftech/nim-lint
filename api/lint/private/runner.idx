@@ -1,10 +1,3 @@
 nimTitle	runner	private/runner.html	module src/lint/private/runner		0
-nim	ExitMode	private/runner.html#ExitMode	enum ExitMode		22
-nim	ReportedFinding	private/runner.html#ReportedFinding	object ReportedFinding		29
-nim	StepReport	private/runner.html#StepReport	object StepReport		36
-nim	FileReport	private/runner.html#FileReport	object FileReport		40
-nim	RunReport	private/runner.html#RunReport	object RunReport		46
-nim	ParseFailure	private/runner.html#ParseFailure	object ParseFailure		52
-nim	`$`	private/runner.html#$,RunReport	proc `$`(report: RunReport; githubAnnotations = false; color = false): string		228
-nim	exitMode	private/runner.html#exitMode,RunReport	proc exitMode(report: RunReport): ExitMode		285
-nim	run	private/runner.html#run,Config,seq[Target],string	proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;\n    semantic = false; verbose = false; reportPath = "")		296
+nim	`$`	private/runner.html#$,RunReport	proc `$`(report: RunReport; githubAnnotations = false; color = false): string		126
+nim	run	private/runner.html#run,Config,seq[Target],string	proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;\n    semantic = false; verbose = false; reportPath = "")		173

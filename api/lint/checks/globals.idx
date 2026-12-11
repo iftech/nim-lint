@@ -1,0 +1,8 @@
+nimTitle	globals	checks/globals.html	module src/lint/checks/globals		0
+nim	vars	checks/globals.html#vars	ForbiddenCategory.vars		16
+nim	lets	checks/globals.html#lets	ForbiddenCategory.lets		16
+nim	consts	checks/globals.html#consts	ForbiddenCategory.consts		16
+nim	ForbiddenCategory	checks/globals.html#ForbiddenCategory	enum ForbiddenCategory		16
+nim	GlobalsSettings	checks/globals.html#GlobalsSettings	object GlobalsSettings		21
+nim	runGlobals	checks/globals.html#runGlobals,string,PNode,GlobalsSettings	proc runGlobals(source: string; ast: PNode; settings: GlobalsSettings): seq[Finding]		49
+nim	globals	checks/globals.html#globals	let globals		93

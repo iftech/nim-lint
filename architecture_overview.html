@@ -69,6 +69,7 @@
 <li><a class="reference" id="semantic-mode-entry-points-and-dependencies_toc" href="#semantic-mode-entry-points-and-dependencies">Entry points and dependencies</a></li>
 <li><a class="reference" id="semantic-mode-errors-and-partial-trees_toc" href="#semantic-mode-errors-and-partial-trees">Errors and partial trees</a></li>
 </ul><li><a class="reference" id="execution-flow_toc" href="#execution-flow">Execution Flow</a></li>
+<li><a class="reference" id="evaluation-and-presentation_toc" href="#evaluation-and-presentation">Evaluation and presentation</a></li>
 <li><a class="reference" id="library-surface_toc" href="#library-surface">Library Surface</a></li>
 <li><a class="reference" id="exit-modes_toc" href="#exit-modes">Exit Modes</a></li>
 
@@ -146,6 +147,7 @@
 <p>When the flag is present, semantic analysis is needed only for files with applicable semantic checks after target selection and step-level exclusions. Import dependencies may still require analysis even if they are not themselves selected for linting.</p>
 <div class="admonition admonition-warning"><span class="admonition-warning-text"><b>Warning:</b></span>
 Semantic mode can be substantially more expensive than a run with only ordinary checks. It also evaluates compiler configuration scripts, macros, and compile-time code. It is not a passive or sandboxed inspection of source files.</div>
+<p>On Windows, Lint links executables with a 16 MiB main-thread stack reserve for recursive compiler analysis. Applications calling <tt class="docutils literal"><span class="pre">evaluate</span></tt> from a worker thread must provide enough stack for that thread separately.</p>
 
 <h2><a class="toc-backref" id="semantic-mode-compiler-configuration" href="#semantic-mode-compiler-configuration">Compiler configuration</a></h2><p>Lint delegates compiler configuration discovery and evaluation to the Nim compiler. It does not reproduce Nim's configuration search rules. Applicable system, user, parent-directory, project, and file-specific configuration is resolved by the compiler, including NimScript configuration that computes paths or defines dynamically.</p>
 <p>The reference context is a direct <tt class="docutils literal"><span class="pre">nim check</span></tt> of the selected file using the corresponding compiler version and environment. Settings used to compile the lint executable do not automatically become settings for the files being linted.</p>
@@ -187,6 +189,9 @@ A retained typed tree after errors is not a fully validated tree. Semantic check
 </ol>
 <p>The compiler may read and parse files as part of semantic analysis. Reusing the runner's parsed AST across checks does not imply that the compiler can reuse that same tree or avoid its own parsing.</p>
 
+<h1><a class="toc-backref" id="evaluation-and-presentation" href="#evaluation-and-presentation">Evaluation and presentation</a></h1><p><tt class="docutils literal"><span class="pre">lintConfig</span></tt> builds a <tt class="docutils literal"><span class="pre">Config</span></tt> independently of execution. <tt class="docutils literal"><span class="pre">lint/evaluation</span></tt> selects and checks files, applies suppression and line ranges, and returns a <tt class="docutils literal"><span class="pre">RunResult</span></tt>. Its typed events describe skips, progress, diagnostics, check failures, and completed files. Consumers may receive those events incrementally.</p>
+<p>The CLI adapter in <tt class="docutils literal"><span class="pre">private/runner.nim</span></tt> formats these results, writes JSONL and GitHub annotations, and chooses when to call <tt class="docutils literal"><span class="pre">quit</span></tt>. Evaluation itself does not write to stdout/stderr or report files. Semantic compiler configuration still runs as before, including its compile-time side effects and termination limitations.</p>
+
 <h1><a class="toc-backref" id="library-surface" href="#library-surface">Library Surface</a></h1><p>The library exposes the concepts needed to declare linters, checks, settings, configurations, and findings, together with the runner and CLI. The set of linters and checks is fixed by imports when the config is compiled; there is no runtime linter discovery.</p>
 <p>Checks receive the original source text and compiler-native syntax trees. Semantic checks receive a separate compiler-native typed tree as well. Lint does not replace those trees with its own syntax model. Inputs are shared for read-only use.</p>
 <p>Linter authors therefore depend on Nim's compiler tree definitions. Compiling the lint executable uses those compiler sources; setup details are described in <a class="reference external" href="./writing_a_linter.html">Writing a Linter</a>.</p>
@@ -207,7 +212,7 @@ A retained typed tree after errors is not a fully validated tree. Semantic check
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 07:22:51 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:43:07 UTC</small>
       </div>
     </div>
   </div>

@@ -1,2 +1,3 @@
 nimTitle	config	private/config.html	module src/lint/private/config		0
-nim	runLint	private/config.html#runLint.m,untyped	macro runLint(body: untyped): untyped		199
+nim	lintConfig	private/config.html#lintConfig.m,untyped	macro lintConfig(body: untyped): untyped		209
+nim	runLint	private/config.html#runLint.t,untyped	template runLint(body: untyped)		248

@@ -1,0 +1,4 @@
+nimTitle	patterns	checks/patterns.html	module src/lint/checks/patterns		0
+nim	PatternsSettings	checks/patterns.html#PatternsSettings	object PatternsSettings		16
+nim	runPatterns	checks/patterns.html#runPatterns,string,PNode,PatternsSettings	proc runPatterns(source: string; ast: PNode; settings: PatternsSettings): seq[Finding]		21
+nim	patterns	checks/patterns.html#patterns	let patterns		52

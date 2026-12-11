@@ -15,5 +15,6 @@ heading	Compiler configuration	architecture_overview.html#semantic-mode-compiler
 heading	Entry points and dependencies	architecture_overview.html#semantic-mode-entry-points-and-dependencies	  Entry points and dependencies		0
 heading	Errors and partial trees	architecture_overview.html#semantic-mode-errors-and-partial-trees	  Errors and partial trees		0
 heading	Execution Flow	architecture_overview.html#execution-flow	 Execution Flow		0
+heading	Evaluation and presentation	architecture_overview.html#evaluation-and-presentation	 Evaluation and presentation		0
 heading	Library Surface	architecture_overview.html#library-surface	 Library Surface		0
 heading	Exit Modes	architecture_overview.html#exit-modes	 Exit Modes		0

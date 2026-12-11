@@ -56,6 +56,7 @@
   <li><a class="reference" id="global-config_toc" href="#global-config">Global config</a></li>
 <li><a class="reference" id="step-config_toc" href="#step-config">Step config</a></li>
 <li><a class="reference" id="checks_toc" href="#checks">Checks</a></li>
+<li><a class="reference" id="programmatic-evaluation_toc" href="#programmatic-evaluation">Programmatic evaluation</a></li>
 <li><a class="reference" id="linters_toc" href="#linters">Linters</a></li>
 
 </ul>
@@ -67,13 +68,13 @@
 
     <div id="tocRoot"></div>
     
-    <p class="module-desc"><p>The config file is a Nim program. It imports Lint, imports the linters you want, and calls <a class="reference external" href="api/lint/private/config.html#runLint.m,untyped">config: runLint</a> with a block describing the run:</p>
+    <p class="module-desc"><p>The config file is a Nim program. It imports Lint, imports the linters you want, and calls <a class="reference external" href="api/lint/private/config.html#runLint.t,untyped">config: runLint</a> with a block describing the run:</p>
 <pre class="listing"><span class="Keyword">import</span> <span class="Identifier">lint</span>
 <span class="Keyword">import</span> <span class="Identifier">lint</span><span class="Operator">/</span><span class="Identifier">checks</span>
 
-<span class="Keyword">import</span> <span class="Identifier">namelinter</span>
+<span class="Keyword">import</span> <span class="Identifier">linters</span><span class="Operator">/</span><span class="Identifier">namelinter</span>
 <span class="Keyword">import</span> <span class="Identifier">commentlinter</span>
-<span class="Keyword">import</span> <span class="Identifier">stringifylinter</span>
+<span class="Keyword">import</span> <span class="Identifier">linters</span><span class="Operator">/</span><span class="Identifier">stringifylinter</span>
 
 <span class="Identifier">runLint</span><span class="Punctuation">:</span>
   <span class="Comment">#ANCHOR: globalConfig</span>
@@ -85,7 +86,7 @@
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check naming&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span>
       <span class="StringLit">&quot;./src/skip/skipped2.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span>
-      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span>
+      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/globals.nim&quot;</span><span class="Punctuation">,</span>
     <span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">varNames</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
@@ -101,7 +102,7 @@
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">todoComments</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
-<span class="Comment">#ANCHOR: headerCheck</span>
+    <span class="Comment">#ANCHOR: headerCheck</span>
     <span class="Identifier">check</span> <span class="Identifier">header</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
       <span class="Identifier">settings</span><span class="Punctuation">:</span>
@@ -109,8 +110,8 @@
 # SPDX-License-Identifier: MIT
 &quot;&quot;&quot;</span>
         <span class="Identifier">findingMsg</span> <span class="Operator">=</span> <span class="StringLit">&quot;missing or incorrect license header&quot;</span>
-<span class="Comment">#ANCHOR_END: headerCheck</span>
-<span class="Comment">#ANCHOR: patternsCheck</span>
+    <span class="Comment">#ANCHOR_END: headerCheck</span>
+    <span class="Comment">#ANCHOR: patternsCheck</span>
     <span class="Identifier">check</span> <span class="Identifier">patterns</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
       <span class="Identifier">settings</span><span class="Punctuation">:</span>
@@ -118,8 +119,16 @@
           <span class="Punctuation">[</span><span class="RawData">r&quot;\bPeerId\.random\([^)]*\)&quot;</span><span class="Punctuation">,</span> <span class="RawData">r&quot;\.withTimeout\(\d+\.\w+\)&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;regex fixture&quot;</span><span class="Punctuation">]</span>
         <span class="Identifier">allowed</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="RawData">r&quot;PeerId\.random\(\s*(?:-?\d+)?\s*\)&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;PeerId&quot;</span><span class="Punctuation">]</span>
         <span class="Identifier">findingMsg</span> <span class="Operator">=</span> <span class="StringLit">&quot;Forbidden: $forbiddenMatch (pattern: $forbiddenPattern)&quot;</span>
-<span class="Comment">#ANCHOR_END: patternsCheck</span>
-
+  <span class="Comment">#ANCHOR_END: patternsCheck</span>
+  <span class="Identifier">step</span> <span class="StringLit">&quot;Check globals&quot;</span><span class="Punctuation">:</span>
+    <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
+      <span class="Punctuation">[</span><span class="StringLit">&quot;./src/main.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/patterns.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/*&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/skip*/*&quot;</span><span class="Punctuation">]</span>
+    <span class="Comment">#ANCHOR: globalsCheck</span>
+    <span class="Identifier">check</span> <span class="Identifier">globals</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">forbidden</span> <span class="Operator">=</span> <span class="Punctuation">{</span><span class="Identifier">vars</span><span class="Punctuation">,</span> <span class="Identifier">lets</span><span class="Punctuation">,</span> <span class="Identifier">consts</span><span class="Punctuation">}</span>
+  <span class="Comment">#ANCHOR_END: globalsCheck</span>
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check string representations&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
       <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
@@ -148,7 +157,7 @@ Patterns are always written in UNIX form, with <tt class="docutils literal"><spa
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check naming&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span> <span class="Punctuation">[</span>
       <span class="StringLit">&quot;./src/skip/skipped2.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span>
-      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span>
+      <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/globals.nim&quot;</span><span class="Punctuation">,</span>
     <span class="Punctuation">]</span>
     <span class="Identifier">check</span> <span class="Identifier">varNames</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
@@ -177,8 +186,26 @@ Patterns are always written in UNIX form, with <tt class="docutils literal"><spa
 <p><tt class="docutils literal"><span class="pre">settings</span></tt> is optional. When present, its keys are checked against the settings type the check declares, so a misspelled key is a compile error. When absent, the check's own defaults apply.</p>
 <p>Semantic checks are disabled unless the executable is run with <tt class="docutils literal"><span class="pre">--semantic</span></tt> (or <tt class="docutils literal"><span class="pre">-s</span></tt>). Without that flag, ordinary checks still run and a warning names the configured semantic checks that were skipped. Declaring <tt class="docutils literal"><span class="pre">semCheck</span></tt> does not implicitly enable expensive analysis. See <a class="reference external" href="./cli.html#semantic-checks">the CLI guide</a>.</p>
 
-<h1><a class="toc-backref" id="linters" href="#linters">Linters</a></h1><p>Lint ships with some stock checks that you enable by importing <tt class="docutils literal"><span class="pre">lint/checks</span></tt> and adding them in your config. See <a class="reference external" href="./stock_checks.html">Stock Checks</a> for the available checks and their settings.</p>
-<p>You can also import custom linters from your repository or from a Nimble package. The repository's <tt class="docutils literal"><span class="pre">tests/namelinter.nim</span></tt> is an example to start from. See <a class="reference external" href="./writing_a_linter.html">Writing a Linter</a> for the details. </p>
+<h1><a class="toc-backref" id="programmatic-evaluation" href="#programmatic-evaluation">Programmatic evaluation</a></h1><p>Use <tt class="docutils literal"><span class="pre">lintConfig</span></tt> instead of <tt class="docutils literal"><span class="pre">runLint</span></tt> to build the same typed configuration without reading command-line arguments or starting a run. Import <tt class="docutils literal"><span class="pre">lint/evaluation</span></tt> to evaluate it without console output, report files, or process termination:</p>
+<pre class="listing"><span class="Keyword">import</span> <span class="Identifier">lint</span>
+<span class="Keyword">import</span> <span class="Identifier">lint</span><span class="Operator">/</span><span class="Identifier">checks</span><span class="Operator">/</span><span class="Identifier">globals</span>
+<span class="Keyword">import</span> <span class="Identifier">lint</span><span class="Operator">/</span><span class="Identifier">evaluation</span>
+
+<span class="Keyword">let</span> <span class="Identifier">config</span> <span class="Operator">=</span> <span class="Identifier">lintConfig</span><span class="Punctuation">:</span>
+  <span class="Identifier">sources</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;src&quot;</span><span class="Punctuation">]</span>
+  <span class="Identifier">step</span> <span class="StringLit">&quot;Globals&quot;</span><span class="Punctuation">:</span>
+    <span class="Identifier">check</span> <span class="Identifier">globals</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
+
+<span class="Keyword">let</span> <span class="Identifier">outcome</span> <span class="Operator">=</span> <span class="Identifier">evaluate</span><span class="Punctuation">(</span><span class="Identifier">config</span><span class="Punctuation">)</span>
+<span class="Keyword">for</span> <span class="Identifier">file</span> <span class="Keyword">in</span> <span class="Identifier">outcome</span><span class="Operator">.</span><span class="Identifier">report</span><span class="Operator">.</span><span class="Identifier">fileReports</span><span class="Punctuation">:</span>
+  <span class="Keyword">for</span> <span class="Identifier">step</span> <span class="Keyword">in</span> <span class="Identifier">file</span><span class="Operator">.</span><span class="Identifier">stepReports</span><span class="Punctuation">:</span>
+    <span class="Keyword">for</span> <span class="Identifier">finding</span> <span class="Keyword">in</span> <span class="Identifier">step</span><span class="Operator">.</span><span class="Identifier">findings</span><span class="Punctuation">:</span>
+      <span class="Keyword">discard</span> <span class="Identifier">finding</span><span class="Operator">.</span><span class="Identifier">finding</span><span class="Operator">.</span><span class="Identifier">line</span></pre><p><tt class="docutils literal"><span class="pre">RunResult</span></tt> includes attributed findings, run counts, elapsed time, typed events, <tt class="docutils literal"><span class="pre">exitMode</span></tt>, and <tt class="docutils literal"><span class="pre">complete</span></tt>. A check exception returns an incomplete result with previously completed files preserved. Parse failures are recorded and later files are still checked. Source-read failures retain the existing per-file parse-error behavior; discovery errors and consumer callback exceptions propagate. Optional <tt class="docutils literal"><span class="pre">targets</span></tt> narrow the configured sources; <tt class="docutils literal"><span class="pre">semantic = true</span></tt> enables semantic checks. Semantic analysis still executes Nim compile-time code and is not a sandbox.</p>
+<p>An optional GC-safe <tt class="docutils literal"><span class="pre">onEvent</span></tt> callback receives notifications immediately, so consumers can stream completed file reports and diagnostics before the run ends. The CLI uses this same evaluator; formatting and <tt class="docutils literal"><span class="pre">quit</span></tt> live in its adapter.</p>
+
+<h1><a class="toc-backref" id="linters" href="#linters">Linters</a></h1><p>Lint ships with some stock checks that you enable by importing them and adding them in your config. Import <tt class="docutils literal"><span class="pre">lint/checks</span></tt> for all of them, or a single module such as <tt class="docutils literal"><span class="pre">lint/checks/header</span></tt> for just one. See <a class="reference external" href="./stock_checks.html">Stock Checks</a> for the available checks and their settings.</p>
+<p>You can also import custom linters from your repository or from a Nimble package. The repository's <tt class="docutils literal"><span class="pre">tests/linters/namelinter.nim</span></tt> is an example to start from. See <a class="reference external" href="./writing_a_linter.html">Writing a Linter</a> for the details. </p>
 </p>
     
   </div>
@@ -187,7 +214,7 @@ Patterns are always written in UNIX form, with <tt class="docutils literal"><spa
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 07:22:51 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:43:07 UTC</small>
       </div>
     </div>
   </div>

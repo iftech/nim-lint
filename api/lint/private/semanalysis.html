@@ -113,8 +113,8 @@
   <dd>
     
     A compiler error from configuration loading or semantic analysis, or a backend error such as an unreadable input file. Not a lint finding: severity is the compiler's classification, independent of check settings. The location refers to the compiler-reported file, which may be a dependency; file is empty when no location is available.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/semanalysis.nim#L23" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/semanalysis.nim#L23" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/semanalysis.nim#L30" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/semanalysis.nim#L30" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -125,8 +125,8 @@
   <dd>
     
     Retained compiler context and best-effort typed tree. The outcome of analyzing one entry file and its import dependencies. Retains compiler state so the tree's symbols and types remain usable. Diagnostics do not imply the tree is absent: it may be partial after errors, or nil when analysis could not produce a tree.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/semanalysis.nim#L34" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/semanalysis.nim#L34" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/semanalysis.nim#L41" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/semanalysis.nim#L41" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -146,8 +146,8 @@
   <dd>
     
     Analyzes an entry file with Nim's configuration and recursive imports. Returns diagnostics and any retained typed tree, including partial results. Calls <tt class="docutils literal"><span class="pre"><span class="Identifier">onDiagnostic</span></span></tt> as errors arrive, before any direct compiler termination.
-    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/semanalysis.nim#L44" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/semanalysis.nim#L44" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/src/lint/private/semanalysis.nim#L51" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/src/lint/private/semanalysis.nim#L51" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -163,7 +163,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 07:22:49 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:43:06 UTC</small>
       </div>
     </div>
   </div>
