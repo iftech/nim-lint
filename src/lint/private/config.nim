@@ -44,6 +44,16 @@ macro mkStepCheck(
   ## The settings type comes from the check's own `Check[S]` type, so building
   ## an object constructor from it makes a misspelled key a compile error.
 
+  # A directly imported module can shadow its identically named check value.
+  if check.kind == nnkSym and check.symKind == nskModule:
+    return newCall(
+      bindSym"mkStepCheck",
+      newTree(nnkDotExpr, check, ident(check.strVal)),
+      newLit(sev),
+      newLit(semantic),
+      settings,
+    )
+
   let typ = check.getTypeInst
 
   let expectedType = if semantic: "SemCheck" else: "Check"
