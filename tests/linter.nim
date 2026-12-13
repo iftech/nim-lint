@@ -6,12 +6,12 @@ import commentlinter
 import linters/stringifylinter
 
 runLint:
-  #ANCHOR: globalConfig
+#ANCHOR: globalConfig
   sources = ["./src"]
   ignoredPatterns = ["./src/skip/skipped.nim", "./src/ignores/ignored.nim"]
-  #ANCHOR_END: globalConfig
+#ANCHOR_END: globalConfig
 
-  #ANCHOR: stepConfig
+#ANCHOR: stepConfig
   step "Check naming":
     ignoredPatterns = [
       "./src/skip/skipped2.nim", "./src/ignores/partial.nim",
@@ -26,12 +26,12 @@ runLint:
       severity = error
       settings:
         prefix = "k"
-  #ANCHOR_END: stepConfig
+#ANCHOR_END: stepConfig
   step "Check comments":
     ignoredPatterns = ["./src/ignores/all_steps_ignored.nim"]
     check todoComments:
       severity = hint
-    #ANCHOR: headerCheck
+#ANCHOR: headerCheck
     check header:
       severity = hint
       settings:
@@ -39,8 +39,8 @@ runLint:
 # SPDX-License-Identifier: MIT
 """
         findingMsg = "missing or incorrect license header"
-    #ANCHOR_END: headerCheck
-    #ANCHOR: patternsCheck
+#ANCHOR_END: headerCheck
+#ANCHOR: patternsCheck
     check patterns:
       severity = error
       settings:
@@ -48,16 +48,16 @@ runLint:
           [r"\bPeerId\.random\([^)]*\)", r"\.withTimeout\(\d+\.\w+\)", "regex fixture"]
         allowed = [r"PeerId\.random\(\s*(?:-?\d+)?\s*\)", "PeerId"]
         findingMsg = "Forbidden: $forbiddenMatch (pattern: $forbiddenPattern)"
-  #ANCHOR_END: patternsCheck
+#ANCHOR_END: patternsCheck
   step "Check globals":
     ignoredPatterns =
       ["./src/main.nim", "./src/patterns.nim", "./src/ignores/*", "./src/skip*/*"]
-    #ANCHOR: globalsCheck
+#ANCHOR: globalsCheck
     check globals:
       severity = hint
       settings:
         forbidden = {vars, lets, consts}
-  #ANCHOR_END: globalsCheck
+#ANCHOR_END: globalsCheck
   step "Check string representations":
     ignoredPatterns =
       ["./src/ignores/partial.nim", "./src/ignores/all_steps_ignored.nim"]
