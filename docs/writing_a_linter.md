@@ -35,6 +35,7 @@ This is an example linter from the tests:
 
 .. include:: ../tests/linters/namelinter.nim
   :code:
+  :hide-lines-starting-with: #ANCHOR
 
 Three things make this a linter:
 
@@ -58,6 +59,7 @@ The old `proc(ast: PNode, settings: S): seq[Finding]` registration remains avail
 
   .. include:: ../tests/linter.nims
     :code:
+    :hide-lines-starting-with: #ANCHOR
 
   Put that in a [config file](https://nim-lang.org/docs/nimc.html#compiler-usage-configuration-files) affecting your linter and Lint config, e.g. `linter.nims` for `linter.nim`.
 
@@ -67,6 +69,7 @@ The original source preserves comments, whitespace, and line endings. This examp
 
 .. include:: ../tests/commentlinter.nim
   :code:
+  :hide-lines-starting-with: #ANCHOR
 
 ## Semantic checks
 
@@ -78,6 +81,7 @@ This example requires an explicit, type-specific `$` proc or func for every non-
 
 .. include:: ../tests/linters/stringifylinter.nim
   :code:
+  :hide-lines-starting-with: #ANCHOR
 
 The parsed and typed trees both use `PNode`, but they are separate inputs. Semantic analysis resolves identifiers into symbols and can expand or transform code; it does not preserve every syntactic distinction. A semantic check can still consult the parsed tree or original source when it needs those distinctions.
 

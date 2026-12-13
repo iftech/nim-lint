@@ -6,6 +6,7 @@ The config file is a Nim program. It imports Lint, imports the linters you want,
 
 .. include:: ../tests/linter.nim
   :code:
+  :hide-lines-starting-with: #ANCHOR
 
 Compiling this file produces your lint executable.
 
@@ -14,6 +15,7 @@ Compiling this file produces your lint executable.
 
   .. include:: ../tests/linter.nims
     :code:
+    :hide-lines-starting-with: #ANCHOR
 
   Put that in a [config file](https://nim-lang.org/docs/nimc.html#compiler-usage-configuration-files) affecting your linter and Lint config, e.g. `linter.nims` for `linter.nim`.
 

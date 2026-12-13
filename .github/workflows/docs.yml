@@ -10,5 +10,5 @@ jobs:
   docs:
     uses: status-im/nimbus-common-workflow/.github/workflows/docs.yml@main
     with:
-      nim-version: "2.4.0"
+      nim-version: "devel"
       publish-dir: "./htmldocs"
