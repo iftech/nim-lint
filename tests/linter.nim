@@ -2,7 +2,7 @@ import lint
 import lint/checks
 
 import linters/namelinter
-import commentlinter
+import linters/commentlinter
 import linters/stringifylinter
 
 runLint:
