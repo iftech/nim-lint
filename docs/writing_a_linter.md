@@ -67,7 +67,7 @@ The old `proc(ast: PNode, settings: S): seq[Finding]` registration remains avail
 
 The original source preserves comments, whitespace, and line endings. This example checks standalone comment lines for TODO markers:
 
-.. include:: ../tests/commentlinter.nim
+.. include:: ../tests/linters/commentlinter.nim
   :code:
   :hide-lines-starting-with: #ANCHOR
 
