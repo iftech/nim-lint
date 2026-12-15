@@ -11,5 +11,6 @@
 import ./checks/header
 import ./checks/patterns
 import ./checks/globals
+import ./checks/todo
 
-export header, patterns, globals
+export header, patterns, globals, todo
