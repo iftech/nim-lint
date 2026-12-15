@@ -1,0 +1,4 @@
+nimTitle	todo	checks/todo.html	module src/lint/checks/todo		0
+nim	TodoSettings	checks/todo.html#TodoSettings	object TodoSettings		16
+nim	runTodo	checks/todo.html#runTodo,string,PNode,TodoSettings	proc runTodo(source: string; ast: PNode; settings: TodoSettings): seq[Finding]		21
+nim	todo	checks/todo.html#todo	let todo		35

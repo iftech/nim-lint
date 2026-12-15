@@ -28,7 +28,7 @@
     <label for="nav-toggle" id="nav-overlay"></label>
     <div class="container">
       <h1 class="title">Index</h1>
-      Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="checks/globals.html">checks/globals</a>, <a href="checks/header.html">checks/header</a>, <a href="checks/patterns.html">checks/patterns</a>, <a href="evaluation.html">evaluation</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
+      Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="checks/globals.html">checks/globals</a>, <a href="checks/header.html">checks/header</a>, <a href="checks/patterns.html">checks/patterns</a>, <a href="checks/todo.html">checks/todo</a>, <a href="evaluation.html">evaluation</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
 <dl><dt><a name="%60%24%60" href="#%60%24%60"><span>`$`:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string" href="private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string</a></li>
@@ -213,6 +213,10 @@
 <li><a class="reference external"
           data-doc-search-tag="evaluation: object RunResult" href="evaluation.html#RunResult">evaluation: object RunResult</a></li>
           </ul></dd>
+<dt><a name="runTodo" href="#runTodo"><span>runTodo:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="todo: proc runTodo(source: string; ast: PNode; settings: TodoSettings): seq[Finding]" href="checks/todo.html#runTodo%2Cstring%2CPNode%2CTodoSettings">todo: proc runTodo(source: string; ast: PNode; settings: TodoSettings): seq[Finding]</a></li>
+          </ul></dd>
 <dt><a name="SemCheck" href="#SemCheck"><span>SemCheck:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="types: object SemCheck" href="private/types.html#SemCheck">types: object SemCheck</a></li>
@@ -249,6 +253,14 @@
 <li><a class="reference external"
           data-doc-search-tag="cli: object Target" href="private/cli.html#Target">cli: object Target</a></li>
           </ul></dd>
+<dt><a name="todo" href="#todo"><span>todo:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="todo: let todo" href="checks/todo.html#todo">todo: let todo</a></li>
+          </ul></dd>
+<dt><a name="TodoSettings" href="#TodoSettings"><span>TodoSettings:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="todo: object TodoSettings" href="checks/todo.html#TodoSettings">todo: object TodoSettings</a></li>
+          </ul></dd>
 <dt><a name="toFinding" href="#toFinding"><span>toFinding:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="types: proc toFinding(node: PNode; msg: string): Finding" href="private/types.html#toFinding%2CPNode%2Cstring">types: proc toFinding(node: PNode; msg: string): Finding</a></li>
@@ -261,7 +273,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-15 09:36:33 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-15 14:35:57 UTC</small>
       </div>
     </div>
   </div>
