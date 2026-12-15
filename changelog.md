@@ -7,6 +7,10 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
+## WIP
+
+- `[+]` Stock checks: Add `todo` to require issue numbers in TODO line comments using line-by-line regular expressions.
+
 ## 1.3.2 (December 11, 2026)
 
 - `[+]` Add `initCheck` constructors for ordinary and semantic checks. Deprecate the empty `Linter` type and `addCheck` while retaining compatible adapters.

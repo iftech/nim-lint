@@ -72,8 +72,6 @@ Patterns use the syntax supported by the `regex` package. Use Nim raw string lit
 ## Matching behavior
 
 - Source is searched one line at a time; patterns cannot match across line breaks. Anchors such as `^` and `$` apply to each line.
-- Matching uses raw source, including comments and string literals. It does not interpret Nim syntax or resolve types.
-- All matches on a line are checked, not just the first. Forbidden patterns are independent, so overlapping patterns can report the same source text more than once.
 - An allowed expression exempts only the current forbidden match. Matching some other text on the line does not suppress a finding.
 - Findings point to the start of the match. The runner applies the usual `#nolint` suppression and requested line ranges.
 
@@ -110,3 +108,31 @@ This is an ordinary `check`, not a `semCheck`, so it does not require `--semanti
 Declarations inside routines are not reported: locals in `proc`, `func`, `method`, `iterator`, `converter`, `template`, and `macro` bodies are invisible to the check. Neither are `type` declarations, imports, or exports.
 
 Each declared name produces its own finding, so `var a, b: int` reports both `a` and `b`. Findings point at the name, and the runner applies the usual `#nolint` suppression and requested line ranges. To keep a justified global, put `#nolint` on the line that declares it.
+
+# todo
+
+The `todo` check requires TODO line comments to reference an issue number immediately after the marker. Tracking follow-up work in an issue keeps it discoverable outside the source file.
+
+The test config declares:
+
+.. include:: ../tests/linter.nim
+  :code:
+  :start-after: #ANCHOR: todoCheck
+  :end-before: #ANCHOR_END: todoCheck
+
+This ordinary check does not require `--semantic`.
+
+## Matching behavior
+
+- `TODO` must be the first non-whitespace text after `#` or the documentation-comment prefix `##`. Matching is case-insensitive, so `Todo`, `todo`, and `toDO` also count.
+- Accepted forms include `# TODO:1234`, `# TODO 1234`, and `# todo#1234`. TODO must be followed by a space, `#`, or `:`. Spaces or tabs may follow the separator; the number must consist of decimal digits, without an identifier suffix. A description may follow the number.
+- A missing separator or issue number produces a finding. An issue mentioned later in the description does not satisfy the rule.
+- Words such as `todolist` and comments such as `# explain TODO` are ignored.
+- Matching uses regular expressions on each raw source line, starting at its first `#`. Trailing comments are checked too. Block-comment openings (`#[` and `##[`) do not match. There is no syntax tracking: strings containing `# TODO` and `# TODO` lines inside block comments can produce findings.
+- Findings point to the TODO marker. The runner applies the usual `#nolint` suppression and requested line ranges.
+
+## Settings
+
+| Setting | Type | Default | Description |
+| ------- | ---- | ------- | ----------- |
+| `findingMsg` | `string` | TODO comment must reference an issue (e.g. TODO:1234). An issue reference keeps follow-up work traceable. | Message for a TODO without an issue number. |

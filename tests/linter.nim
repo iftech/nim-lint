@@ -31,6 +31,10 @@ runLint:
     ignoredPatterns = ["./src/ignores/all_steps_ignored.nim"]
     check todoComments:
       severity = hint
+#ANCHOR: todoCheck
+    check todo:
+      severity = error
+#ANCHOR_END: todoCheck
 #ANCHOR: headerCheck
     check header:
       severity = hint

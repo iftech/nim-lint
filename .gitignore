@@ -29,6 +29,7 @@ tests/tpatterns
 tests/tpatterns
 tests/trun
 tests/tsemantic
+tests/ttodo
 
 nimble.develop
 nimble.paths
