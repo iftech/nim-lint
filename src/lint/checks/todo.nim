@@ -28,8 +28,8 @@ proc runTodo*(source: string, ast: PNode, settings: TodoSettings): seq[Finding] 
   for lineNumber, line in enumerate(source.splitLines()):
     for bounds in line.findAllBounds(marker):
       if not line.contains(valid):
-        result.add Finding(
-          line: lineNumber + 1, col: bounds.b - 3, msg: settings.findingMsg
+        result.add(
+          Finding(line: lineNumber + 1, col: bounds.b - 3, msg: settings.findingMsg)
         )
 
 let todo* = initCheck(runTodo)
