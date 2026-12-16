@@ -1,5 +1,6 @@
 import lint
 import lint/checks
+import lint/checks/chronicles
 
 import linters/namelinter
 import linters/commentlinter
@@ -67,6 +68,24 @@ runLint:
     check result:
       severity = hint
 #ANCHOR_END: resultCheck
+  step "Check Chronicles logging":
+#ANCHOR: chroniclesChecks
+    check chronicles.messages:
+      severity = hint
+      settings:
+        allowedTrailingPunctuation = {'.'}
+        minSentences = 1
+        maxSentences = 5
+    check chronicles.fields:
+      severity = error
+      settings:
+        minLength = 3
+        exceptions = ["id", "ip"]
+    check chronicles.payloads:
+      severity = hint
+    semCheck chronicles.bounds:
+      severity = error
+#ANCHOR_END: chroniclesChecks
   step "Check string representations":
     ignoredPatterns =
       ["./src/ignores/partial.nim", "./src/ignores/all_steps_ignored.nim"]

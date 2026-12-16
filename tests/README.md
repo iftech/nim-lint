@@ -7,15 +7,24 @@ The Nim tests exercise public check/config/evaluation behavior using typed resul
 - `tconfig`: config imports/settings, invalid declarations, constructor compatibility.
 - `trun`: selection, attribution, filtering, suppression, failures and incremental results.
 - `tsemantic`: real compiler trees, symbol resolution, partial trees and diagnostics.
+- `chronicles/tchecks`: grouped Chronicles message, field, and payload policies.
+- `chronicles/tbounds`: real Chronicles expansion, formatters, and trusted payload types.
+  Chronicles fixtures and their compiler configuration live in `chronicles/src/`.
+  The top-level `tchronicles.nim` imports both tests for Nimble's non-recursive discovery.
 - `texitcodes`: one compiled executable for CLI/JSON/annotation wiring and compiler
   configuration termination, which must be isolated in a subprocess.
 
-Run from the repository root, sequentially (Nim builds with the same project name
+Run `nimble test` to install test-only dependencies (including Chronicles) and execute the Nim tests.
+
+For individual tests, run from the repository root, sequentially (Nim builds with the same project name
 can otherwise collide in the compiler cache):
 
 ```sh
 for test in theader tpatterns tglobals tconfig trun tsemantic texitcodes; do
   nim c -r --hints:off tests/$test.nim || exit 1
+done
+for test in tests/chronicles/t*.nim; do
+  nim c -r --hints:off "$test" || exit 1
 done
 node tests/js/tcomments.cjs
 node tests/js/tscope.cjs

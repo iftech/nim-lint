@@ -12,6 +12,8 @@ requires "nim >= 2.2.0"
 requires "glob >= 0.11.3"
 requires "regex >= 0.21.0"
 
+taskRequires "test", "chronicles >= 0.12.4"
+
 task apidocs, "Generate the API docs":
   exec "nim doc --outdir:htmldocs/api --project src/lint.nim"
   exec "nim doc --outdir:htmldocs/api/lint --project src/lint/checks.nim"

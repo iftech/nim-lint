@@ -21,6 +21,7 @@ tests/linter
 tests/testresults/
 outputGotten.txt
 
+tests/tchronicles
 tests/tconfig
 tests/texitcodes
 tests/tglobals
