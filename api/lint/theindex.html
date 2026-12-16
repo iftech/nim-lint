@@ -28,7 +28,7 @@
     <label for="nav-toggle" id="nav-overlay"></label>
     <div class="container">
       <h1 class="title">Index</h1>
-      Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="checks/globals.html">checks/globals</a>, <a href="checks/header.html">checks/header</a>, <a href="checks/patterns.html">checks/patterns</a>, <a href="checks/todo.html">checks/todo</a>, <a href="evaluation.html">evaluation</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
+      Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="checks/globals.html">checks/globals</a>, <a href="checks/header.html">checks/header</a>, <a href="checks/patterns.html">checks/patterns</a>, <a href="checks/result.html">checks/result</a>, <a href="checks/todo.html">checks/todo</a>, <a href="evaluation.html">evaluation</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
 <dl><dt><a name="%60%24%60" href="#%60%24%60"><span>`$`:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string" href="private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string</a></li>
@@ -175,6 +175,14 @@
 <li><a class="reference external"
           data-doc-search-tag="evaluation: object ReportedFinding" href="evaluation.html#ReportedFinding">evaluation: object ReportedFinding</a></li>
           </ul></dd>
+<dt><a name="result" href="#result"><span>result:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="result: let result" href="checks/result.html#result">result: let result</a></li>
+          </ul></dd>
+<dt><a name="ResultSettings" href="#ResultSettings"><span>ResultSettings:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="result: object ResultSettings" href="checks/result.html#ResultSettings">result: object ResultSettings</a></li>
+          </ul></dd>
 <dt><a name="run" href="#run"><span>run:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="runner: proc run(config: Config; targets: seq[Target] = @[]; githubAnnotations = false;
@@ -208,6 +216,10 @@
 <dt><a name="RunReport" href="#RunReport"><span>RunReport:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="evaluation: object RunReport" href="evaluation.html#RunReport">evaluation: object RunReport</a></li>
+          </ul></dd>
+<dt><a name="runResult" href="#runResult"><span>runResult:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="result: proc runResult(source: string; ast: PNode; settings: ResultSettings): seq[Finding]" href="checks/result.html#runResult%2Cstring%2CPNode%2CResultSettings">result: proc runResult(source: string; ast: PNode; settings: ResultSettings): seq[Finding]</a></li>
           </ul></dd>
 <dt><a name="RunResult" href="#RunResult"><span>RunResult:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -273,7 +285,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-15 14:46:17 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 10:14:44 UTC</small>
       </div>
     </div>
   </div>

@@ -64,6 +64,9 @@
 </ul><li><a class="reference" id="todo_toc" href="#todo">todo</a></li>
 <ul class="simple"><li><a class="reference" id="todo-matching-behavior_toc" href="#todo-matching-behavior">Matching behavior</a></li>
 <li><a class="reference" id="todo-settings_toc" href="#todo-settings">Settings</a></li>
+</ul><li><a class="reference" id="result_toc" href="#result">result</a></li>
+<ul class="simple"><li><a class="reference" id="result-matching-behavior_toc" href="#result-matching-behavior">Matching behavior</a></li>
+<li><a class="reference" id="result-settings_toc" href="#result-settings">Settings</a></li>
 </ul>
 </ul>
 
@@ -162,6 +165,25 @@
 
 <h2><a class="toc-backref" id="todo-settings" href="#todo-settings">Settings</a></h2><table border="1" class="docutils"><tr><th>Setting</th><th>Type</th><th>Default</th><th>Description</th></tr>
 <tr><td><tt class="docutils literal"><span class="pre">findingMsg</span></tt></td><td><tt class="docutils literal"><span class="pre">string</span></tt></td><td>TODO comment must reference an issue (e.g. TODO:1234). An issue reference keeps follow-up work traceable.</td><td>Message for a TODO without an issue number.</td></tr>
+</table>
+<h1><a class="toc-backref" id="result" href="#result">result</a></h1><p>The <tt class="docutils literal"><span class="pre">result</span></tt> check disallows uses of Nim's implicitly declared <tt class="docutils literal"><span class="pre">result</span></tt> variable in value-returning routines. Prefer an expression-based return or an explicit <tt class="docutils literal"><span class="pre">return</span></tt>. Routines that never use <tt class="docutils literal"><span class="pre">result</span></tt> satisfy the rule; declaring a variable named <tt class="docutils literal"><span class="pre">result</span></tt> is not required.</p>
+<p>This check derives from the <a class="reference external" href="https://status-im.github.io/nim-style-guide/language.result.html">Status Nim Style Guide's `result` return rule</a>.</p>
+<p>The test config declares:</p>
+<pre class="listing">
+    <span class="Identifier">check</span> <span class="Identifier">result</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+</pre><p>This ordinary AST-based check does not require <tt class="docutils literal"><span class="pre">--semantic</span></tt>.</p>
+
+<h2><a class="toc-backref" id="result-matching-behavior" href="#result-matching-behavior">Matching behavior</a></h2><ul class="simple"><li>Reports each read or write of <tt class="docutils literal"><span class="pre">result</span></tt> in a <tt class="docutils literal"><span class="pre">proc</span></tt>, <tt class="docutils literal"><span class="pre">func</span></tt>, <tt class="docutils literal"><span class="pre">method</span></tt>, <tt class="docutils literal"><span class="pre">converter</span></tt>, macro, or anonymous value-returning routine.</li>
+<li>An explicit <tt class="docutils literal"><span class="pre">var</span></tt>, <tt class="docutils literal"><span class="pre">let</span></tt>, or <tt class="docutils literal"><span class="pre">const</span></tt> declaration of <tt class="docutils literal"><span class="pre">result</span></tt> permits subsequent uses in that scope. Its initializer is checked before the binding takes effect. Loop variables and routine parameters named <tt class="docutils literal"><span class="pre">result</span></tt> are explicit bindings too.</li>
+<li>Nested routines are checked independently, including inside routines that declare their own <tt class="docutils literal"><span class="pre">result</span></tt>.</li>
+<li>Field names (<tt class="docutils literal"><span class="pre">value.result</span></tt>), constructor fields, named arguments, comments, and strings are not implicit variable uses. Table keys and values are expressions and are checked.</li>
+<li>Templates, iterators, and routines without a return type or with literal return type <tt class="docutils literal"><span class="pre">void</span></tt> have no implicit result of their own and are skipped.</li>
+<li>The check uses syntax rather than symbol resolution or macro expansion. Findings point to each use; the runner applies the usual <tt class="docutils literal"><span class="pre">#nolint</span></tt> suppression and requested line ranges.</li>
+</ul>
+
+<h2><a class="toc-backref" id="result-settings" href="#result-settings">Settings</a></h2><table border="1" class="docutils"><tr><th>Setting</th><th>Type</th><th>Default</th><th>Description</th></tr>
+<tr><td><tt class="docutils literal"><span class="pre">findingMsg</span></tt></td><td><tt class="docutils literal"><span class="pre">string</span></tt></td><td>Do not use implicit <tt class="docutils literal"><span class="pre">result</span></tt>. Prefer an expression-based return or an explicit <tt class="docutils literal"><span class="pre">return</span></tt>.</td><td>Message for each implicit use.</td></tr>
 </table></p>
     
   </div>
@@ -170,7 +192,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-15 14:46:18 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 10:14:46 UTC</small>
       </div>
     </div>
   </div>

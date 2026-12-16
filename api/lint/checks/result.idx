@@ -1,0 +1,4 @@
+nimTitle	result	checks/result.html	module src/lint/checks/result		0
+nim	ResultSettings	checks/result.html#ResultSettings	object ResultSettings		14
+nim	runResult	checks/result.html#runResult,string,PNode,ResultSettings	proc runResult(source: string; ast: PNode; settings: ResultSettings): seq[Finding]		39
+nim	result	checks/result.html#result	let result		98

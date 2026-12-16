@@ -142,6 +142,11 @@
       <span class="Identifier">settings</span><span class="Punctuation">:</span>
         <span class="Identifier">forbidden</span> <span class="Operator">=</span> <span class="Punctuation">{</span><span class="Identifier">vars</span><span class="Punctuation">,</span> <span class="Identifier">lets</span><span class="Punctuation">,</span> <span class="Identifier">consts</span><span class="Punctuation">}</span>
 <span class="Comment">#ANCHOR_END: globalsCheck</span>
+  <span class="Identifier">step</span> <span class="StringLit">&quot;Check implicit result usage&quot;</span><span class="Punctuation">:</span>
+<span class="Comment">#ANCHOR: resultCheck</span>
+    <span class="Identifier">check</span> <span class="Identifier">result</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+<span class="Comment">#ANCHOR_END: resultCheck</span>
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check string representations&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
       <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
@@ -172,7 +177,7 @@ $ ./linter dir/s*.nim     # or a glob pattern</pre><p>Full docs are at <a class=
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-15 14:46:18 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 10:14:46 UTC</small>
       </div>
     </div>
   </div>
