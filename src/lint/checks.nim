@@ -8,9 +8,6 @@
 
 ## Stock checks shipped with Lint.
 
-import ./checks/header
-import ./checks/patterns
-import ./checks/globals
-import ./checks/todo
+import ./checks/[header, patterns, globals, todo, result]
 
-export header, patterns, globals, todo
+export header, patterns, globals, todo, result

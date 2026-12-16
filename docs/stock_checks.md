@@ -136,3 +136,33 @@ This ordinary check does not require `--semantic`.
 | Setting | Type | Default | Description |
 | ------- | ---- | ------- | ----------- |
 | `findingMsg` | `string` | TODO comment must reference an issue (e.g. TODO:1234). An issue reference keeps follow-up work traceable. | Message for a TODO without an issue number. |
+
+# result
+
+The `result` check disallows uses of Nim's implicitly declared `result` variable in value-returning routines. Prefer an expression-based return or an explicit `return`. Routines that never use `result` satisfy the rule; declaring a variable named `result` is not required.
+
+This check derives from the [Status Nim Style Guide's `result` return rule](https://status-im.github.io/nim-style-guide/language.result.html).
+
+The test config declares:
+
+.. include:: ../tests/linter.nim
+  :code:
+  :start-after: #ANCHOR: resultCheck
+  :end-before: #ANCHOR_END: resultCheck
+
+This ordinary AST-based check does not require `--semantic`.
+
+## Matching behavior
+
+- Reports each read or write of `result` in a `proc`, `func`, `method`, `converter`, macro, or anonymous value-returning routine.
+- An explicit `var`, `let`, or `const` declaration of `result` permits subsequent uses in that scope. Its initializer is checked before the binding takes effect. Loop variables and routine parameters named `result` are explicit bindings too.
+- Nested routines are checked independently, including inside routines that declare their own `result`.
+- Field names (`value.result`), constructor fields, named arguments, comments, and strings are not implicit variable uses. Table keys and values are expressions and are checked.
+- Templates, iterators, and routines without a return type or with literal return type `void` have no implicit result of their own and are skipped.
+- The check uses syntax rather than symbol resolution or macro expansion. Findings point to each use; the runner applies the usual `#nolint` suppression and requested line ranges.
+
+## Settings
+
+| Setting | Type | Default | Description |
+| ------- | ---- | ------- | ----------- |
+| `findingMsg` | `string` | Do not use implicit `result`. Prefer an expression-based return or an explicit `return`. | Message for each implicit use. |

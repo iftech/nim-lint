@@ -62,6 +62,11 @@ runLint:
       settings:
         forbidden = {vars, lets, consts}
 #ANCHOR_END: globalsCheck
+  step "Check implicit result usage":
+#ANCHOR: resultCheck
+    check result:
+      severity = hint
+#ANCHOR_END: resultCheck
   step "Check string representations":
     ignoredPatterns =
       ["./src/ignores/partial.nim", "./src/ignores/all_steps_ignored.nim"]

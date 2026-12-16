@@ -7,6 +7,10 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
+## WIP
+
+- `[+]` Stock checks: Add `result` to disallow uses of Nim's implicitly declared result variable.
+
 ## 1.3.3 (December 15, 2026)
 
 - `[+]` Stock checks: Add `todo` to require issue numbers in TODO line comments using line-by-line regular expressions.
