@@ -7,7 +7,7 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
-## WIP
+## 1.3.4 (December 16, 2026)
 
 - `[+]` Stock checks: Add `result` to disallow uses of Nim's implicitly declared result variable.
 
