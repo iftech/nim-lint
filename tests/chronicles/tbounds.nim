@@ -10,6 +10,8 @@ var config = lintConfig:
   step "Payloads":
     semCheck bounds.bounds:
       severity = error
+      settings:
+        findingMsg = "Bound $field of type $type ($$)"
 config.sources = @[fixture]
 
 block raw_payload_is_reported_but_formatters_and_bounds_are_accepted:
@@ -19,6 +21,7 @@ block raw_payload_is_reported_but_formatters_and_bounds_are_accepted:
   let found = outcome.report.fileReports[0].stepReports[0].findings
   doAssert found.len == 1, $found
   doAssert found[0].finding.line == 12 and found[0].finding.col == 26
+  doAssert found[0].finding.msg == "Bound payload of type Raw ($)"
 
 block trusted_types:
   config = lintConfig:

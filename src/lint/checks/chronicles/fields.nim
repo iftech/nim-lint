@@ -8,6 +8,7 @@
 
 ## Configure Chronicles field names and exception-text conventions.
 
+import std/strutils
 import compiler/ast
 import ../../../lint
 import ./private/astutils
@@ -18,6 +19,7 @@ type FieldsSettings* = object ## Settings for `fields`.
   exceptionField*: string = "err" ## Recommended exception-text field.
   exceptionAliases*: seq[string] = @["description", "error", "message", "msg"]
     ## Fields that must not stand in for the recommended exception field.
+  findingMsg*: string = "$reason" ## Message template; $reason describes the violation.
 
 proc isExceptionText(value: PNode): bool =
   if value.kind == nkCall and len(value) > 0 and value[0].kind == nkIdent and
@@ -34,15 +36,21 @@ proc runFields*(source: string, ast: PNode, settings: FieldsSettings): seq[Findi
         let kind = if field.named: "field" else: "bare field"
         result.add(
           field.value.toFinding(
-            kind & " '" & field.name & "' is too short (needs to be at least " &
-              $settings.minLength & " characters long)"
+            settings.findingMsg % [
+              "reason",
+              "$1 '$2' is too short (needs to be at least $3 characters long)" %
+                [kind, field.name, $settings.minLength],
+            ]
           )
         )
       if field.name in settings.exceptionAliases and isExceptionText(field.value):
         result.add(
           field.value.toFinding(
-            "use `" & settings.exceptionField & "` for exception text instead of `" &
-              field.name & "`"
+            settings.findingMsg % [
+              "reason",
+              "use `$1` for exception text instead of `$2`" %
+                [settings.exceptionField, field.name],
+            ]
           )
         )
 

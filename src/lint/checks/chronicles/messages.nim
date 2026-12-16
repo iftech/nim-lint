@@ -20,6 +20,7 @@ type MessagesSettings* = object ## Settings for `messages`.
     ## Punctuation followed by whitespace separates sentences.
   minSentences*: Natural = 1
   maxSentences*: Positive = 1
+  findingMsg*: string = "$reason" ## Message template; $reason describes the violation.
 
 proc runMessages*(
     source: string, ast: PNode, settings: MessagesSettings
@@ -32,7 +33,12 @@ proc runMessages*(
     let message = node.strVal.strip()
     if len(message) > 0 and message[^1] in settings.sentencePunctuation and
         message[^1] notin settings.allowedTrailingPunctuation:
-      result.add(node.toFinding("log message must not end with this punctuation"))
+      result.add(
+        node.toFinding(
+          settings.findingMsg %
+            ["reason", "log message must not end with this punctuation"]
+        )
+      )
     var sentenceCount = if len(message) == 0: 0 else: 1
     for index in 0 ..< len(message) - 1:
       if message[index] in settings.sentencePunctuation and
@@ -41,14 +47,20 @@ proc runMessages*(
     if sentenceCount < settings.minSentences:
       result.add(
         node.toFinding(
-          "log message must contain at least " & $settings.minSentences & " sentences"
+          settings.findingMsg % [
+            "reason",
+            "log message must contain at least $1 sentences" % [$settings.minSentences],
+          ]
         )
       )
     if sentenceCount > settings.maxSentences:
       result.add(
         node.toFinding(
-          "log message must contain no more than " & $settings.maxSentences &
-            " sentences"
+          settings.findingMsg % [
+            "reason",
+            "log message must contain no more than $1 sentences" %
+              [$settings.maxSentences],
+          ]
         )
       )
 

@@ -29,6 +29,7 @@ type PayloadsSettings* = object ## Settings for `payloads`.
     "bool", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16",
     "uint32", "uint64", "float", "float32", "float64", "char", "string", "cstring",
   ] ## Literal or conversion type names accepted without bounds.
+  findingMsg*: string = "$reason" ## Message template; $reason describes the violation.
 
 proc callsAny(node: PNode, names: seq[string]): bool =
   case node.kind
@@ -77,7 +78,8 @@ proc runPayloads*(
       if call[0].ident.s in settings.levels and field.name in settings.elevatedFields:
         result.add(
           field.value.toFinding(
-            "elevated log contains payload field `" & field.name & "`"
+            settings.findingMsg %
+              ["reason", "elevated log contains payload field `$1`" % [field.name]]
           )
         )
       if field.name in settings.unboundedFields and
@@ -85,8 +87,11 @@ proc runPayloads*(
           not isBasicType(field.value, settings.basicTypes):
         result.add(
           field.value.toFinding(
-            "potentially unbounded log field `" & field.name & "` must use " &
-              settings.escapes.join(" or ")
+            settings.findingMsg % [
+              "reason",
+              "potentially unbounded log field `$1` must use $2" %
+                [field.name, settings.escapes.join(" or ")],
+            ]
           )
         )
 

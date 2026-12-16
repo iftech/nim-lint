@@ -180,6 +180,8 @@ The test config declares:
   :start-after: #ANCHOR: chroniclesChecks
   :end-before: #ANCHOR_END: chroniclesChecks
 
+All four Chronicles checks expose `findingMsg` in their settings. For `messages`, `fields`, and `payloads`, it defaults to `"$reason"`; `$reason` expands to the specific policy violation, including relevant names and limits. Use a fixed string to replace the entire message, or a template such as `"Logging policy: $reason"` to add context. As with other stock-check templates, `$$` produces a literal dollar sign.
+
 `messages`, `fields`, and `payloads` are ordinary checks over parsed source. They recognize unqualified `trace`, `debug`, `info`, `notice`, `warn`, `error`, and `fatal` calls in command or parenthesized form, including inside routines. They do not resolve whether a same-named call belongs to Chronicles. Fields may be named (`peer = value`), backtick-quoted names, string selectors, or bare identifiers. Findings point to the message or field value; the runner applies line selection and `#nolint` suppression.
 
 ## messages
@@ -214,6 +216,8 @@ The test config declares:
 ## bounds
 
 `chronicles.bounds` is a **semantic check**, requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need an outer `shortLog`/`len` call, a formatter, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
+
+`BoundsSettings.findingMsg` defaults to `"potentially unbounded log field \`$field\` of type \`$type\` must use shortLog or len, or implement formatIt"`. `$field` and `$type` expand to the field name and resolved value type.
 
 `BoundsSettings.ignoredTypes: seq[string]` defaults to empty. It accepts simple names such as `Duration` or module-qualified names such as `times.Duration`; qualified names avoid trusting unrelated types with the same name.
 

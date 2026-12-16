@@ -19,7 +19,7 @@
 ## supported. The import-closure declaration fallback is not a visibility or
 ## overload-resolution check. Expanded records are attributed to their source call.
 
-import std/[sets, tables]
+import std/[sets, tables, strutils]
 import compiler/[ast, types, lineinfos]
 import ../../../lint
 
@@ -27,6 +27,9 @@ type BoundsSettings* = object ## Settings for `bounds`.
   ignoredTypes*: seq[string]
     ## Trusted type names, e.g. "Duration" or "times.Duration". Module-qualified
     ## names avoid exempting same-named types from other modules. Empty by default.
+  findingMsg*: string =
+    "potentially unbounded log field `$field` of type `$type` must use shortLog or len, or implement formatIt"
+    ## Message template with $field and $type placeholders.
 
 proc symbolName(node: PNode): string =
   case node.kind
@@ -225,9 +228,9 @@ proc runBounds*(
                 reported.incl(key)
                 findings.add(
                   original.value.toFinding(
-                    "potentially unbounded log field `" & field.strVal & "` of type `" &
-                      typeToString(value.typ, preferName) &
-                      "` must use shortLog or len, or implement formatIt"
+                    settings.findingMsg % [
+                      "field", field.strVal, "type", typeToString(value.typ, preferName)
+                    ]
                   )
                 )
     for child in node:
