@@ -13,7 +13,8 @@ import ../../lint
 
 type ResultSettings* = object ## Settings for the `result` check.
   findingMsg* = "Do not use implicit `result`. Prefer an expression-based return " &
-    "or an explicit `return`."
+    "or an explicit `return`. See the Status Nim Style Guide: " &
+    "https://status-im.github.io/nim-style-guide/language.result.html"
 
 proc bindsResult(node: PNode): bool =
   case node.kind

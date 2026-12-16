@@ -165,4 +165,4 @@ This ordinary AST-based check does not require `--semantic`.
 
 | Setting | Type | Default | Description |
 | ------- | ---- | ------- | ----------- |
-| `findingMsg` | `string` | Do not use implicit `result`. Prefer an expression-based return or an explicit `return`. | Message for each implicit use. |
+| `findingMsg` | `string` | Do not use implicit `result`. Prefer an expression-based return or an explicit `return`. See the Status Nim Style Guide: https://status-im.github.io/nim-style-guide/language.result.html | Message for each implicit use. |
