@@ -166,3 +166,55 @@ This ordinary AST-based check does not require `--semantic`.
 | Setting | Type | Default | Description |
 | ------- | ---- | ------- | ----------- |
 | `findingMsg` | `string` | Do not use implicit `result`. Prefer an expression-based return or an explicit `return`. See the Status Nim Style Guide: https://status-im.github.io/nim-style-guide/language.result.html | Message for each implicit use. |
+
+# chronicles
+
+Checks for [Chronicles](https://github.com/status-im/nim-chronicles) structured logging are grouped by domain in `lint/checks/chronicles/{messages,fields,payloads,bounds}`. Import `lint/checks/chronicles` explicitly and use `chronicles.messages`, `chronicles.fields`, `chronicles.payloads`, and `chronicles.bounds`. Each domain module exports its checks and settings types. The check modules do not import the Chronicles package.
+
+Selective imports such as `from lint/checks/chronicles import messages` also work. Keep `fields` qualified as `chronicles.fields` to avoid its collision with Nim's built-in `fields` iterator.
+
+The test config declares:
+
+.. include:: ../tests/linter.nim
+  :code:
+  :start-after: #ANCHOR: chroniclesChecks
+  :end-before: #ANCHOR_END: chroniclesChecks
+
+`messages`, `fields`, and `payloads` are ordinary checks over parsed source. They recognize unqualified `trace`, `debug`, `info`, `notice`, `warn`, `error`, and `fatal` calls in command or parenthesized form, including inside routines. They do not resolve whether a same-named call belongs to Chronicles. Fields may be named (`peer = value`), backtick-quoted names, string selectors, or bare identifiers. Findings point to the message or field value; the runner applies line selection and `#nolint` suppression.
+
+## messages
+
+`chronicles.messages` checks literal message punctuation and sentence counts after trimming whitespace. Nonliteral messages are ignored. `MessagesSettings` provides:
+
+- `allowedTrailingPunctuation: set[char] = {}`: sentence-ending characters allowed at the end of a message. The empty default disallows trailing punctuation.
+- `sentencePunctuation: set[char] = {'.', '!', '?'}`: recognized sentence punctuation. A character followed by whitespace starts another sentence, independently of the trailing-punctuation policy.
+- `minSentences: Natural = 1` and `maxSentences: Positive = 1`: inclusive sentence-count bounds. Empty messages contain zero sentences.
+
+## fields
+
+`chronicles.fields` checks named and bare field names and exception-text conventions. `FieldsSettings` provides:
+
+- `minLength: int = 3` and `exceptions: seq[string] = @["id", "ip"]`: minimum name length and exempt names.
+- `exceptionField: string = "err"` and `exceptionAliases: seq[string] = @["description", "error", "message", "msg"]`: the recommended field and aliases to report when their value is exception text (`exc.msg` or `getCurrentExceptionMsg()`). Emptying `exceptionAliases` disables that policy.
+
+## payloads
+
+`chronicles.payloads` reports payload fields at configured elevated levels, regardless of whether their values are bounded. It also checks conventional unbounded field names, accepting values containing a configured bounding call or a visibly basic literal/conversion. This heuristic cannot resolve inferred types or `formatIt`, so it is best used as a hint or as an alternative to the semantic check. A field violating both policies produces a finding for each.
+
+`PayloadsSettings` exposes (emptying `levels` or `elevatedFields` disables the elevated-level policy; emptying `unboundedFields` disables the heuristic):
+
+| Setting | Type | Default |
+| ------- | ---- | ------- |
+| `levels` | `seq[string]` | `@["warn", "error"]` |
+| `elevatedFields` | `seq[string]` | `@["msg", "message", "buffer", "record", "reply", "response", "rpcMsg", "data", "encoded", "certificate", "ticket", "key"]` |
+| `unboundedFields` | `seq[string]` | `@["data", "buffer", "payload", "encoded", "certificate", "ticket", "signature", "advertisement", "msg", "message", "request", "response", "record", "addresses", "addrs"]` |
+| `escapes` | `seq[string]` | `@["shortLog", "len"]` |
+| `basicTypes` | `seq[string]` | `@["bool", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float", "float32", "float64", "char", "string", "cstring"]` |
+
+## bounds
+
+`chronicles.bounds` is a **semantic check**, requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need an outer `shortLog`/`len` call, a formatter, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
+
+`BoundsSettings.ignoredTypes: seq[string]` defaults to empty. It accepts simple names such as `Duration` or module-qualified names such as `times.Duration`; qualified names avoid trusting unrelated types with the same name.
+
+The semantic check supports directly written calls with literal messages and named/bare fields, using Chronicles textline/textblock outputs. Disabled logs, uninstantiated generics, and JSON output (which expands away `setProperty`) cannot be checked. Type-specific `formatIt` declarations in the import closure count even when the formatter preserves the input type; this fallback is not a visibility or overload-resolution check. The rule checks representation policy, not whether a formatter actually redacts sensitive data.
