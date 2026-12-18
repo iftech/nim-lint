@@ -69,14 +69,11 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
       .filter(comment => !comment.in_reply_to_id && comment.side === 'RIGHT' && comment.line != null)
       .map(comment => key(comment.path, comment.line, comment.body)));
 
+    const currentFindings = new Set();
     let outsideDiff = false;
     for (const finding of findings) {
       const relative = path.isAbsolute(finding.file) ? path.relative(workspace, finding.file) : finding.file;
       const file = path.posix.normalize(relative.replaceAll('\\', '/'));
-      if (!commentable.get(file)?.has(finding.line)) {
-        outsideDiff = true;
-        continue;
-      }
       const badge = finding.severity === 'error'
         ? '![Lint: error](https://img.shields.io/badge/Lint-error-red)'
         : '![Lint: hint](https://img.shields.io/badge/Lint-hint-blue)';
@@ -85,6 +82,11 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
       const checkBadge = `![check: ${checkAlt}](https://img.shields.io/badge/check-${checkLabel}-white)`;
       const body = `${badge} ${checkBadge}\n\n${finding.message}`;
       const identity = key(file, finding.line, body);
+      currentFindings.add(identity);
+      if (!commentable.get(file)?.has(finding.line)) {
+        outsideDiff = true;
+        continue;
+      }
       if (seen.has(identity)) continue;
       try {
         await github.rest.pulls.createReviewComment({
@@ -94,6 +96,16 @@ module.exports = async ({ github, context, core, reportPath, workspace, annotati
       } catch (error) {
         if (error.status !== 422) throw error;
         core.warning('GitHub could not attach a lint finding to the PR diff; see annotations and logs.');
+      }
+    }
+
+    if (summary.complete) {
+      for (const comment of existing) {
+        if (comment.user?.login !== 'github-actions[bot]' || comment.in_reply_to_id ||
+            comment.side !== 'RIGHT' || !/^!\[Lint: (?:error|hint)\]\(https:\/\/img\.shields\.io\/badge\/Lint-(?:error-red|hint-blue)\) !\[check: /.test(comment.body)) continue;
+        if (!currentFindings.has(key(comment.path, comment.line, comment.body))) {
+          await github.rest.pulls.deleteReviewComment({ ...repository, comment_id: comment.id });
+        }
       }
     }
 

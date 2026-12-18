@@ -98,7 +98,7 @@ process.exitCode = Number(process.env.LINTER_EXIT || 0);
   function run(env = {}) {
     write('output', '');
     return spawnSync(process.execPath, [script], { encoding: 'utf8', env: {
-      ...process.env, BASE: base, HEAD: head, SCOPE: 'diff', RUNNER_TEMP: workspace,
+      ...process.env, GITHUB_EVENT_NAME: 'push', BASE: base, HEAD: head, SCOPE: 'diff', RUNNER_TEMP: workspace,
       GITHUB_OUTPUT: path.join(workspace, 'output'), SEMANTIC: 'true', GITHUB_ANNOTATIONS: 'true',
       ...env,
     } });
@@ -118,6 +118,9 @@ process.exitCode = Number(process.env.LINTER_EXIT || 0);
   assert.deepEqual(JSON.parse(fs.readFileSync('argv.json')).slice(1), files);
   assert.equal(run({ BASE: head, HEAD: head }).status, 0);
   assert.equal(fs.readFileSync('output', 'utf8'), '');
+  assert.equal(run({ BASE: head, HEAD: head, GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
+  const emptyReport = fs.readFileSync('output', 'utf8').trim().slice('report-path='.length);
+  assert.equal(JSON.parse(fs.readFileSync(emptyReport)).filesChecked, 0);
   assert.equal(run({ SCOPE: 'invalid' }).status, 1);
   assert.equal(fs.readFileSync('output', 'utf8'), '');
   // A checkout-side replacement/removal must not turn a changed PR line into
