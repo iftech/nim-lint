@@ -9,6 +9,7 @@
 
 ## WIP
 
+- `[+]` GitHub Action: Delete stale inline finding comments after complete runs, preserve comments for current findings and leave them unchanged after incomplete runs.
 - `[+]` Stock checks: result: Add a link to the Status Style Guide to the default finding message.
 
 ## 1.3.4 (December 16, 2026)

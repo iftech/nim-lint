@@ -22,6 +22,7 @@ async function main() {
   const reviews = [];
   const summaries = [];
   const warnings = [];
+  let nextId = 1;
   let writes = 0;
   let deniedStatus;
   let summaryReads = 0;
@@ -29,10 +30,16 @@ async function main() {
     rest: {
       pulls: {
         get: async () => ({ data: { state: 'open', head: { sha: 'head' } } }),
+        deleteReviewComment: async ({ comment_id }) => {
+          const index = reviews.findIndex(comment => comment.id === comment_id);
+          assert.ok(index >= 0);
+          reviews.splice(index, 1);
+          writes++;
+        },
         listFiles: 'files', listReviewComments: 'reviews',
         createReviewComment: async params => {
           if (deniedStatus) throw Object.assign(new Error(), { status: deniedStatus });
-          reviews.push({ ...params, user: { login: 'github-actions[bot]' } });
+          reviews.push({ ...params, id: nextId++, user: { login: 'github-actions[bot]' } });
           writes++;
         },
       },
@@ -51,7 +58,7 @@ async function main() {
         { filename: 'src/renamed.nim', status: 'renamed', patch: '@@ -1,3 +1,3 @@\n context\n-old\n+new\n tail' },
         { filename: 'src/binary.nim' },
       ];
-      if (method === 'reviews') return reviews;
+      if (method === 'reviews') return [...reviews];
       if (method === 'summaries') { summaryReads++; return summaries; }
       assert.fail('Unexpected API request');
     },
@@ -110,7 +117,7 @@ async function main() {
   assert.ok(!summaries[0].body.includes('outside the PR diff'));
   assert.doesNotMatch(summaries[0].body, /Exit code/);
   await run([finding('src/renamed.nim', 2, 'Changed message'), summary(1)]);
-  assert.equal(reviews.length, 3);
+  assert.equal(reviews.length, 1);
 
   const beforeSkipped = writes;
   await run([finding('src/renamed.nim', 1)]); // Interrupted, no summary.
@@ -127,7 +134,7 @@ async function main() {
   assert.match(warnings[0], /HTTP 403/);
   deniedStatus = 422;
   await run([finding('src/renamed.nim', 1, 'Unattachable'), summary(1, false)]);
-  assert.equal(reviews.length, 3);
+  assert.equal(reviews.length, 1);
   assert.match(summaries[0].body, /the run stopped early/);
   assert.equal(warnings.length, 2);
   const beforeInvalid = writes;
@@ -147,11 +154,19 @@ async function main() {
     '![hints: 1](https://img.shields.io/badge/hints-1-blue) ' +
     '![errors: 1](https://img.shields.io/badge/errors-1-red)'
   ));
+  const unrelated = [
+    { ...reviews[0], id: nextId++, user: { login: 'reviewer' } },
+    { ...reviews[0], id: nextId++, body: 'Another action' },
+    { ...reviews[0], id: nextId++, in_reply_to_id: reviews[0].id },
+  ];
+  reviews.push(...unrelated);
+  reviews[0].line = null;
   await run([{ ...summary(0), exitCode: 0, incompleteFiles: 0 }]);
   assert.ok(summaries[0].body.startsWith(
     '<!-- nim-lint-summary -->\n[![Lint](https://img.shields.io/badge/Lint-black)](https://iftech.github.io/nim-lint/) ![Lint: no findings](https://img.shields.io/badge/no_findings-green)\n\n'
   ));
   assert.doesNotMatch(summaries[0].body, /hints: 0|errors: 0|lint: run/);
+  assert.deepEqual(reviews, unrelated);
   const previousSummary = summaries[0].body;
   const previousReads = summaryReads;
   const previousReviews = reviews.length;
