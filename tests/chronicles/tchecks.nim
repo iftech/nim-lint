@@ -33,16 +33,20 @@ block message_style:
   ).len == 0
 
 block field_policy:
-  doAssert locations(findings(chronicles.fields, source)) ==
-    @[(5, 20), (7, 47), (15, 16)]
+  let defaultFields = locations(findings(chronicles.fields, source))
+  doAssert defaultFields == @[(4, 35), (5, 20), (15, 16)], $defaultFields
   doAssert locations(
-    findings(chronicles.fields, source, FieldsSettings(exceptions: @["id", "ip", "x"]))
+    findings(
+      chronicles.fields,
+      source,
+      FieldsSettings(exceptions: @["id", "ip", "x"], exceptionAliases: @["message"]),
+    )
   ) == @[(7, 47)]
   doAssert locations(
     findings(
       chronicles.fields, source, FieldsSettings(exceptionAliases: @["description"])
     )
-  ) == @[(5, 20), (15, 16)]
+  ) == @[(4, 35), (5, 20), (15, 16)]
   doAssert findings(
     chronicles.fields,
     source,

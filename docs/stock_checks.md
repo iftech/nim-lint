@@ -196,8 +196,8 @@ All four Chronicles checks expose `findingMsg` in their settings. For `messages`
 
 `chronicles.fields` checks named and bare field names and exception-text conventions. `FieldsSettings` provides:
 
-- `minLength: int = 3` and `exceptions: seq[string] = @["id", "ip"]`: minimum name length and exempt names.
-- `exceptionField: string = "err"` and `exceptionAliases: seq[string] = @["description", "error", "message", "msg"]`: the recommended field and aliases to report when their value is exception text (`exc.msg` or `getCurrentExceptionMsg()`). Emptying `exceptionAliases` disables that policy.
+- `minLength: int = 3` and `exceptions: seq[string] = @[]`: minimum name length and exempt names. Configure project-specific exceptions such as `id` and `ip` explicitly.
+- `exceptionField: string = "err"` and `exceptionAliases: seq[string] = @[]`: the recommended field and aliases to report when their value is exception text (`exc.msg` or `getCurrentExceptionMsg()`). Configure aliases to enable this policy; the example uses `description`, `error`, `message`, and `msg`.
 
 ## payloads
 

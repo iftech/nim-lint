@@ -80,6 +80,7 @@ runLint:
       settings:
         minLength = 3
         exceptions = ["id", "ip"]
+        exceptionAliases = ["description", "error", "message", "msg"]
     check chronicles.payloads:
       severity = hint
       settings:

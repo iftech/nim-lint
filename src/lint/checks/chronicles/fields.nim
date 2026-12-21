@@ -15,10 +15,10 @@ import ./private/astutils
 
 type FieldsSettings* = object ## Settings for `fields`.
   minLength*: int = 3 ## Shortest accepted field name.
-  exceptions*: seq[string] = @["id", "ip"] ## Names exempt from the minimum length.
+  exceptions*: seq[string] ## Names exempt from the minimum length; empty by default.
   exceptionField*: string = "err" ## Recommended exception-text field.
-  exceptionAliases*: seq[string] = @["description", "error", "message", "msg"]
-    ## Fields that must not stand in for the recommended exception field.
+  exceptionAliases*: seq[string]
+    ## Fields that must not stand in for the recommended exception field; empty by default.
   findingMsg*: string = "$reason" ## Message template; $reason describes the violation.
 
 proc isExceptionText(value: PNode): bool =
