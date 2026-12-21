@@ -18,7 +18,6 @@ type MessagesSettings* = object ## Settings for `messages`.
     ## Allowed sentence-ending punctuation at the end of a message.
   sentencePunctuation*: set[char] = {'.', '!', '?'}
     ## Punctuation followed by whitespace separates sentences.
-  minSentences*: Natural = 1
   maxSentences*: Positive = 1
   findingMsg*: string = "$reason" ## Message template; $reason describes the violation.
 
@@ -44,15 +43,6 @@ proc runMessages*(
       if message[index] in settings.sentencePunctuation and
           message[index + 1] in Whitespace:
         inc sentenceCount
-    if sentenceCount < settings.minSentences:
-      result.add(
-        node.toFinding(
-          settings.findingMsg % [
-            "reason",
-            "log message must contain at least $1 sentences" % [$settings.minSentences],
-          ]
-        )
-      )
     if sentenceCount > settings.maxSentences:
       result.add(
         node.toFinding(

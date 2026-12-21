@@ -190,7 +190,7 @@ All four Chronicles checks expose `findingMsg` in their settings. For `messages`
 
 - `allowedTrailingPunctuation: set[char] = {}`: sentence-ending characters allowed at the end of a message. The empty default disallows trailing punctuation.
 - `sentencePunctuation: set[char] = {'.', '!', '?'}`: recognized sentence punctuation. A character followed by whitespace starts another sentence, independently of the trailing-punctuation policy.
-- `minSentences: Natural = 1` and `maxSentences: Positive = 1`: inclusive sentence-count bounds. Empty messages contain zero sentences.
+- `maxSentences: Positive = 1`: maximum accepted sentence count. Empty messages are accepted.
 
 ## fields
 

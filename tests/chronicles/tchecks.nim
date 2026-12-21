@@ -11,9 +11,7 @@ block message_style:
     source,
     MessagesSettings(allowedTrailingPunctuation: {'.'}, maxSentences: 2),
   ).len == 0
-  doAssert locations(findings(chronicles.messages, "info \"\"")) == @[(1, 5)]
-  doAssert findings(chronicles.messages, "info \"\"", MessagesSettings(minSentences: 0)).len ==
-    0
+  doAssert findings(chronicles.messages, "info \"\"").len == 0
   doAssert locations(
     findings(
       chronicles.messages,
@@ -31,11 +29,8 @@ block message_style:
   doAssert findings(
     chronicles.messages,
     "info \"First. Second\"",
-    MessagesSettings(minSentences: 2, maxSentences: 2),
+    MessagesSettings(maxSentences: 2),
   ).len == 0
-  doAssert locations(
-    findings(chronicles.messages, "info \"First\"", MessagesSettings(minSentences: 2))
-  ) == @[(1, 5)]
 
 block field_policy:
   doAssert locations(findings(chronicles.fields, source)) ==

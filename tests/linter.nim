@@ -74,7 +74,6 @@ runLint:
       severity = hint
       settings:
         allowedTrailingPunctuation = {'.'}
-        minSentences = 1
         maxSentences = 5
     check chronicles.fields:
       severity = error
