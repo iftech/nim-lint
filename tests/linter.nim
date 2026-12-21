@@ -82,6 +82,9 @@ runLint:
         exceptions = ["id", "ip"]
     check chronicles.payloads:
       severity = hint
+      settings:
+        payloadFreeLevels = ["warn", "error"]
+        elevatedFields = ["payload", "data", "rpcMsg", "certificate", "ticket"]
     semCheck chronicles.bounds:
       severity = error
 #ANCHOR_END: chroniclesChecks

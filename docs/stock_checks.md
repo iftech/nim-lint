@@ -180,7 +180,7 @@ The test config declares:
   :start-after: #ANCHOR: chroniclesChecks
   :end-before: #ANCHOR_END: chroniclesChecks
 
-All four Chronicles checks expose `findingMsg` in their settings. For `messages`, `fields`, and `payloads`, it defaults to `"$reason"`; `$reason` expands to the specific policy violation, including relevant names and limits. Use a fixed string to replace the entire message, or a template such as `"Logging policy: $reason"` to add context. As with other stock-check templates, `$$` produces a literal dollar sign.
+All four Chronicles checks expose `findingMsg` in their settings. For `messages` and `fields`, it defaults to `"$reason"`; `$reason` expands to the specific policy violation, including relevant names and limits. Use a fixed string to replace the entire message, or a template such as `"Logging policy: $reason"` to add context. As with other stock-check templates, `$$` produces a literal dollar sign.
 
 `messages`, `fields`, and `payloads` are ordinary checks over parsed source. They recognize unqualified `trace`, `debug`, `info`, `notice`, `warn`, `error`, and `fatal` calls in command or parenthesized form, including inside routines. They do not resolve whether a same-named call belongs to Chronicles. Fields may be named (`peer = value`), backtick-quoted names, string selectors, or bare identifiers. Findings point to the message or field value; the runner applies line selection and `#nolint` suppression.
 
@@ -201,17 +201,17 @@ All four Chronicles checks expose `findingMsg` in their settings. For `messages`
 
 ## payloads
 
-`chronicles.payloads` reports payload fields at configured elevated levels, regardless of whether their values are bounded. It also checks conventional unbounded field names, accepting values containing a configured bounding call or a visibly basic literal/conversion. This heuristic cannot resolve inferred types or `formatIt`, so it is best used as a hint or as an alternative to the semantic check. A field violating both policies produces a finding for each.
+`chronicles.payloads` reports configured payload fields at payload-free log levels, regardless of whether their values are bounded or formatted. It checks field names and levels over parsed source; `chronicles.bounds` independently checks logged-value representations through semantic analysis.
 
-`PayloadsSettings` exposes (emptying `levels` or `elevatedFields` disables the elevated-level policy; emptying `unboundedFields` disables the heuristic):
+`PayloadsSettings` exposes the settings below. Configure `elevatedFields` explicitly to enable the policy: field names are project-specific. The example uses `payload`, `data`, `rpcMsg`, `certificate`, and `ticket`. Emptying either list disables the policy.
 
 | Setting | Type | Default |
 | ------- | ---- | ------- |
-| `levels` | `seq[string]` | `@["warn", "error"]` |
-| `elevatedFields` | `seq[string]` | `@["msg", "message", "buffer", "record", "reply", "response", "rpcMsg", "data", "encoded", "certificate", "ticket", "key"]` |
-| `unboundedFields` | `seq[string]` | `@["data", "buffer", "payload", "encoded", "certificate", "ticket", "signature", "advertisement", "msg", "message", "request", "response", "record", "addresses", "addrs"]` |
-| `escapes` | `seq[string]` | `@["shortLog", "len"]` |
-| `basicTypes` | `seq[string]` | `@["bool", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float", "float32", "float64", "char", "string", "cstring"]` |
+| `payloadFreeLevels` | `seq[string]` | `@["warn", "error"]` |
+| `elevatedFields` | `seq[string]` | `@[]` |
+| `findingMsg` | `string` | ``Log level `$level` must not contain payload field `$field`.`` |
+
+`$level` and `$field` expand to the log level and payload field name.
 
 ## bounds
 
