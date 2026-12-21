@@ -83,7 +83,8 @@ function main() {
   const { SCOPE = 'diff', BASE, HEAD, RUNNER_TEMP = os.tmpdir(), GITHUB_OUTPUT,
     SEMANTIC, GITHUB_ANNOTATIONS } = process.env;
   const targets = selectTargets(SCOPE, BASE, HEAD);
-  if (!targets || (SCOPE !== 'all' && targets.length === 0)) {
+  const emptyScope = targets?.length === 0 && SCOPE !== 'all';
+  if (!targets || (emptyScope && process.env.GITHUB_EVENT_NAME !== 'pull_request')) {
     console.log('No Nim targets selected, nothing to do.');
     return;
   }
@@ -91,6 +92,14 @@ function main() {
   const report = path.join(fs.mkdtempSync(path.join(RUNNER_TEMP, 'nim-lint-report-')), 'report.jsonl');
   fs.writeFileSync(report, '');
   fs.appendFileSync(GITHUB_OUTPUT, `report-path=${report}\n`);
+  if (emptyScope) {
+    fs.writeFileSync(report, JSON.stringify({
+      type: 'summary', schemaVersion: 1, complete: true, exitCode: 0,
+      hints: 0, errors: 0, filesChecked: 0, incompleteFiles: 0,
+      checksRun: 0, checksSkipped: 0, elapsedMs: 0, elapsed: '0 milliseconds',
+    }) + '\n');
+    return;
+  }
   const args = [`--report:${report}`];
   if (GITHUB_ANNOTATIONS === 'true') args.push('--github-annotations');
   if (SEMANTIC === 'true') args.push('--semantic');
