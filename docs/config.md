@@ -114,8 +114,8 @@ An optional GC-safe `onEvent` callback receives notifications immediately, so
 consumers can stream completed file reports and diagnostics before the run ends.
 The CLI uses this same evaluator; formatting and `quit` live in its adapter.
 
-# Linters
+# Check modules
 
 Lint ships with some stock checks that you enable by importing them and adding them in your config. Import `lint/checks` for all of them, or a single module such as `lint/checks/header` for just one. See [Stock Checks](./stock_checks.html) for the available checks and their settings.
 
-You can also import custom linters from your repository or from a Nimble package. The repository's `tests/linters/namelinter.nim` is an example to start from. See [Writing a Linter](./writing_a_linter.html) for the details.
+You can also import custom check modules from your repository or from a Nimble package. The repository's `tests/linters/namelinter.nim` is an example to start from. See [Writing Custom Checks](./writing_checks.html) for the details.

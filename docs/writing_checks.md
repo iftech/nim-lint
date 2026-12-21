@@ -1,7 +1,7 @@
-.. title:: Writing a Linter
+.. title:: Writing Custom Checks
 .. importdoc:: api/lint/private/types
 
-A linter is a Nim module that exports ordinary [Check] or semantic [SemCheck] rules. Like any other Nim module, it can sit next to the config that uses it in your project or be installed with Nimble.
+Custom checks are ordinary [Check] or semantic [SemCheck] values exported by Nim modules. Like any other Nim module, a check module can sit next to the config that uses it in your project or be installed with Nimble.
 
 # Using an LLM agent
 
@@ -29,15 +29,15 @@ tests unless asked.
 
 The skill helps clarify the policy, choose ordinary or semantic inputs, implement against the project's API version, and smoke-check the compiled executable on existing sources. It does not add test suites or fixtures unless requested; testing custom rule logic is the project's choice. It is guidance, not an executable generator or a guarantee that generated code is correct. Review the rule and observed output before adopting it. Update the copied skill when upgrading Lint.
 
-# A minimal linter
+# A minimal check module
 
-This is an example linter from the tests:
+This is an example module from the tests:
 
 .. include:: ../tests/linters/namelinter.nim
   :code:
   :hide-lines-starting-with: #ANCHOR
 
-Three things make this a linter:
+A check module contains:
 
 - a settings type, which may be empty
 - a proc taking the original source text, the file's AST, and the settings, returning a sequence of [Finding]
@@ -55,13 +55,13 @@ A check can inspect the source text, match on AST nodes, or combine both. It doe
 The old `proc(ast: PNode, settings: S): seq[Finding]` registration remains available but is deprecated. Add `source: string` as the first parameter to migrate; checks that only inspect the AST can leave it unused.
 
 .. important::
-  To make `compiler/ast` importable in your linter and the Lint config, you have to add the Nim compiler source path to the compiler config:
+  To make `compiler/ast` importable in your check module and the Lint config, you have to add the Nim compiler source path to the compiler config:
 
   .. include:: ../tests/linter.nims
     :code:
     :hide-lines-starting-with: #ANCHOR
 
-  Put that in a [config file](https://nim-lang.org/docs/nimc.html#compiler-usage-configuration-files) affecting your linter and Lint config, e.g. `linter.nims` for `linter.nim`.
+  Put that in a [config file](https://nim-lang.org/docs/nimc.html#compiler-usage-configuration-files) affecting your check module and Lint config, e.g. `linter.nims` for `linter.nim`.
 
 ## Checking comments
 
@@ -105,7 +105,7 @@ A config that provides settings has its keys checked against this type, so a mis
 
 A [Finding] carries a position and a message, and nothing else.
 
-A check does not know the file it runs against, the linter it belongs to, or the severity its findings are reported with. The runner attaches all of that when it collects findings, which is what lets the same check run at different severities in different steps.
+A check does not know the file it runs against, the step it belongs to, or the severity its findings are reported with. The runner attaches all of that when it collects findings, which is what lets the same check run at different severities in different steps.
 
 For findings in source text, construct a [Finding] with a 1-based line, a 0-based column, and a message, as in the comment check above.
 

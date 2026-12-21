@@ -1,5 +1,6 @@
 .. title:: Stock Checks
 
+.. importdoc:: writing_checks.md
 .. importdoc:: api/lint/private/config
 .. importdoc:: api/lint/checks
 
@@ -225,7 +226,7 @@ Chronicles checks with multiple diagnostics expose descriptively named message s
 
 ## bounds
 
-`chronicles.bounds` is a **semantic check**, requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need a formatter, an outer `len` call, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
+`chronicles.bounds` is a semantic check (see [Semantic checks]), requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need a formatter, an outer `len` call, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
 
 `BoundsSettings` provides two message templates for this single check. Both accept `$field` and `$type`, expanding to the field name and resolved value type:
 
