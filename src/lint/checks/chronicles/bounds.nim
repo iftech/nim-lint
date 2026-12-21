@@ -28,10 +28,10 @@ type BoundsSettings* = object ## Settings for `bounds`.
     ## Trusted type names, e.g. "Duration" or "times.Duration". Module-qualified
     ## names avoid exempting same-named types from other modules. Empty by default.
   valueFindingMsg*: string =
-    "Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this type, or use `shortLog` for a one-off representation."
+    "Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this type."
     ## Message template for other values, with $field and $type placeholders.
   collectionFindingMsg*: string =
-    "Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this collection type or log its `.len`; alternatively, use `shortLog` for a one-off representation."
+    "Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this collection type or log its `.len`."
     ## Message template for sequences and arrays, with $field and $type placeholders.
 
 proc symbolName(node: PNode): string =
@@ -94,14 +94,13 @@ proc boundedType(typ: PType, settings: BoundsSettings): bool =
 
 proc boundedCall(node: PNode): bool =
   ## Only the outer expression bounds a payload: len(x) is safe, but
-  ## (len(x), x) and x & shortLog(y) still contain the raw payload.
+  ## (len(x), x) and x & y.len still contain the raw payload.
   if node.kind in {nkHiddenStdConv, nkHiddenSubConv, nkHiddenDeref, nkHiddenAddr} and
       len(node) > 0:
     return boundedCall(node[^1])
   if node.kind == nkPar and len(node) == 1:
     return boundedCall(node[0])
-  node.kind in nkCallKinds and len(node) > 0 and
-    symbolName(node[0]) in ["shortLog", "len"]
+  node.kind in nkCallKinds and len(node) > 0 and symbolName(node[0]) == "len"
 
 proc runBounds*(
     source: string, ast, typed: PNode, settings: BoundsSettings

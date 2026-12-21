@@ -225,14 +225,14 @@ Chronicles checks with multiple diagnostics expose descriptively named message s
 
 ## bounds
 
-`chronicles.bounds` is a **semantic check**, requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need a formatter, an outer `len`/`shortLog` call, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
+`chronicles.bounds` is a **semantic check**, requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need a formatter, an outer `len` call, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
 
 `BoundsSettings` provides two message templates for this single check. Both accept `$field` and `$type`, expanding to the field name and resolved value type:
 
-- `valueFindingMsg`: used for other values; recommends implementing `chronicles.formatIt` for the logged type, with `shortLog` as a one-off alternative.
-- `collectionFindingMsg`: used for sequences and arrays, including aliases; recommends implementing `chronicles.formatIt` for the collection type or logging `.len`, with `shortLog` as an alternative. Other types with custom `len` operations use `valueFindingMsg`.
+- `valueFindingMsg`: used for other values; recommends implementing `chronicles.formatIt` for the logged type, using Chronicles' custom formatting API.
+- `collectionFindingMsg`: used for sequences and arrays, including aliases; recommends implementing `chronicles.formatIt` for the collection type or logging `.len`. Other types with custom `len` operations use `valueFindingMsg`.
 
-`shortLog` is a project convention (used by nim-libp2p), not a built-in Chronicles operation. Its implementation and any `formatIt` implementation are responsible for producing an appropriate representation.
+A `formatIt` implementation is responsible for producing an appropriate representation.
 
 `BoundsSettings.ignoredTypes: seq[string]` defaults to empty. It accepts simple names such as `Duration` or module-qualified names such as `times.Duration`; qualified names avoid trusting unrelated types with the same name.
 

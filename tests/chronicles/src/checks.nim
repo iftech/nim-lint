@@ -5,7 +5,7 @@ info "Started", peer = value, id = value
 info "Started", x = value
 warn "Failed", err = exc.msg
 warn "Failed", message = getCurrentExceptionMsg()
-debug "Received", data = packet.shortLog
+debug "Received", data = packet.len
 warn "Received", count = packet.len
 warn "Received", data = packet
 debug "Received", data = packet
