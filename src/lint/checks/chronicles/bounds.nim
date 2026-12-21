@@ -27,9 +27,12 @@ type BoundsSettings* = object ## Settings for `bounds`.
   ignoredTypes*: seq[string]
     ## Trusted type names, e.g. "Duration" or "times.Duration". Module-qualified
     ## names avoid exempting same-named types from other modules. Empty by default.
-  findingMsg*: string =
-    "potentially unbounded log field `$field` of type `$type` must use shortLog or len, or implement formatIt"
-    ## Message template with $field and $type placeholders.
+  valueFindingMsg*: string =
+    "Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this type, or use `shortLog` for a one-off representation."
+    ## Message template for other values, with $field and $type placeholders.
+  collectionFindingMsg*: string =
+    "Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this collection type or log its `.len`; alternatively, use `shortLog` for a one-off representation."
+    ## Message template for sequences and arrays, with $field and $type placeholders.
 
 proc symbolName(node: PNode): string =
   case node.kind
@@ -226,9 +229,18 @@ proc runBounds*(
               )
               if key notin reported:
                 reported.incl(key)
+                let
+                  resolved = value.typ.skipTypes(
+                    {tyAlias, tyGenericInst, tyVar, tyLent, tySink, tyRange}
+                  )
+                  message =
+                    if not resolved.isNil and resolved.kind in {tySequence, tyArray}:
+                      settings.collectionFindingMsg
+                    else:
+                      settings.valueFindingMsg
                 findings.add(
                   original.value.toFinding(
-                    settings.findingMsg % [
+                    message % [
                       "field", field.strVal, "type", typeToString(value.typ, preferName)
                     ]
                   )
