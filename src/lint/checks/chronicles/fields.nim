@@ -19,7 +19,12 @@ type FieldsSettings* = object ## Settings for `fields`.
   exceptionField*: string = "err" ## Recommended exception-text field.
   exceptionAliases*: seq[string]
     ## Fields that must not stand in for the recommended exception field; empty by default.
-  findingMsg*: string = "$reason" ## Message template; $reason describes the violation.
+  nameLengthFindingMsg*: string =
+    "The $kind '$field' is too short (needs to be at least $minLength characters long)."
+    ## Name-length message template with $kind, $field, and $minLength.
+  exceptionFindingMsg*: string =
+    "Use `$exceptionField` for exception text instead of `$field`."
+    ## Exception-field message template with $exceptionField and $field.
 
 proc isExceptionText(value: PNode): bool =
   if value.kind == nkCall and len(value) > 0 and value[0].kind == nkIdent and
@@ -36,21 +41,15 @@ proc runFields*(source: string, ast: PNode, settings: FieldsSettings): seq[Findi
         let kind = if field.named: "field" else: "bare field"
         result.add(
           field.value.toFinding(
-            settings.findingMsg % [
-              "reason",
-              "$1 '$2' is too short (needs to be at least $3 characters long)" %
-                [kind, field.name, $settings.minLength],
-            ]
+            settings.nameLengthFindingMsg %
+              ["kind", kind, "field", field.name, "minLength", $settings.minLength]
           )
         )
       if field.name in settings.exceptionAliases and isExceptionText(field.value):
         result.add(
           field.value.toFinding(
-            settings.findingMsg % [
-              "reason",
-              "use `$1` for exception text instead of `$2`" %
-                [settings.exceptionField, field.name],
-            ]
+            settings.exceptionFindingMsg %
+              ["exceptionField", settings.exceptionField, "field", field.name]
           )
         )
 

@@ -4,6 +4,34 @@ import ../checksupport
 
 const source = staticRead(currentSourcePath().parentDir / "src/checks.nim")
 
+block finding_messages:
+  let messages = findings(
+    chronicles.messages,
+    "info \"First. Second!\"",
+    MessagesSettings(
+      punctuationFindingMsg: "Punctuation",
+      sentenceFindingMsg: "Limit $maxSentences ($$)",
+    ),
+  )
+  doAssert messages.len == 2
+  doAssert messages[0].msg == "Punctuation"
+  doAssert messages[1].msg == "Limit 1 ($)"
+  let fields = findings(
+    chronicles.fields,
+    "warn \"Failed\", x = exc.msg\ninfo \"Started\", y",
+    FieldsSettings(
+      minLength: 4,
+      exceptionAliases: @["x"],
+      exceptionField: "failure",
+      nameLengthFindingMsg: "$kind/$field/$minLength ($$)",
+      exceptionFindingMsg: "$field -> $exceptionField ($$)",
+    ),
+  )
+  doAssert fields.len == 3
+  doAssert fields[0].msg == "field/x/4 ($)"
+  doAssert fields[1].msg == "x -> failure ($)"
+  doAssert fields[2].msg == "bare field/y/4 ($)"
+
 block message_style:
   doAssert locations(findings(chronicles.messages, source)) == @[(2, 5), (3, 5)]
   doAssert findings(
@@ -27,9 +55,7 @@ block message_style:
     )
   ) == @[(1, 5)]
   doAssert findings(
-    chronicles.messages,
-    "info \"First. Second\"",
-    MessagesSettings(maxSentences: 2),
+    chronicles.messages, "info \"First. Second\"", MessagesSettings(maxSentences: 2)
   ).len == 0
 
 block field_policy:

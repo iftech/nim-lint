@@ -19,7 +19,11 @@ type MessagesSettings* = object ## Settings for `messages`.
   sentencePunctuation*: set[char] = {'.', '!', '?'}
     ## Punctuation followed by whitespace separates sentences.
   maxSentences*: Positive = 1
-  findingMsg*: string = "$reason" ## Message template; $reason describes the violation.
+  punctuationFindingMsg*: string = "Log message must not end with this punctuation."
+    ## Message for disallowed trailing punctuation.
+  sentenceFindingMsg*: string =
+    "Log message must contain no more than $maxSentences sentences. Keep the event concise; move additional explanation to a hint field or pass details through other log fields."
+    ## Sentence-limit message template with $maxSentences.
 
 proc runMessages*(
     source: string, ast: PNode, settings: MessagesSettings
@@ -32,12 +36,7 @@ proc runMessages*(
     let message = node.strVal.strip()
     if len(message) > 0 and message[^1] in settings.sentencePunctuation and
         message[^1] notin settings.allowedTrailingPunctuation:
-      result.add(
-        node.toFinding(
-          settings.findingMsg %
-            ["reason", "log message must not end with this punctuation"]
-        )
-      )
+      result.add(node.toFinding(settings.punctuationFindingMsg))
     var sentenceCount = if len(message) == 0: 0 else: 1
     for index in 0 ..< len(message) - 1:
       if message[index] in settings.sentencePunctuation and
@@ -46,11 +45,7 @@ proc runMessages*(
     if sentenceCount > settings.maxSentences:
       result.add(
         node.toFinding(
-          settings.findingMsg % [
-            "reason",
-            "log message must contain no more than $1 sentences" %
-              [$settings.maxSentences],
-          ]
+          settings.sentenceFindingMsg % ["maxSentences", $settings.maxSentences]
         )
       )
 

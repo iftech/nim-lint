@@ -180,7 +180,7 @@ The test config declares:
   :start-after: #ANCHOR: chroniclesChecks
   :end-before: #ANCHOR_END: chroniclesChecks
 
-All four Chronicles checks expose `findingMsg` in their settings. For `messages` and `fields`, it defaults to `"$reason"`; `$reason` expands to the specific policy violation, including relevant names and limits. Use a fixed string to replace the entire message, or a template such as `"Logging policy: $reason"` to add context. As with other stock-check templates, `$$` produces a literal dollar sign.
+Chronicles checks with multiple diagnostics expose descriptively named message settings, documented below. The single-diagnostic `payloads` check uses `findingMsg`. Message templates accept named placeholders; `$$` produces a literal dollar sign.
 
 `messages`, `fields`, and `payloads` are ordinary checks over parsed source. They recognize unqualified `trace`, `debug`, `info`, `notice`, `warn`, `error`, and `fatal` calls in command or parenthesized form, including inside routines. They do not resolve whether a same-named call belongs to Chronicles. Fields may be named (`peer = value`), backtick-quoted names, string selectors, or bare identifiers. Findings point to the message or field value; the runner applies line selection and `#nolint` suppression.
 
@@ -190,7 +190,12 @@ All four Chronicles checks expose `findingMsg` in their settings. For `messages`
 
 - `allowedTrailingPunctuation: set[char] = {}`: sentence-ending characters allowed at the end of a message. The empty default disallows trailing punctuation.
 - `sentencePunctuation: set[char] = {'.', '!', '?'}`: recognized sentence punctuation. A character followed by whitespace starts another sentence, independently of the trailing-punctuation policy.
-- `maxSentences: Positive = 1`: maximum accepted sentence count. Empty messages are accepted.
+- `maxSentences: Positive = 1`: maximum accepted sentence count. Empty messages are accepted. Findings suggest keeping the event concise and moving additional explanation into a `hint` field or other log fields.
+
+`MessagesSettings` exposes separate diagnostic messages:
+
+- `punctuationFindingMsg = "Log message must not end with this punctuation."`: disallowed trailing punctuation; used as literal text.
+- `sentenceFindingMsg = "Log message must contain no more than $maxSentences sentences. Keep the event concise; move additional explanation to a hint field or pass details through other log fields."`: sentence-limit template; `$maxSentences` expands to the configured limit.
 
 ## fields
 
@@ -198,6 +203,11 @@ All four Chronicles checks expose `findingMsg` in their settings. For `messages`
 
 - `minLength: int = 3` and `exceptions: seq[string] = @[]`: minimum name length and exempt names. Configure project-specific exceptions such as `id` and `ip` explicitly.
 - `exceptionField: string = "err"` and `exceptionAliases: seq[string] = @[]`: the recommended field and aliases to report when their value is exception text (`exc.msg` or `getCurrentExceptionMsg()`). Configure aliases to enable this policy; the example uses `description`, `error`, `message`, and `msg`.
+
+`FieldsSettings` exposes separate diagnostic templates:
+
+- `nameLengthFindingMsg = "The $kind '$field' is too short (needs to be at least $minLength characters long)."`: `$kind` is `field` or `bare field`, `$field` is the field name, and `$minLength` is the configured minimum.
+- ``exceptionFindingMsg = "Use `$exceptionField` for exception text instead of `$field`."``: `$exceptionField` is the recommended exception-text field and `$field` is the reported alias.
 
 ## payloads
 
