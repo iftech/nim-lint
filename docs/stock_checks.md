@@ -187,54 +187,65 @@ Chronicles checks with multiple diagnostics expose descriptively named message s
 
 ## messages
 
-`chronicles.messages` checks literal message punctuation and sentence counts after trimming whitespace. Nonliteral messages are ignored. `MessagesSettings` provides:
+`chronicles.messages` checks literal message punctuation and sentence counts after trimming whitespace. Nonliteral messages are ignored.
 
-- `allowedTrailingPunctuation: set[char] = {}`: sentence-ending characters allowed at the end of a message. The empty default disallows trailing punctuation.
-- `sentencePunctuation: set[char] = {'.', '!', '?'}`: recognized sentence punctuation. A character followed by whitespace starts another sentence, independently of the trailing-punctuation policy.
-- `maxSentences: Positive = 1`: maximum accepted sentence count. Empty messages are accepted. Findings suggest keeping the event concise and moving additional explanation into a `hint` field or other log fields.
+### Settings
 
-`MessagesSettings` exposes separate diagnostic messages:
+`MessagesSettings` provides:
 
-- `punctuationFindingMsg = "Log message must not end with this punctuation."`: disallowed trailing punctuation; used as literal text.
-- `sentenceFindingMsg = "Log message must contain no more than $maxSentences sentences. Keep the event concise; move additional explanation to a hint field or pass details through other log fields."`: sentence-limit template; `$maxSentences` expands to the configured limit.
+| Setting | Type | Default | Description |
+| ------- | ---- | ------- | ----------- |
+| `allowedTrailingPunctuation` | `set[char]` | `{}` | Sentence-ending characters allowed at the end of a message. The empty default disallows trailing punctuation. |
+| `sentencePunctuation` | `set[char]` | `{'.', '!', '?'}` | Recognized sentence punctuation. A character followed by whitespace starts another sentence, independently of the trailing-punctuation policy. |
+| `maxSentences` | `Positive` | `1` | Maximum accepted sentence count. Empty messages are accepted. |
+| `punctuationFindingMsg` | `string` | Log message must not end with this punctuation. | Literal message for disallowed trailing punctuation. |
+| `sentenceFindingMsg` | `string` | Log message must contain no more than $maxSentences sentences. Keep the event concise; move additional explanation to a hint field or pass details through other log fields. | Sentence-limit message template. `$maxSentences` expands to the configured limit. |
 
 ## fields
 
-`chronicles.fields` checks named and bare field names and exception-text conventions. `FieldsSettings` provides:
+`chronicles.fields` checks named and bare field names and exception-text conventions.
 
-- `minLength: int = 3` and `exceptions: seq[string] = @[]`: minimum name length and exempt names. Configure project-specific exceptions such as `id` and `ip` explicitly.
-- `exceptionField: string = "err"` and `exceptionAliases: seq[string] = @[]`: the recommended field and aliases to report when their value is exception text (`exc.msg` or `getCurrentExceptionMsg()`). Configure aliases to enable this policy; the example uses `description`, `error`, `message`, and `msg`.
+### Settings
 
-`FieldsSettings` exposes separate diagnostic templates:
+`FieldsSettings` provides:
 
-- `nameLengthFindingMsg = "The $kind '$field' is too short (needs to be at least $minLength characters long)."`: `$kind` is `field` or `bare field`, `$field` is the field name, and `$minLength` is the configured minimum.
-- ``exceptionFindingMsg = "Use `$exceptionField` for exception text instead of `$field`."``: `$exceptionField` is the recommended exception-text field and `$field` is the reported alias.
+| Setting | Type | Default | Description |
+| ------- | ---- | ------- | ----------- |
+| `minLength` | `int` | `3` | Minimum accepted field-name length. |
+| `exceptions` | `seq[string]` | `@[]` | Names exempt from the minimum length. Configure project-specific exceptions such as `id` and `ip` explicitly. |
+| `exceptionField` | `string` | `"err"` | Recommended exception-text field. |
+| `exceptionAliases` | `seq[string]` | `@[]` | Aliases to report when their value is exception text (`exc.msg` or `getCurrentExceptionMsg()`). Configure aliases to enable this policy; the example uses `description`, `error`, `message`, and `msg`. |
+| `nameLengthFindingMsg` | `string` | The $kind '$field' is too short (needs to be at least $minLength characters long). | Name-length message template. `$kind` is `field` or `bare field`, `$field` is the field name, and `$minLength` is the configured minimum. |
+| `exceptionFindingMsg` | `string` | ``Use `$exceptionField` for exception text instead of `$field`.`` | Exception-field message template. `$exceptionField` is the recommended exception-text field and `$field` is the reported alias. |
 
 ## payloads
 
 `chronicles.payloads` reports configured payload fields at payload-free log levels, regardless of whether their values are bounded or formatted. It checks field names and levels over parsed source; `chronicles.bounds` independently checks logged-value representations through semantic analysis.
 
+### Settings
+
 `PayloadsSettings` exposes the settings below. Configure `elevatedFields` explicitly to enable the policy: field names are project-specific. The example uses `payload`, `data`, `rpcMsg`, `certificate`, and `ticket`. Emptying either list disables the policy.
 
-| Setting | Type | Default |
-| ------- | ---- | ------- |
-| `payloadFreeLevels` | `seq[string]` | `@["warn", "error"]` |
-| `elevatedFields` | `seq[string]` | `@[]` |
-| `findingMsg` | `string` | ``Log level `$level` must not contain payload field `$field`.`` |
-
-`$level` and `$field` expand to the log level and payload field name.
+| Setting | Type | Default | Description |
+| ------- | ---- | ------- | ----------- |
+| `payloadFreeLevels` | `seq[string]` | `@["warn", "error"]` | Log levels that must stay payload-free. |
+| `elevatedFields` | `seq[string]` | `@[]` | Field names treated as payloads. Configure these explicitly to enable the policy. |
+| `findingMsg` | `string` | ``Log level `$level` must not contain payload field `$field`.`` | Message template. `$level` and `$field` expand to the log level and payload field name. |
 
 ## bounds
 
 `chronicles.bounds` is a semantic check (see [Semantic checks]), requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need a formatter, an outer `len` call, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
 
-`BoundsSettings` provides two message templates for this single check. Both accept `$field` and `$type`, expanding to the field name and resolved value type:
+### Settings
 
-- `valueFindingMsg`: used for other values; recommends implementing `chronicles.formatIt` for the logged type, using Chronicles' custom formatting API.
-- `collectionFindingMsg`: used for sequences and arrays, including aliases; recommends implementing `chronicles.formatIt` for the collection type or logging `.len`. Other types with custom `len` operations use `valueFindingMsg`.
+`BoundsSettings` provides:
+
+| Setting | Type | Default | Description |
+| ------- | ---- | ------- | ----------- |
+| `ignoredTypes` | `seq[string]` | `@[]` | Trusted type names, either simple names such as `Duration` or module-qualified names such as `times.Duration`. Qualified names avoid trusting unrelated types with the same name. |
+| `valueFindingMsg` | `string` | ``Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this type.`` | Message template for values other than sequences and arrays. `$field` and `$type` expand to the field name and resolved value type. |
+| `collectionFindingMsg` | `string` | ``Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this collection type or log its `.len`.`` | Message template for sequences and arrays, including aliases. Accepts `$field` and `$type`. Other types with custom `len` operations use `valueFindingMsg`. |
 
 A `formatIt` implementation is responsible for producing an appropriate representation.
-
-`BoundsSettings.ignoredTypes: seq[string]` defaults to empty. It accepts simple names such as `Duration` or module-qualified names such as `times.Duration`; qualified names avoid trusting unrelated types with the same name.
 
 The semantic check supports directly written calls with literal messages and named/bare fields, using Chronicles textline/textblock outputs. Disabled logs, uninstantiated generics, and JSON output (which expands away `setProperty`) cannot be checked. Type-specific `formatIt` declarations in the import closure count even when the formatter preserves the input type; this fallback is not a visibility or overload-resolution check. The rule checks representation policy, not whether a formatter actually redacts sensitive data.
