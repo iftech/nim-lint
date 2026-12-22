@@ -24,6 +24,8 @@ import compiler/[ast, types, lineinfos]
 import ../../../lint
 
 type BoundsSettings* = object ## Settings for `bounds`.
+  boundingCalls*: seq[string] =
+    @["len"] ## Trusted outer calls that bound a value, matched by unqualified name.
   ignoredTypes*: seq[string]
     ## Trusted type names, e.g. "Duration" or "times.Duration". Module-qualified
     ## names avoid exempting same-named types from other modules. Empty by default.
@@ -92,15 +94,15 @@ proc boundedType(typ: PType, settings: BoundsSettings): bool =
       tyCstring,
     }
 
-proc boundedCall(node: PNode): bool =
+proc boundedCall(node: PNode, names: seq[string]): bool =
   ## Only the outer expression bounds a payload: len(x) is safe, but
   ## (len(x), x) and x & y.len still contain the raw payload.
   if node.kind in {nkHiddenStdConv, nkHiddenSubConv, nkHiddenDeref, nkHiddenAddr} and
       len(node) > 0:
-    return boundedCall(node[^1])
+    return boundedCall(node[^1], names)
   if node.kind == nkPar and len(node) == 1:
-    return boundedCall(node[0])
-  node.kind in nkCallKinds and len(node) > 0 and symbolName(node[0]) == "len"
+    return boundedCall(node[0], names)
+  node.kind in nkCallKinds and len(node) > 0 and symbolName(node[0]) in names
 
 proc runBounds*(
     source: string, ast, typed: PNode, settings: BoundsSettings
@@ -213,7 +215,7 @@ proc runBounds*(
           module.name.s in ["textlines", "textblocks", "json_records"] and
           field.kind in {nkStrLit .. nkTripleStrLit} and not value.typ.isNil and
           value.typ.kind != tyError and not boundedType(value.typ, settings) and
-          not boundedCall(value) and not hasFormatter(value.typ):
+          not boundedCall(value, settings.boundingCalls) and not hasFormatter(value.typ):
         let record = recordSymbol(node[1])
         if not record.isNil and not record.originatingModule.isNil and
             sfMainModule in record.originatingModule.flags and record.id in recordCalls:

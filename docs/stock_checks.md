@@ -220,7 +220,7 @@ Chronicles checks with multiple diagnostics expose descriptively named message s
 
 ## payloads
 
-`chronicles.payloads` reports configured payload fields at payload-free log levels, regardless of whether their values are bounded or formatted. It checks field names and levels over parsed source; `chronicles.bounds` independently checks logged-value representations through semantic analysis.
+`chronicles.payloads` reports configured payload fields at payload-free log levels, regardless of whether their values are bounded or formatted. It checks field names and levels over parsed source; bounds_ independently checks logged-value representations through semantic analysis.
 
 ### Settings
 
@@ -234,7 +234,7 @@ Chronicles checks with multiple diagnostics expose descriptively named message s
 
 ## bounds
 
-`chronicles.bounds` is a semantic check (see [Semantic checks]), requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need a formatter, an outer `len` call, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
+`chronicles.bounds` is a semantic check (see [Semantic checks]), requiring `semCheck` and `--semantic`. It examines values passed to Chronicles outputs after macro and `formatIt` expansion, across all field names. Basic scalar types, strings, enums, tuples of bounded values, and bounded `results.Opt` values are accepted. Other values need a formatter, a configured outer bounding call, or a trusted type name. A call buried inside a larger unbounded expression does not exempt the whole expression.
 
 ### Settings
 
@@ -242,6 +242,7 @@ Chronicles checks with multiple diagnostics expose descriptively named message s
 
 | Setting | Type | Default | Description |
 | ------- | ---- | ------- | ----------- |
+| `boundingCalls` | `seq[string]` | `@["len"]` | Trusted outer calls that bound a value, matched by unqualified name. Configure project-specific helpers explicitly; nested calls do not exempt the surrounding expression. |
 | `ignoredTypes` | `seq[string]` | `@[]` | Trusted type names, either simple names such as `Duration` or module-qualified names such as `times.Duration`. Qualified names avoid trusting unrelated types with the same name. |
 | `valueFindingMsg` | `string` | ``Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this type.`` | Message template for values other than sequences and arrays. `$field` and `$type` expand to the field name and resolved value type. |
 | `collectionFindingMsg` | `string` | ``Potentially unbounded log field `$field` of type `$type`: implement `chronicles.formatIt` for this collection type or log its `.len`.`` | Message template for sequences and arrays, including aliases. Accepts `$field` and `$type`. Other types with custom `len` operations use `valueFindingMsg`. |
