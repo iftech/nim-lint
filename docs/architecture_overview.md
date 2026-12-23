@@ -196,7 +196,7 @@ The library exposes the concepts needed to declare linters, checks, settings, co
 
 Checks receive the original source text and compiler-native syntax trees. Semantic checks receive a separate compiler-native typed tree as well. Lint does not replace those trees with its own syntax model. Inputs are shared for read-only use.
 
-Linter authors therefore depend on Nim's compiler tree definitions. Compiling the lint executable uses those compiler sources; setup details are described in [Writing a Linter](./writing_a_linter.html).
+Check authors therefore depend on Nim's compiler tree definitions. Compiling the lint executable uses those compiler sources; setup details are described in [Writing Custom Checks](./writing_checks.html).
 
 Compilation validates everything the type system can express, including misspelled check names, wrong settings types, and a check interface incompatible with its config declaration. Runtime analysis availability is reported during the run, not validated when the config is compiled.
 
