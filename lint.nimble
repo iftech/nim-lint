@@ -1,6 +1,6 @@
 # Package
 
-version = "1.3.4"
+version = "1.3.5"
 author = "Constantine Molchanov"
 description = "Linting toolkit for Nim projects."
 license = "MIT or Apache License 2.0"
