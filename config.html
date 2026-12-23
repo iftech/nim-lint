@@ -40,7 +40,7 @@
 </div>
 
     <div id="global-links">
-  <ul class="simple simple-toc-section"><li><details open><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="">Intro</a></li><li><a href="config.html" class="current">Config File</a></li><li><a href="stock_checks.html" class="">Stock Checks</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_a_linter.html" class="">Writing a Linter</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="">Changelog</a></li><li><a href="api/lint/checks.html" class="">Stock Checks</a></li><li><a href="api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
+  <ul class="simple simple-toc-section"><li><details open><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="">Intro</a></li><li><a href="config.html" class="current">Config File</a></li><li><a href="stock_checks.html" class="">Stock Checks</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_checks.html" class="">Writing Custom Checks</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="">Changelog</a></li><li><a href="api/lint/checks.html" class="">Stock Checks</a></li><li><a href="api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
   <ul class="simple">
   <li><a id="indexLink" href="theindex.html">Index</a></li>
 </ul>
@@ -57,7 +57,7 @@
 <li><a class="reference" id="step-config_toc" href="#step-config">Step config</a></li>
 <li><a class="reference" id="checks_toc" href="#checks">Checks</a></li>
 <li><a class="reference" id="programmatic-evaluation_toc" href="#programmatic-evaluation">Programmatic evaluation</a></li>
-<li><a class="reference" id="linters_toc" href="#linters">Linters</a></li>
+<li><a class="reference" id="check-modules_toc" href="#check-modules">Check modules</a></li>
 
 </ul>
 
@@ -71,6 +71,7 @@
     <p class="module-desc"><p>The config file is a Nim program. It imports Lint, imports the linters you want, and calls <a class="reference external" href="api/lint/private/config.html#runLint.t,untyped">config: runLint</a> with a block describing the run:</p>
 <pre class="listing"><span class="Keyword">import</span> <span class="Identifier">lint</span>
 <span class="Keyword">import</span> <span class="Identifier">lint</span><span class="Operator">/</span><span class="Identifier">checks</span>
+<span class="Keyword">import</span> <span class="Identifier">lint</span><span class="Operator">/</span><span class="Identifier">checks</span><span class="Operator">/</span><span class="Identifier">chronicles</span>
 
 <span class="Keyword">import</span> <span class="Identifier">linters</span><span class="Operator">/</span><span class="Identifier">namelinter</span>
 <span class="Keyword">import</span> <span class="Identifier">linters</span><span class="Operator">/</span><span class="Identifier">commentlinter</span>
@@ -124,6 +125,25 @@
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check implicit result usage&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">check</span> <span class="Identifier">result</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+  <span class="Identifier">step</span> <span class="StringLit">&quot;Check Chronicles logging&quot;</span><span class="Punctuation">:</span>
+    <span class="Identifier">check</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">messages</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">allowedTrailingPunctuation</span> <span class="Operator">=</span> <span class="Punctuation">{</span><span class="CharLit">'.'</span><span class="Punctuation">}</span>
+        <span class="Identifier">maxSentences</span> <span class="Operator">=</span> <span class="DecNumber">5</span>
+    <span class="Identifier">check</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">fields</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">minLength</span> <span class="Operator">=</span> <span class="DecNumber">3</span>
+        <span class="Identifier">exceptions</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;id&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;ip&quot;</span><span class="Punctuation">]</span>
+        <span class="Identifier">exceptionAliases</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;description&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;error&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;message&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;msg&quot;</span><span class="Punctuation">]</span>
+    <span class="Identifier">check</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">payloads</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">payloadFreeLevels</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;warn&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;error&quot;</span><span class="Punctuation">]</span>
+        <span class="Identifier">elevatedFields</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;payload&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;data&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;rpcMsg&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;certificate&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;ticket&quot;</span><span class="Punctuation">]</span>
+    <span class="Identifier">semCheck</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">bounds</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check string representations&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
       <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
@@ -199,8 +219,8 @@ Patterns are always written in UNIX form, with <tt class="docutils literal"><spa
       <span class="Keyword">discard</span> <span class="Identifier">finding</span><span class="Operator">.</span><span class="Identifier">finding</span><span class="Operator">.</span><span class="Identifier">line</span></pre><p><tt class="docutils literal"><span class="pre">RunResult</span></tt> includes attributed findings, run counts, elapsed time, typed events, <tt class="docutils literal"><span class="pre">exitMode</span></tt>, and <tt class="docutils literal"><span class="pre">complete</span></tt>. A check exception returns an incomplete result with previously completed files preserved. Parse failures are recorded and later files are still checked. Source-read failures retain the existing per-file parse-error behavior; discovery errors and consumer callback exceptions propagate. Optional <tt class="docutils literal"><span class="pre">targets</span></tt> narrow the configured sources; <tt class="docutils literal"><span class="pre">semantic = true</span></tt> enables semantic checks. Semantic analysis still executes Nim compile-time code and is not a sandbox.</p>
 <p>An optional GC-safe <tt class="docutils literal"><span class="pre">onEvent</span></tt> callback receives notifications immediately, so consumers can stream completed file reports and diagnostics before the run ends. The CLI uses this same evaluator; formatting and <tt class="docutils literal"><span class="pre">quit</span></tt> live in its adapter.</p>
 
-<h1><a class="toc-backref" id="linters" href="#linters">Linters</a></h1><p>Lint ships with some stock checks that you enable by importing them and adding them in your config. Import <tt class="docutils literal"><span class="pre">lint/checks</span></tt> for all of them, or a single module such as <tt class="docutils literal"><span class="pre">lint/checks/header</span></tt> for just one. See <a class="reference external" href="./stock_checks.html">Stock Checks</a> for the available checks and their settings.</p>
-<p>You can also import custom linters from your repository or from a Nimble package. The repository's <tt class="docutils literal"><span class="pre">tests/linters/namelinter.nim</span></tt> is an example to start from. See <a class="reference external" href="./writing_a_linter.html">Writing a Linter</a> for the details. </p>
+<h1><a class="toc-backref" id="check-modules" href="#check-modules">Check modules</a></h1><p>Lint ships with some stock checks that you enable by importing them and adding them in your config. Import <tt class="docutils literal"><span class="pre">lint/checks</span></tt> for all of them, or a single module such as <tt class="docutils literal"><span class="pre">lint/checks/header</span></tt> for just one. See <a class="reference external" href="./stock_checks.html">Stock Checks</a> for the available checks and their settings.</p>
+<p>You can also import custom check modules from your repository or from a Nimble package. The repository's <tt class="docutils literal"><span class="pre">tests/linters/namelinter.nim</span></tt> is an example to start from. See <a class="reference external" href="./writing_checks.html">Writing Custom Checks</a> for the details. </p>
 </p>
     
     <nav class="book-navigation" aria-label="Page navigation">
@@ -214,7 +234,7 @@ Patterns are always written in UNIX form, with <tt class="docutils literal"><spa
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-19 13:10:05 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-23 11:30:55 UTC</small>
       </div>
     </div>
   </div>

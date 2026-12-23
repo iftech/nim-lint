@@ -5,7 +5,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Writing a Linter</title>
+<title>Writing Custom Checks</title>
 
 <!-- Google fonts -->
 <link href='https://fonts.googleapis.com/css?family=Lato:400,600,900' rel='stylesheet' type='text/css'/>
@@ -27,7 +27,7 @@
     <label for="nav-toggle" id="nav-burger">&#9776;</label>
     <label for="nav-toggle" id="nav-overlay"></label>
     <div class="container">
-      <h1 class="title">Writing a Linter</h1>
+      <h1 class="title">Writing Custom Checks</h1>
       <div class="row">
   <div class="three columns">
     <div class="theme-select-wrapper">
@@ -40,7 +40,7 @@
 </div>
 
     <div id="global-links">
-  <ul class="simple simple-toc-section"><li><details><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="">Intro</a></li><li><a href="config.html" class="">Config File</a></li><li><a href="stock_checks.html" class="">Stock Checks</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details open><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_a_linter.html" class="current">Writing a Linter</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="">Changelog</a></li><li><a href="api/lint/checks.html" class="">Stock Checks</a></li><li><a href="api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
+  <ul class="simple simple-toc-section"><li><details><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="">Intro</a></li><li><a href="config.html" class="">Config File</a></li><li><a href="stock_checks.html" class="">Stock Checks</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details open><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_checks.html" class="current">Writing Custom Checks</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="">Changelog</a></li><li><a href="api/lint/checks.html" class="">Stock Checks</a></li><li><a href="api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
   <ul class="simple">
   <li><a id="indexLink" href="theindex.html">Index</a></li>
 </ul>
@@ -54,22 +54,22 @@
     
     <ul class="simple simple-toc" id="toc-list">
   <li><a class="reference" id="using-an-llm-agent_toc" href="#using-an-llm-agent">Using an LLM agent</a></li>
-<li><a class="reference" id="a-minimal-linter_toc" href="#a-minimal-linter">A minimal linter</a></li>
-<ul class="simple"><li><a class="reference" id="a-minimal-linter-checking-comments_toc" href="#a-minimal-linter-checking-comments">Checking comments</a></li>
-<li><a class="reference" id="a-minimal-linter-semantic-checks_toc" href="#a-minimal-linter-semantic-checks">Semantic checks</a></li>
-<li><a class="reference" id="a-minimal-linter-settings_toc" href="#a-minimal-linter-settings">Settings</a></li>
-<li><a class="reference" id="a-minimal-linter-findings_toc" href="#a-minimal-linter-findings">Findings</a></li>
+<li><a class="reference" id="a-minimal-check-module_toc" href="#a-minimal-check-module">A minimal check module</a></li>
+<ul class="simple"><li><a class="reference" id="a-minimal-check-module-checking-comments_toc" href="#a-minimal-check-module-checking-comments">Checking comments</a></li>
+<li><a class="reference" id="a-minimal-check-module-semantic-checks_toc" href="#a-minimal-check-module-semantic-checks">Semantic checks</a></li>
+<li><a class="reference" id="a-minimal-check-module-settings_toc" href="#a-minimal-check-module-settings">Settings</a></li>
+<li><a class="reference" id="a-minimal-check-module-findings_toc" href="#a-minimal-check-module-findings">Findings</a></li>
 </ul>
 </ul>
 
   </div>
   <div class="nine columns" id="content">
-    <a href="https://github.com/iftech/nim-lint/tree/develop/docs/writing_a_linter.md#L1" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/iftech/nim-lint/edit/devel/docs/writing_a_linter.md#L1" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/iftech/nim-lint/tree/develop/docs/writing_checks.md#L1" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/iftech/nim-lint/edit/devel/docs/writing_checks.md#L1" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
     <div id="tocRoot"></div>
     
-    <p class="module-desc"><p>A linter is a Nim module that exports ordinary <a class="reference external" href="api/lint/private/types.html#Check">types: Check</a> or semantic <a class="reference external" href="api/lint/private/types.html#SemCheck">types: SemCheck</a> rules. Like any other Nim module, it can sit next to the config that uses it in your project or be installed with Nimble.</p>
+    <p class="module-desc"><p>Custom checks are ordinary <a class="reference external" href="api/lint/private/types.html#Check">types: Check</a> or semantic <a class="reference external" href="api/lint/private/types.html#SemCheck">types: SemCheck</a> values exported by Nim modules. Like any other Nim module, a check module can sit next to the config that uses it in your project or be installed with Nimble.</p>
 
 <h1><a class="toc-backref" id="using-an-llm-agent" href="#using-an-llm-agent">Using an LLM agent</a></h1><p>Lint ships an authoring skill at <tt class="docutils literal"><span class="pre">.agents/skills/writing-lint-checks/</span></tt> in its <a class="reference external" href="https://github.com/iftech/nim-lint/tree/develop/.agents/skills/writing-lint-checks">source repository</a>. Copy the entire directory, including <tt class="docutils literal"><span class="pre">references/</span></tt>, from the Lint release your project uses into the same location in your project:</p>
 <p><pre class="listing">.agents/
@@ -87,7 +87,7 @@ compile the config and try the linter on our existing sources. Do not add
 tests unless asked.</pre></p>
 <p>The skill helps clarify the policy, choose ordinary or semantic inputs, implement against the project's API version, and smoke-check the compiled executable on existing sources. It does not add test suites or fixtures unless requested; testing custom rule logic is the project's choice. It is guidance, not an executable generator or a guarantee that generated code is correct. Review the rule and observed output before adopting it. Update the copied skill when upgrading Lint.</p>
 
-<h1><a class="toc-backref" id="a-minimal-linter" href="#a-minimal-linter">A minimal linter</a></h1><p>This is an example linter from the tests:</p>
+<h1><a class="toc-backref" id="a-minimal-check-module" href="#a-minimal-check-module">A minimal check module</a></h1><p>This is an example module from the tests:</p>
 <pre class="listing"><span class="Keyword">import</span> <span class="Identifier">std</span><span class="Operator">/</span><span class="Identifier">strutils</span>
 
 <span class="Keyword">import</span> <span class="Identifier">compiler</span><span class="Operator">/</span><span class="Identifier">ast</span>
@@ -136,7 +136,7 @@ tests unless asked.</pre></p>
 <span class="Keyword">let</span>
   <span class="Identifier">varNames</span><span class="Operator">*</span> <span class="Operator">=</span> <span class="Identifier">initCheck</span><span class="Punctuation">(</span><span class="Identifier">runVarNames</span><span class="Punctuation">)</span>
   <span class="Identifier">constNames</span><span class="Operator">*</span> <span class="Operator">=</span> <span class="Identifier">initCheck</span><span class="Punctuation">(</span><span class="Identifier">runConstNames</span><span class="Punctuation">)</span>
-</pre><p>Three things make this a linter:</p>
+</pre><p>A check module contains:</p>
 <ul class="simple"><li>a settings type, which may be empty</li>
 <li>a proc taking the original source text, the file's AST, and the settings, returning a sequence of <a class="reference external" href="api/lint/private/types.html#Finding">types: Finding</a></li>
 <li>one <a class="reference external" href="api/lint/private/types.html#Check">types: Check</a> per rule, created with <a class="reference external" href="api/lint/private/types.html#initCheck-procs-all">types: initCheck</a></li>
@@ -146,12 +146,12 @@ tests unless asked.</pre></p>
 <p>A check can inspect the source text, match on AST nodes, or combine both. It doesn't modify its inputs: the source and AST are shared by every step that runs against the file.</p>
 <p>The old <tt class="docutils literal"><span class="pre">proc(ast: PNode, settings: S): seq[Finding]</span></tt> registration remains available but is deprecated. Add <tt class="docutils literal"><span class="pre">source: string</span></tt> as the first parameter to migrate; checks that only inspect the AST can leave it unused.</p>
 <div class="admonition admonition-warning"><span class="admonition-warning-text"><b>Important:</b></span>
-To make <tt class="docutils literal"><span class="pre">compiler/ast</span></tt> importable in your linter and the Lint config, you have to add the Nim compiler source path to the compiler config:<pre class="listing"><span class="Operator">--</span><span class="Identifier">path</span><span class="Punctuation">:</span>
+To make <tt class="docutils literal"><span class="pre">compiler/ast</span></tt> importable in your check module and the Lint config, you have to add the Nim compiler source path to the compiler config:<pre class="listing"><span class="Operator">--</span><span class="Identifier">path</span><span class="Punctuation">:</span>
   <span class="StringLit">&quot;$nim/&quot;</span>
-</pre><p>Put that in a <a class="reference external" href="https://nim-lang.org/docs/nimc.html#compiler-usage-configuration-files">config file</a> affecting your linter and Lint config, e.g. <tt class="docutils literal"><span class="pre">linter.nims</span></tt> for <tt class="docutils literal"><span class="pre">linter.nim</span></tt>.</p>
+</pre><p>Put that in a <a class="reference external" href="https://nim-lang.org/docs/nimc.html#compiler-usage-configuration-files">config file</a> affecting your check module and Lint config, e.g. <tt class="docutils literal"><span class="pre">linter.nims</span></tt> for <tt class="docutils literal"><span class="pre">linter.nim</span></tt>.</p>
 </div>
 
-<h2><a class="toc-backref" id="a-minimal-linter-checking-comments" href="#a-minimal-linter-checking-comments">Checking comments</a></h2><p>The original source preserves comments, whitespace, and line endings. This example checks standalone comment lines for TODO markers:</p>
+<h2><a class="toc-backref" id="a-minimal-check-module-checking-comments" href="#a-minimal-check-module-checking-comments">Checking comments</a></h2><p>The original source preserves comments, whitespace, and line endings. This example checks standalone comment lines for TODO markers:</p>
 <pre class="listing"><span class="Keyword">import</span> <span class="Identifier">std</span><span class="Operator">/</span><span class="Identifier">strutils</span>
 
 <span class="Keyword">import</span> <span class="Identifier">compiler</span><span class="Operator">/</span><span class="Identifier">ast</span>
@@ -175,7 +175,7 @@ To make <tt class="docutils literal"><span class="pre">compiler/ast</span></tt> 
   <span class="Identifier">commentLinter</span><span class="Operator">*</span> <span class="Operator">=</span> <span class="Identifier">Linter</span><span class="Punctuation">(</span><span class="Punctuation">)</span>
   <span class="Identifier">todoComments</span><span class="Operator">*</span> <span class="Operator">=</span> <span class="Identifier">commentLinter</span><span class="Operator">.</span><span class="Identifier">addCheck</span><span class="Punctuation">(</span><span class="Identifier">runTodoComments</span><span class="Punctuation">)</span>
 </pre>
-<h2><a class="toc-backref" id="a-minimal-linter-semantic-checks" href="#a-minimal-linter-semantic-checks">Semantic checks</a></h2><p>A semantic check receives a separate typed AST in addition to the original source and parsed AST. Its callback has the signature <tt class="docutils literal"><span class="pre">proc(source: string, ast, typed: PNode, settings: S): seq[Finding]</span></tt>, where <tt class="docutils literal"><span class="pre">S</span></tt> is the check's settings type.</p>
+<h2><a class="toc-backref" id="a-minimal-check-module-semantic-checks" href="#a-minimal-check-module-semantic-checks">Semantic checks</a></h2><p>A semantic check receives a separate typed AST in addition to the original source and parsed AST. Its callback has the signature <tt class="docutils literal"><span class="pre">proc(source: string, ast, typed: PNode, settings: S): seq[Finding]</span></tt>, where <tt class="docutils literal"><span class="pre">S</span></tt> is the check's settings type.</p>
 <p>Construct it with <a class="reference external" href="api/lint/private/types.html#initCheck-procs-all">types: initCheck</a>, just like an ordinary check. The callback's extra <tt class="docutils literal"><span class="pre">typed</span></tt> parameter selects the overload returning a <a class="reference external" href="api/lint/private/types.html#SemCheck">types: SemCheck</a>. The config declares it with <tt class="docutils literal"><span class="pre">semCheck</span></tt> rather than <tt class="docutils literal"><span class="pre">check</span></tt>; using the wrong declaration is a compile error. Settings and defaults work the same way for both.</p>
 <p>This example requires an explicit, type-specific <tt class="docutils literal"><span class="pre">$</span></tt> proc or func for every non-generic object or distinct type declared at module level. It compares resolved parameter types rather than names. Standard or user-defined generic fallbacks do not satisfy the rule. The example deliberately searches only declarations in the checked module; it does not perform overload resolution or verify the safety of the formatter's body.</p>
 <pre class="listing"><span class="Comment">## Require an intentional string representation for module-level object and</span>
@@ -245,7 +245,7 @@ To make <tt class="docutils literal"><span class="pre">compiler/ast</span></tt> 
 Semantic checks also run on partial trees after compiler errors. Nodes can have missing types, error types, or incomplete children. Check the information needed by a rule before using it, and do not infer a result from unavailable information. Nodes originating in imported macros or templates can refer to another file; findings refer only to the file being checked.</div>
 <p>Semantic checks run only with <tt class="docutils literal"><span class="pre">--semantic</span></tt>. See <a class="reference external" href="./cli.html#semantic-checks">the CLI guide</a> for the matching Nim installation requirement, compiler configuration, and analysis limitations.</p>
 
-<h2><a class="toc-backref" id="a-minimal-linter-settings" href="#a-minimal-linter-settings">Settings</a></h2><p>Settings are a plain object. Give the fields a default value in the type definition.</p>
+<h2><a class="toc-backref" id="a-minimal-check-module-settings" href="#a-minimal-check-module-settings">Settings</a></h2><p>Settings are a plain object. Give the fields a default value in the type definition.</p>
 <pre class="listing">
 <span class="Keyword">type</span>
   <span class="Identifier">VarNamesSettings</span><span class="Operator">*</span> <span class="Operator">=</span> <span class="Keyword">object</span>
@@ -256,8 +256,8 @@ Semantic checks also run on partial trees after compiler errors. Nodes can have 
     <span class="Identifier">prefix</span><span class="Operator">*:</span> <span class="Identifier">string</span> <span class="Operator">=</span> <span class="StringLit">&quot;k&quot;</span>
 </pre><p>A config that provides settings has its keys checked against this type, so a misspelled key is a compile error.</p>
 
-<h2><a class="toc-backref" id="a-minimal-linter-findings" href="#a-minimal-linter-findings">Findings</a></h2><p>A <a class="reference external" href="api/lint/private/types.html#Finding">types: Finding</a> carries a position and a message, and nothing else.</p>
-<p>A check does not know the file it runs against, the linter it belongs to, or the severity its findings are reported with. The runner attaches all of that when it collects findings, which is what lets the same check run at different severities in different steps.</p>
+<h2><a class="toc-backref" id="a-minimal-check-module-findings" href="#a-minimal-check-module-findings">Findings</a></h2><p>A <a class="reference external" href="api/lint/private/types.html#Finding">types: Finding</a> carries a position and a message, and nothing else.</p>
+<p>A check does not know the file it runs against, the step it belongs to, or the severity its findings are reported with. The runner attaches all of that when it collects findings, which is what lets the same check run at different severities in different steps.</p>
 <p>For findings in source text, construct a <a class="reference external" href="api/lint/private/types.html#Finding">types: Finding</a> with a 1-based line, a 0-based column, and a message, as in the comment check above.</p>
 <p>Use <a class="reference external" href="api/lint/private/types.html#toFinding,PNode,string">types: toFinding</a> to build one from an AST node; it extracts the position from the node:</p>
 <pre class="listing">
@@ -287,7 +287,7 @@ Semantic checks also run on partial trees after compiler errors. Nodes can have 
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-19 13:10:05 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-23 11:30:55 UTC</small>
       </div>
     </div>
   </div>

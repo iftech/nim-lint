@@ -13,3 +13,12 @@ heading	Settings	stock_checks.html#todo-settings	  Settings		0
 heading	result	stock_checks.html#result	 result		0
 heading	Matching behavior	stock_checks.html#result-matching-behavior	  Matching behavior		0
 heading	Settings	stock_checks.html#result-settings	  Settings		0
+heading	chronicles	stock_checks.html#chronicles	 chronicles		0
+heading	messages	stock_checks.html#chronicles-messages	  messages		0
+heading	Settings	stock_checks.html#messages-settings	   Settings		0
+heading	fields	stock_checks.html#chronicles-fields	  fields		0
+heading	Settings	stock_checks.html#fields-settings	   Settings		0
+heading	payloads	stock_checks.html#chronicles-payloads	  payloads		0
+heading	Settings	stock_checks.html#payloads-settings	   Settings		0
+heading	bounds	stock_checks.html#chronicles-bounds	  bounds		0
+heading	Settings	stock_checks.html#bounds-settings	   Settings		0

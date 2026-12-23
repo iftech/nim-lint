@@ -28,7 +28,7 @@
     <label for="nav-toggle" id="nav-overlay"></label>
     <div class="container">
       <h1 class="title">Index</h1>
-      Documents: <a href="architecture_overview.html">Architecture Overview</a>, <a href="changelog.html">Changelog</a>, <a href="cli.html">CLI</a>, <a href="config.html">Config File</a>, <a href="github_action.html">GitHub Action</a>, <a href="stock_checks.html">Stock Checks</a>, <a href="suppression.html">Suppressing Findings</a>, <a href="updating_the_docs.html">Updating the Docs</a>, <a href="intro.html">Welcome to Lint!</a>, <a href="writing_a_linter.html">Writing a Linter</a>.<br/><p /><h2>API symbols</h2>
+      Documents: <a href="architecture_overview.html">Architecture Overview</a>, <a href="changelog.html">Changelog</a>, <a href="cli.html">CLI</a>, <a href="config.html">Config File</a>, <a href="github_action.html">GitHub Action</a>, <a href="stock_checks.html">Stock Checks</a>, <a href="suppression.html">Suppressing Findings</a>, <a href="updating_the_docs.html">Updating the Docs</a>, <a href="intro.html">Welcome to Lint!</a>, <a href="writing_checks.html">Writing Custom Checks</a>.<br/><p /><h2>API symbols</h2>
 <dl><dt><a name="1.0.0%20%28November%209%2C%202026%29" href="#1.0.0%20%28November%209%2C%202026%29"><span>1.0.0 (November 9, 2026):</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="Changelog:   1.0.0 (November 9, 2026)" href="changelog.html#changelog-Z1dot0dot0-november-9-2026">Changelog:   1.0.0 (November 9, 2026)</a></li>
@@ -69,9 +69,17 @@
 <li><a class="reference external"
           data-doc-search-tag="Changelog:   1.3.4 (December 16, 2026)" href="changelog.html#changelog-Z1dot3dot4-december-16-2026">Changelog:   1.3.4 (December 16, 2026)</a></li>
           </ul></dd>
-<dt><a name="A%20minimal%20linter" href="#A%20minimal%20linter"><span>A minimal linter:</span></a></dt><dd><ul class="simple">
+<dt><a name="1.3.5%20%28December%2023%2C%202026%29" href="#1.3.5%20%28December%2023%2C%202026%29"><span>1.3.5 (December 23, 2026):</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="Writing a Linter:  A minimal linter" href="writing_a_linter.html#a-minimal-linter">Writing a Linter:  A minimal linter</a></li>
+          data-doc-search-tag="Changelog:   1.3.5 (December 23, 2026)" href="changelog.html#changelog-Z1dot3dot5-december-23-2026">Changelog:   1.3.5 (December 23, 2026)</a></li>
+          </ul></dd>
+<dt><a name="A%20minimal%20check%20module" href="#A%20minimal%20check%20module"><span>A minimal check module:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="Writing Custom Checks:  A minimal check module" href="writing_checks.html#a-minimal-check-module">Writing Custom Checks:  A minimal check module</a></li>
+          </ul></dd>
+<dt><a name="bounds" href="#bounds"><span>bounds:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="Stock Checks:   bounds" href="stock_checks.html#chronicles-bounds">Stock Checks:   bounds</a></li>
           </ul></dd>
 <dt><a name="Changelog" href="#Changelog"><span>Changelog:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -85,13 +93,21 @@
 <li><a class="reference external"
           data-doc-search-tag="Architecture Overview:    Check inputs" href="architecture_overview.html#check-check-inputs">Architecture Overview:    Check inputs</a></li>
           </ul></dd>
+<dt><a name="Check%20modules" href="#Check%20modules"><span>Check modules:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="Config File:  Check modules" href="config.html#check-modules">Config File:  Check modules</a></li>
+          </ul></dd>
 <dt><a name="Checking%20comments" href="#Checking%20comments"><span>Checking comments:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="Writing a Linter:   Checking comments" href="writing_a_linter.html#a-minimal-linter-checking-comments">Writing a Linter:   Checking comments</a></li>
+          data-doc-search-tag="Writing Custom Checks:   Checking comments" href="writing_checks.html#a-minimal-check-module-checking-comments">Writing Custom Checks:   Checking comments</a></li>
           </ul></dd>
 <dt><a name="Checks" href="#Checks"><span>Checks:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="Config File:  Checks" href="config.html#checks">Config File:  Checks</a></li>
+          </ul></dd>
+<dt><a name="chronicles" href="#chronicles"><span>chronicles:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="Stock Checks:  chronicles" href="stock_checks.html#chronicles">Stock Checks:  chronicles</a></li>
           </ul></dd>
 <dt><a name="Colored%20output" href="#Colored%20output"><span>Colored output:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -133,13 +149,17 @@
 <li><a class="reference external"
           data-doc-search-tag="Architecture Overview:  Exit Modes" href="architecture_overview.html#exit-modes">Architecture Overview:  Exit Modes</a></li>
           </ul></dd>
+<dt><a name="fields" href="#fields"><span>fields:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="Stock Checks:   fields" href="stock_checks.html#chronicles-fields">Stock Checks:   fields</a></li>
+          </ul></dd>
 <dt><a name="Finding" href="#Finding"><span>Finding:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="Architecture Overview:   Finding" href="architecture_overview.html#concepts-finding">Architecture Overview:   Finding</a></li>
           </ul></dd>
 <dt><a name="Findings" href="#Findings"><span>Findings:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="Writing a Linter:   Findings" href="writing_a_linter.html#a-minimal-linter-findings">Writing a Linter:   Findings</a></li>
+          data-doc-search-tag="Writing Custom Checks:   Findings" href="writing_checks.html#a-minimal-check-module-findings">Writing Custom Checks:   Findings</a></li>
           </ul></dd>
 <dt><a name="GitHub%20annotations" href="#GitHub%20annotations"><span>GitHub annotations:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -175,10 +195,6 @@
 <li><a class="reference external"
           data-doc-search-tag="Architecture Overview:   Linter" href="architecture_overview.html#concepts-linter">Architecture Overview:   Linter</a></li>
           </ul></dd>
-<dt><a name="Linters" href="#Linters"><span>Linters:</span></a></dt><dd><ul class="simple">
-<li><a class="reference external"
-          data-doc-search-tag="Config File:  Linters" href="config.html#linters">Config File:  Linters</a></li>
-          </ul></dd>
 <dt><a name="Linting%20a%20subset" href="#Linting%20a%20subset"><span>Linting a subset:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="CLI:   Linting a subset" href="cli.html#run-options-linting-a-subset">CLI:   Linting a subset</a></li>
@@ -203,9 +219,17 @@
 <li><a class="reference external"
           data-doc-search-tag="GitHub Action:   Merge queues" href="github_action.html#usage-merge-queues">GitHub Action:   Merge queues</a></li>
           </ul></dd>
+<dt><a name="messages" href="#messages"><span>messages:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="Stock Checks:   messages" href="stock_checks.html#chronicles-messages">Stock Checks:   messages</a></li>
+          </ul></dd>
 <dt><a name="patterns" href="#patterns"><span>patterns:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="Stock Checks:  patterns" href="stock_checks.html#patterns">Stock Checks:  patterns</a></li>
+          </ul></dd>
+<dt><a name="payloads" href="#payloads"><span>payloads:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="Stock Checks:   payloads" href="stock_checks.html#chronicles-payloads">Stock Checks:   payloads</a></li>
           </ul></dd>
 <dt><a name="PR%20comments%20and%20permissions" href="#PR%20comments%20and%20permissions"><span>PR comments and permissions:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -241,7 +265,7 @@
           <li><a class="reference external"
           data-doc-search-tag="GitHub Action:   Semantic checks" href="github_action.html#usage-semantic-checks">GitHub Action:   Semantic checks</a></li>
           <li><a class="reference external"
-          data-doc-search-tag="Writing a Linter:   Semantic checks" href="writing_a_linter.html#a-minimal-linter-semantic-checks">Writing a Linter:   Semantic checks</a></li>
+          data-doc-search-tag="Writing Custom Checks:   Semantic checks" href="writing_checks.html#a-minimal-check-module-semantic-checks">Writing Custom Checks:   Semantic checks</a></li>
           </ul></dd>
 <dt><a name="Semantic%20Mode" href="#Semantic%20Mode"><span>Semantic Mode:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -251,17 +275,25 @@
 <li><a class="reference external"
           data-doc-search-tag="Architecture Overview:   Settings" href="architecture_overview.html#concepts-settings">Architecture Overview:   Settings</a></li>
           <li><a class="reference external"
+          data-doc-search-tag="Stock Checks:    Settings" href="stock_checks.html#bounds-settings">Stock Checks:    Settings</a></li>
+          <li><a class="reference external"
+          data-doc-search-tag="Stock Checks:    Settings" href="stock_checks.html#fields-settings">Stock Checks:    Settings</a></li>
+          <li><a class="reference external"
           data-doc-search-tag="Stock Checks:   Settings" href="stock_checks.html#globals-settings">Stock Checks:   Settings</a></li>
           <li><a class="reference external"
           data-doc-search-tag="Stock Checks:   Settings" href="stock_checks.html#header-settings">Stock Checks:   Settings</a></li>
           <li><a class="reference external"
+          data-doc-search-tag="Stock Checks:    Settings" href="stock_checks.html#messages-settings">Stock Checks:    Settings</a></li>
+          <li><a class="reference external"
           data-doc-search-tag="Stock Checks:   Settings" href="stock_checks.html#patterns-settings">Stock Checks:   Settings</a></li>
+          <li><a class="reference external"
+          data-doc-search-tag="Stock Checks:    Settings" href="stock_checks.html#payloads-settings">Stock Checks:    Settings</a></li>
           <li><a class="reference external"
           data-doc-search-tag="Stock Checks:   Settings" href="stock_checks.html#result-settings">Stock Checks:   Settings</a></li>
           <li><a class="reference external"
           data-doc-search-tag="Stock Checks:   Settings" href="stock_checks.html#todo-settings">Stock Checks:   Settings</a></li>
           <li><a class="reference external"
-          data-doc-search-tag="Writing a Linter:   Settings" href="writing_a_linter.html#a-minimal-linter-settings">Writing a Linter:   Settings</a></li>
+          data-doc-search-tag="Writing Custom Checks:   Settings" href="writing_checks.html#a-minimal-check-module-settings">Writing Custom Checks:   Settings</a></li>
           </ul></dd>
 <dt><a name="Severity" href="#Severity"><span>Severity:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -289,21 +321,17 @@
           </ul></dd>
 <dt><a name="Using%20an%20LLM%20agent" href="#Using%20an%20LLM%20agent"><span>Using an LLM agent:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="Writing a Linter:  Using an LLM agent" href="writing_a_linter.html#using-an-llm-agent">Writing a Linter:  Using an LLM agent</a></li>
+          data-doc-search-tag="Writing Custom Checks:  Using an LLM agent" href="writing_checks.html#using-an-llm-agent">Writing Custom Checks:  Using an LLM agent</a></li>
           </ul></dd>
 <dt><a name="Verbose%20progress" href="#Verbose%20progress"><span>Verbose progress:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="CLI:   Verbose progress" href="cli.html#run-options-verbose-progress">CLI:   Verbose progress</a></li>
           </ul></dd>
-<dt><a name="WIP" href="#WIP"><span>WIP:</span></a></dt><dd><ul class="simple">
-<li><a class="reference external"
-          data-doc-search-tag="Changelog:   WIP" href="changelog.html#changelog-wip">Changelog:   WIP</a></li>
-          </ul></dd>
 </dl>
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-19 13:10:05 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-23 11:30:55 UTC</small>
       </div>
     </div>
   </div>

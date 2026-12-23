@@ -40,7 +40,7 @@
 </div>
 
     <div id="global-links">
-  <ul class="simple simple-toc-section"><li><details open><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="current">Intro</a></li><li><a href="config.html" class="">Config File</a></li><li><a href="stock_checks.html" class="">Stock Checks</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_a_linter.html" class="">Writing a Linter</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="">Changelog</a></li><li><a href="api/lint/checks.html" class="">Stock Checks</a></li><li><a href="api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
+  <ul class="simple simple-toc-section"><li><details open><summary>User Guide</summary><ul class="simple nested-toc-section"><li><a href="intro.html" class="current">Intro</a></li><li><a href="config.html" class="">Config File</a></li><li><a href="stock_checks.html" class="">Stock Checks</a></li><li><a href="cli.html" class="">CLI</a></li><li><a href="suppression.html" class="">Suppressing Findings</a></li><li><a href="github_action.html" class="">GitHub Action</a></li></ul></details></li><li><details><summary>Developer Guide</summary><ul class="simple nested-toc-section"><li><a href="writing_checks.html" class="">Writing Custom Checks</a></li><li><a href="architecture_overview.html" class="">Architecture Overview</a></li><li><a href="updating_the_docs.html" class="">Updating the Docs</a></li></ul></details></li><li><details><summary>References</summary><ul class="simple nested-toc-section"><li><a href="changelog.html" class="">Changelog</a></li><li><a href="api/lint/checks.html" class="">Stock Checks</a></li><li><a href="api/theindex.html" class="">API Index</a></li></ul></details></li></ul>
   <ul class="simple">
   <li><a id="indexLink" href="theindex.html">Index</a></li>
 </ul>
@@ -80,6 +80,7 @@
 </ol>
 <pre class="listing"><span class="Keyword">import</span> <span class="Identifier">lint</span>
 <span class="Keyword">import</span> <span class="Identifier">lint</span><span class="Operator">/</span><span class="Identifier">checks</span>
+<span class="Keyword">import</span> <span class="Identifier">lint</span><span class="Operator">/</span><span class="Identifier">checks</span><span class="Operator">/</span><span class="Identifier">chronicles</span>
 
 <span class="Keyword">import</span> <span class="Identifier">linters</span><span class="Operator">/</span><span class="Identifier">namelinter</span>
 <span class="Keyword">import</span> <span class="Identifier">linters</span><span class="Operator">/</span><span class="Identifier">commentlinter</span>
@@ -147,6 +148,27 @@
     <span class="Identifier">check</span> <span class="Identifier">result</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
 <span class="Comment">#ANCHOR_END: resultCheck</span>
+  <span class="Identifier">step</span> <span class="StringLit">&quot;Check Chronicles logging&quot;</span><span class="Punctuation">:</span>
+<span class="Comment">#ANCHOR: chroniclesChecks</span>
+    <span class="Identifier">check</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">messages</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">allowedTrailingPunctuation</span> <span class="Operator">=</span> <span class="Punctuation">{</span><span class="CharLit">'.'</span><span class="Punctuation">}</span>
+        <span class="Identifier">maxSentences</span> <span class="Operator">=</span> <span class="DecNumber">5</span>
+    <span class="Identifier">check</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">fields</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">minLength</span> <span class="Operator">=</span> <span class="DecNumber">3</span>
+        <span class="Identifier">exceptions</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;id&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;ip&quot;</span><span class="Punctuation">]</span>
+        <span class="Identifier">exceptionAliases</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;description&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;error&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;message&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;msg&quot;</span><span class="Punctuation">]</span>
+    <span class="Identifier">check</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">payloads</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
+      <span class="Identifier">settings</span><span class="Punctuation">:</span>
+        <span class="Identifier">payloadFreeLevels</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;warn&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;error&quot;</span><span class="Punctuation">]</span>
+        <span class="Identifier">elevatedFields</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="StringLit">&quot;payload&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;data&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;rpcMsg&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;certificate&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;ticket&quot;</span><span class="Punctuation">]</span>
+    <span class="Identifier">semCheck</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">bounds</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
+<span class="Comment">#ANCHOR_END: chroniclesChecks</span>
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check string representations&quot;</span><span class="Punctuation">:</span>
     <span class="Identifier">ignoredPatterns</span> <span class="Operator">=</span>
       <span class="Punctuation">[</span><span class="StringLit">&quot;./src/ignores/partial.nim&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;./src/ignores/all_steps_ignored.nim&quot;</span><span class="Punctuation">]</span>
@@ -182,7 +204,7 @@ $ ./linter dir/s*.nim     # or a glob pattern</pre><p>Full docs are at <a class=
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-19 13:10:05 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-23 11:30:55 UTC</small>
       </div>
     </div>
   </div>
