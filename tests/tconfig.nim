@@ -16,6 +16,7 @@ block imports_and_settings:
         severity = error
         settings:
           forbidden = ["bad"]
+          includeComments = true
   doAssert config.sources == @["src"]
   let checks = config.steps[0].checks
   doAssert checks.len == 2 and checks[0].name == "header"

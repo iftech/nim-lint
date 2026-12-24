@@ -68,13 +68,22 @@ Patterns use the syntax supported by the `regex` package. Use Nim raw string lit
 | ------------ | ------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `forbidden`  | `seq[string]` | `@[]`                                         | Patterns to search for. Each match produces a finding unless an allowed pattern exempts it.                                                                            |
 | `allowed`    | `seq[string]` | `@[]`                                         | Exceptions matched against the entire text of each forbidden match, not against the surrounding line. An empty list means no exceptions.                               |
+| `includeComments` | `bool`      | `false` | If `true`, commented lines are included in the pattern checks. |
 | `findingMsg` | `string`      | `$forbiddenMatch` matches `$forbiddenPattern` | Message template. `$forbiddenMatch` is replaced with the matched text and `$forbiddenPattern` with the original forbidden pattern. Use `$$` for a literal dollar sign. |
 
 ## Matching behavior
 
 - Source is searched one line at a time; patterns cannot match across line breaks. Anchors such as `^` and `$` apply to each line.
+- Unless `includeComments` is `true`, commented lines are skipped.
 - An allowed expression exempts only the current forbidden match. Matching some other text on the line does not suppress a finding.
 - Findings point to the start of the match. The runner applies the usual `#nolint` suppression and requested line ranges.
+
+.. important::
+  `includeComments` affects only lines that have `#` as the first non-space character (including doc comments that start with `##`), i.e. the simplest form of [Nim comments](https://nim-lang.org/docs/manual.html#lexical-analysis-comments).
+
+  Multiline comments (`#[...]#`) and legacy comments (`discard """..."""`) are not checked and may still produce false positives.
+
+  Luckily, this simplest form of comments is also the most widely used one.
 
 # globals
 

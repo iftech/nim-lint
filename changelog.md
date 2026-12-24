@@ -7,6 +7,10 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
+## 1.3.6 (December 24, 2026)
+
+- `[!][+]` Stock checks: patterns: Commented lines are skipped by default. To return the old behavior, `includeComments` setting has been added.
+
 ## 1.3.5 (December 23, 2026)
 
 - `[+]` Stock checks: Add explicitly imported Chronicles logging checks, grouped into messages, fields, payloads, and semantic bounds validation.
