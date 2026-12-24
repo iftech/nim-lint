@@ -16,6 +16,7 @@ import ../../lint
 type PatternsSettings* = object ## Settings for the `patterns` check.
   forbidden*: seq[string]
   allowed*: seq[string]
+  includeComments* = false ## Search lines starting with `#`, including doc comments.
   findingMsg* = "`$forbiddenMatch` matches `$forbiddenPattern`."
 
 func runPatterns*(
@@ -28,6 +29,9 @@ func runPatterns*(
     allowedRegexes = settings.allowed.mapIt(re2(it))
 
   for linenum, line in enumerate(splitLines(source)):
+    if not settings.includeComments and line.strip().startsWith("#"):
+      continue
+
     for i, forbiddenRegex in forbiddenRegexes:
       let forbiddenPattern = settings.forbidden[i]
 
