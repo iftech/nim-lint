@@ -128,12 +128,19 @@
 <h2><a class="toc-backref" id="patterns-settings" href="#patterns-settings">Settings</a></h2><table border="1" class="docutils"><tr><th>Setting</th><th>Type</th><th>Default</th><th>Description</th></tr>
 <tr><td><tt class="docutils literal"><span class="pre">forbidden</span></tt></td><td><tt class="docutils literal"><span class="pre">seq[string]</span></tt></td><td><tt class="docutils literal"><span class="pre">@[]</span></tt></td><td>Patterns to search for. Each match produces a finding unless an allowed pattern exempts it.</td></tr>
 <tr><td><tt class="docutils literal"><span class="pre">allowed</span></tt></td><td><tt class="docutils literal"><span class="pre">seq[string]</span></tt></td><td><tt class="docutils literal"><span class="pre">@[]</span></tt></td><td>Exceptions matched against the entire text of each forbidden match, not against the surrounding line. An empty list means no exceptions.</td></tr>
+<tr><td><tt class="docutils literal"><span class="pre">includeComments</span></tt></td><td><tt class="docutils literal"><span class="pre">bool</span></tt></td><td><tt class="docutils literal"><span class="pre">false</span></tt></td><td>If <tt class="docutils literal"><span class="pre">true</span></tt>, commented lines are included in the pattern checks.</td></tr>
 <tr><td><tt class="docutils literal"><span class="pre">findingMsg</span></tt></td><td><tt class="docutils literal"><span class="pre">string</span></tt></td><td><tt class="docutils literal"><span class="pre">$forbiddenMatch</span></tt> matches <tt class="docutils literal"><span class="pre">$forbiddenPattern</span></tt></td><td>Message template. <tt class="docutils literal"><span class="pre">$forbiddenMatch</span></tt> is replaced with the matched text and <tt class="docutils literal"><span class="pre">$forbiddenPattern</span></tt> with the original forbidden pattern. Use <tt class="docutils literal"><span class="pre">$$</span></tt> for a literal dollar sign.</td></tr>
 </table>
 <h2><a class="toc-backref" id="patterns-matching-behavior" href="#patterns-matching-behavior">Matching behavior</a></h2><ul class="simple"><li>Source is searched one line at a time; patterns cannot match across line breaks. Anchors such as <tt class="docutils literal"><span class="pre">^</span></tt> and <tt class="docutils literal"><span class="pre">$</span></tt> apply to each line.</li>
+<li>Unless <tt class="docutils literal"><span class="pre">includeComments</span></tt> is <tt class="docutils literal"><span class="pre">true</span></tt>, commented lines are skipped.</li>
 <li>An allowed expression exempts only the current forbidden match. Matching some other text on the line does not suppress a finding.</li>
 <li>Findings point to the start of the match. The runner applies the usual <tt class="docutils literal"><span class="pre">#nolint</span></tt> suppression and requested line ranges.</li>
 </ul>
+<div class="admonition admonition-warning"><span class="admonition-warning-text"><b>Important:</b></span>
+<p><tt class="docutils literal"><span class="pre">includeComments</span></tt> affects only lines that have <tt class="docutils literal"><span class="pre">#</span></tt> as the first non-space character (including doc comments that start with <tt class="docutils literal"><span class="pre">##</span></tt>), i.e. the simplest form of <a class="reference external" href="https://nim-lang.org/docs/manual.html#lexical-analysis-comments">Nim comments</a>.</p>
+<p>Multiline comments (<tt class="docutils literal"><span class="pre">#[...]#</span></tt>) and legacy comments (<tt class="docutils literal"><span class="pre">discard &quot;&quot;&quot;...&quot;&quot;&quot;</span></tt>) are not checked and may still produce false positives.</p>
+<p>Luckily, this simplest form of comments is also the most widely used one.</p>
+</div>
 
 <h1><a class="toc-backref" id="globals" href="#globals">globals</a></h1><p>The <a class="reference internal" href="#let globals">let globals</a> check reports declarations at module scope, where they become state shared by every routine in the file.</p>
 <p>Global variables are inputs to functions that their signatures do not show. They complicate testing, hide dependencies, and make code harder to read. Prefer passing state explicitly, or grouping it in a type.</p>
@@ -271,7 +278,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-23 11:30:55 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-24 13:50:45 UTC</small>
       </div>
     </div>
   </div>
