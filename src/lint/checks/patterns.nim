@@ -9,7 +9,7 @@
 ## Implementation of `patterns` stock check for Lint.
 
 import compiler/ast
-import std/[strutils, enumerate, sequtils]
+import std/[strutils, enumerate, sequtils, parseutils]
 import regex
 import ../../lint
 
@@ -29,8 +29,10 @@ func runPatterns*(
     allowedRegexes = settings.allowed.mapIt(re2(it))
 
   for linenum, line in enumerate(splitLines(source)):
-    if not settings.includeComments and line.strip().startsWith("#"):
-      continue
+    if not settings.includeComments:
+      let headingSpacesCount = line.skipWhitespace()
+      if headingSpacesCount < len(line) and line[headingSpacesCount] == '#':
+        continue
 
     for i, forbiddenRegex in forbiddenRegexes:
       let forbiddenPattern = settings.forbidden[i]
