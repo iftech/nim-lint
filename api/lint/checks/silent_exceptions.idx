@@ -1,0 +1,4 @@
+nimTitle	silent_exceptions	checks/silent_exceptions.html	module src/lint/checks/silent_exceptions		0
+nim	SilentExceptionsSettings	checks/silent_exceptions.html#SilentExceptionsSettings	object SilentExceptionsSettings		14
+nim	runSilentExceptions	checks/silent_exceptions.html#runSilentExceptions,string,PNode,SilentExceptionsSettings	proc runSilentExceptions(source: string; ast: PNode;\n                    settings: SilentExceptionsSettings): seq[Finding]		21
+nim	silentExceptions	checks/silent_exceptions.html#silentExceptions	let silentExceptions		46

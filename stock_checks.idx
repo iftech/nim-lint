@@ -13,6 +13,9 @@ heading	Settings	stock_checks.html#todo-settings	  Settings		0
 heading	result	stock_checks.html#result	 result		0
 heading	Matching behavior	stock_checks.html#result-matching-behavior	  Matching behavior		0
 heading	Settings	stock_checks.html#result-settings	  Settings		0
+heading	silentExceptions	stock_checks.html#silentexceptions	 silentExceptions		0
+heading	Matching behavior	stock_checks.html#silentexceptions-matching-behavior	  Matching behavior		0
+heading	Settings	stock_checks.html#silentexceptions-settings	  Settings		0
 heading	chronicles	stock_checks.html#chronicles	 chronicles		0
 heading	messages	stock_checks.html#chronicles-messages	  messages		0
 heading	Settings	stock_checks.html#messages-settings	   Settings		0

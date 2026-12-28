@@ -28,7 +28,7 @@
     <label for="nav-toggle" id="nav-overlay"></label>
     <div class="container">
       <h1 class="title">Index</h1>
-      Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="checks/globals.html">checks/globals</a>, <a href="checks/header.html">checks/header</a>, <a href="checks/patterns.html">checks/patterns</a>, <a href="checks/result.html">checks/result</a>, <a href="checks/todo.html">checks/todo</a>, <a href="evaluation.html">evaluation</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
+      Modules: <a href="_._/lint.html">../lint</a>, <a href="checks.html">checks</a>, <a href="checks/globals.html">checks/globals</a>, <a href="checks/header.html">checks/header</a>, <a href="checks/patterns.html">checks/patterns</a>, <a href="checks/result.html">checks/result</a>, <a href="checks/silent_exceptions.html">checks/silent_exceptions</a>, <a href="checks/todo.html">checks/todo</a>, <a href="evaluation.html">evaluation</a>, <a href="private/cli.html">private/cli</a>, <a href="private/config.html">private/config</a>, <a href="private/runner.html">private/runner</a>, <a href="private/semanalysis.html">private/semanalysis</a>, <a href="private/suppress.html">private/suppress</a>, <a href="private/types.html">private/types</a>.<br/><p /><h2>API symbols</h2>
 <dl><dt><a name="%60%24%60" href="#%60%24%60"><span>`$`:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string" href="private/runner.html#%24%2CRunReport">runner: proc `$`(report: RunReport; githubAnnotations = false; color = false): string</a></li>
@@ -225,6 +225,12 @@
 <li><a class="reference external"
           data-doc-search-tag="evaluation: object RunResult" href="evaluation.html#RunResult">evaluation: object RunResult</a></li>
           </ul></dd>
+<dt><a name="runSilentExceptions" href="#runSilentExceptions"><span>runSilentExceptions:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="silent_exceptions: proc runSilentExceptions(source: string; ast: PNode;
+                    settings: SilentExceptionsSettings): seq[Finding]" href="checks/silent_exceptions.html#runSilentExceptions%2Cstring%2CPNode%2CSilentExceptionsSettings">silent_exceptions: proc runSilentExceptions(source: string; ast: PNode;
+                    settings: SilentExceptionsSettings): seq[Finding]</a></li>
+          </ul></dd>
 <dt><a name="runTodo" href="#runTodo"><span>runTodo:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="todo: proc runTodo(source: string; ast: PNode; settings: TodoSettings): seq[Finding]" href="checks/todo.html#runTodo%2Cstring%2CPNode%2CTodoSettings">todo: proc runTodo(source: string; ast: PNode; settings: TodoSettings): seq[Finding]</a></li>
@@ -244,6 +250,14 @@
 <dt><a name="Severity" href="#Severity"><span>Severity:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="types: enum Severity" href="private/types.html#Severity">types: enum Severity</a></li>
+          </ul></dd>
+<dt><a name="silentExceptions" href="#silentExceptions"><span>silentExceptions:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="silent_exceptions: let silentExceptions" href="checks/silent_exceptions.html#silentExceptions">silent_exceptions: let silentExceptions</a></li>
+          </ul></dd>
+<dt><a name="SilentExceptionsSettings" href="#SilentExceptionsSettings"><span>SilentExceptionsSettings:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="silent_exceptions: object SilentExceptionsSettings" href="checks/silent_exceptions.html#SilentExceptionsSettings">silent_exceptions: object SilentExceptionsSettings</a></li>
           </ul></dd>
 <dt><a name="Step" href="#Step"><span>Step:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -285,7 +299,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-24 14:15:30 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-28 12:37:41 UTC</small>
       </div>
     </div>
   </div>

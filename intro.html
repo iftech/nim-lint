@@ -148,6 +148,11 @@
     <span class="Identifier">check</span> <span class="Identifier">result</span><span class="Punctuation">:</span>
       <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">hint</span>
 <span class="Comment">#ANCHOR_END: resultCheck</span>
+  <span class="Identifier">step</span> <span class="StringLit">&quot;Check silenced exceptions&quot;</span><span class="Punctuation">:</span>
+<span class="Comment">#ANCHOR: silentExceptionsCheck</span>
+    <span class="Identifier">check</span> <span class="Identifier">silentExceptions</span><span class="Punctuation">:</span>
+      <span class="Identifier">severity</span> <span class="Operator">=</span> <span class="Identifier">error</span>
+<span class="Comment">#ANCHOR_END: silentExceptionsCheck</span>
   <span class="Identifier">step</span> <span class="StringLit">&quot;Check Chronicles logging&quot;</span><span class="Punctuation">:</span>
 <span class="Comment">#ANCHOR: chroniclesChecks</span>
     <span class="Identifier">check</span> <span class="Identifier">chronicles</span><span class="Operator">.</span><span class="Identifier">messages</span><span class="Punctuation">:</span>
@@ -204,7 +209,7 @@ $ ./linter dir/s*.nim     # or a glob pattern</pre><p>Full docs are at <a class=
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-24 14:15:31 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-28 12:37:41 UTC</small>
       </div>
     </div>
   </div>
