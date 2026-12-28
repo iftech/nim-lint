@@ -109,4 +109,7 @@ filtering. Explicit CLI targets narrow configured sources and respect global and
 Compile and try the linter against existing project sources. Do not add tests or
 fixtures for these framework behaviors. Tests for a project-specific rule are
 optional and user-requested. When contributing a new stock check to Lint itself,
-add a minimal test that exercises it through `lintConfig` and `evaluate`.
+add a minimal test that exercises it through `lintConfig` and `evaluate`. Cover
+only the check's own logic, not common logic such as custom finding messages or
+settings plumbing. Do not create temporary directories or write Nim source files
+at runtime; place any needed fixture under `tests/` and reference it directly.
