@@ -68,6 +68,11 @@ runLint:
     check result:
       severity = hint
 #ANCHOR_END: resultCheck
+  step "Check silenced exceptions":
+#ANCHOR: silentExceptionsCheck
+    check silentExceptions:
+      severity = error
+#ANCHOR_END: silentExceptionsCheck
   step "Check Chronicles logging":
 #ANCHOR: chroniclesChecks
     check chronicles.messages:
