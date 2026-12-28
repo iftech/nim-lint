@@ -107,5 +107,6 @@ not a transformed string. The runner handles `#nolint` suppression and line-rang
 filtering. Explicit CLI targets narrow configured sources and respect global and step-level ignored patterns.
 
 Compile and try the linter against existing project sources. Do not add tests or
-fixtures for these framework behaviors; tests for custom rule logic are optional
-and user-requested.
+fixtures for these framework behaviors. Tests for a project-specific rule are
+optional and user-requested. When contributing a new stock check to Lint itself,
+add a minimal test that exercises it through `lintConfig` and `evaluate`.

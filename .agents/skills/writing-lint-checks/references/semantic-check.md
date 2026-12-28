@@ -135,5 +135,7 @@ are not suppressed by line ranges or `#nolint` and do not alone change the exit 
 If no tree is available, the runner warns about unavailable checks. Some fatal
 compiler failures can still terminate the process. A green run is not proof that
 analysis was complete: inspect diagnostics when trying the generated linter.
-Do not add semantic fixtures or recovery tests unless the user requests tests for
-their custom rule logic.
+Do not add semantic fixtures or recovery tests for framework behavior. A new
+stock semantic check still needs a minimal test through `lintConfig` and
+`evaluate` with semantic analysis enabled; project-specific tests remain optional
+unless requested.
