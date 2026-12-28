@@ -13,5 +13,7 @@ import ./checks/patterns as patternChecks
 import ./checks/globals as globalChecks
 import ./checks/todo as todoChecks
 import ./checks/result as resultChecks
+import ./checks/silent_exceptions as silentExceptionChecks
 
-export headerChecks, patternChecks, globalChecks, todoChecks, resultChecks
+export headerChecks, patternChecks, globalChecks, todoChecks, resultChecks,
+  silentExceptionChecks
