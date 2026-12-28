@@ -30,6 +30,7 @@ tests/tpatterns
 tests/tpatterns
 tests/trun
 tests/tsemantic
+tests/tsilent_exceptions
 tests/ttodo
 
 nimble.develop

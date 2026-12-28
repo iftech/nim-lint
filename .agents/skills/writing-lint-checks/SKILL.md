@@ -83,9 +83,19 @@ the contract's actual lexical scope or explicitly document a restricted example.
 ## 5. Build and try the linter
 
 Compile the project's lint config and run it on the project's existing sources
-as a smoke check. Treat Lint as a working dependency: do not add test suites,
-test configs, fixtures, or framework-validation checks by default. Tests for the
-project's own rule logic are optional and are added only when the user asks.
+as a smoke check. When working in a consuming project, treat Lint as a working
+dependency: do not add test suites, test configs, fixtures, or framework
+validation checks by default. Tests for a project-specific rule are optional and
+added only when the user asks.
+
+When adding a new stock check to the Lint library itself, a test for the check is
+necessary, but keep it minimal and focused on the rule's behavior. Exercise the
+check through the public `lintConfig` and `evaluate` APIs rather than calling the
+callback alone. Do not test common framework logic such as custom finding
+messages or settings plumbing; cover only the check's own logic. Tests must not
+create temporary directories or write Nim source files at runtime; if a test needs
+a fixture, place it under `tests/` and reference it directly. Do not add tests for
+Lint framework behavior or unrelated fixtures.
 
 Use the project's Nim installation for both build and run:
 

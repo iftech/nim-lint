@@ -177,6 +177,32 @@ This ordinary AST-based check does not require `--semantic`.
 | ------- | ---- | ------- | ----------- |
 | `findingMsg` | `string` | Do not use implicit `result`. Prefer an expression-based return or an explicit `return`. See the Status Nim Style Guide: https://status-im.github.io/nim-style-guide/language.result.html | Message for each implicit use. |
 
+# silentExceptions
+
+The [let silentExceptions] check reports exceptions silenced by `discard` statements in `except` branches. Silent handlers hide unexpected failures and make debugging harder; unexpected exceptions should fail loudly, while expected exceptions should be handled deliberately with `expect`.
+
+The test config declares:
+
+.. include:: ../tests/linter.nim
+  :code:
+  :start-after: #ANCHOR: silentExceptionsCheck
+  :end-before: #ANCHOR_END: silentExceptionsCheck
+
+This ordinary AST-based check does not require `--semantic`.
+
+## Matching behavior
+
+- Reports each direct `discard` statement, including `discard value`, in the body of an `except` branch.
+- Reports bare `except:` handlers as well as handlers with exception types and `as` bindings.
+- Does not report `discard` in `finally` blocks, re-raises, `raiseAssert`, or other handled exception paths.
+- Checks syntax rather than resolved exception types or macro expansions. `discard` nested inside another statement in the handler, such as `if condition: discard`, is not reported.
+
+## Settings
+
+| Setting | Type | Default | Description |
+| ------- | ---- | ------- | ----------- |
+| `findingMsg` | `string` | Do not silence exceptions with `discard`. For unexpected exceptions, raise assertively: `except SomeError as e: raiseAssert "Unexpected exception: " & e.msg`. For expected exceptions, use `expect`. | Message for a silenced exception. |
+
 # chronicles
 
 Checks for [Chronicles](https://github.com/status-im/nim-chronicles) structured logging are grouped by domain in `lint/checks/chronicles/{messages,fields,payloads,bounds}`. Import `lint/checks/chronicles` explicitly and use `chronicles.messages`, `chronicles.fields`, `chronicles.payloads`, and `chronicles.bounds`. Each domain module exports its checks and settings types. The check modules do not import the Chronicles package.
