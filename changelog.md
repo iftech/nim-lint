@@ -7,6 +7,11 @@
 - `[t]`—test suite improvement
 - `[d]`—docs improvement
 
+## WIP
+
+- `[+]` Stock checks: Add `silentExceptions` to report `discard` statements in `except` blocks.
+- `[+]` Skill: Add instruction on how to write tests for new checks.
+
 ## 1.3.6 (December 24, 2026)
 
 - `[!][+]` Stock checks: patterns: Commented lines are skipped by default. To return the old behavior, `includeComments` setting has been added.
