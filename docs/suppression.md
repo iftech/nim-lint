@@ -1,8 +1,8 @@
 .. title:: Suppressing Findings
 
-Sometimes a finding is correct but you do not want to act on it. Add a `#nolint` comment at the end of the line the finding points at. The test project's `src/main.nim` uses the marker on three of its variables:
+Sometimes a finding is correct but you do not want to act on it. Add a `#nolint` comment at the end of the line the finding points at. The example project's `src/main.nim` uses the marker on three of its variables:
 
-.. include:: ../tests/src/main.nim
+.. include:: ../tests/fixtures/example/src/main.nim
   :code:
   :start-after: #startSuppression
   :end-before: #endSuppression

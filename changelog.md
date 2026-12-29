@@ -11,6 +11,7 @@
 
 - `[+]` Stock checks: Add `silentExceptions` to report `discard` statements in `except` blocks.
 - `[+]` Skill: Add instruction on how to write tests for new checks.
+- `[t][r]` Rewrite tests around committed fixtures and public evaluation, remove `checksupport`, and separate check-specific tests from framework tests.
 
 ## 1.3.6 (December 24, 2026)
 

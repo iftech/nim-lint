@@ -1,0 +1,1 @@
+type Later = object

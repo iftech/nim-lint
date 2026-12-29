@@ -31,7 +31,7 @@ Use it to enforce a common file header, such as a copyright or license notice.
 
 The test config declares:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: headerCheck
   :end-before: #ANCHOR_END: headerCheck
@@ -53,7 +53,7 @@ Use it for simple textual rules, such as banning particular calls. This is an or
 
 The test config declares:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: patternsCheck
   :end-before: #ANCHOR_END: patternsCheck
@@ -93,7 +93,7 @@ Global variables are inputs to functions that their signatures do not show. They
 
 The test config declares:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: globalsCheck
   :end-before: #ANCHOR_END: globalsCheck
@@ -125,7 +125,7 @@ The `todo` check requires TODO line comments to reference an issue number immedi
 
 The test config declares:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: todoCheck
   :end-before: #ANCHOR_END: todoCheck
@@ -155,7 +155,7 @@ This check derives from the [Status Nim Style Guide's `result` return rule](http
 
 The test config declares:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: resultCheck
   :end-before: #ANCHOR_END: resultCheck
@@ -183,7 +183,7 @@ The [let silentExceptions] check reports exceptions silenced by `discard` statem
 
 The test config declares:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: silentExceptionsCheck
   :end-before: #ANCHOR_END: silentExceptionsCheck
@@ -211,7 +211,7 @@ Selective imports such as `from lint/checks/chronicles import messages` also wor
 
 The test config declares:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: chroniclesChecks
   :end-before: #ANCHOR_END: chroniclesChecks

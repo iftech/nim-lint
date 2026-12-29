@@ -21,17 +21,12 @@ tests/linter
 tests/testresults/
 outputGotten.txt
 
-tests/tchronicles
 tests/tconfig
 tests/texitcodes
-tests/tglobals
-tests/theader
-tests/tpatterns
-tests/tpatterns
 tests/trun
 tests/tsemantic
-tests/tsilent_exceptions
-tests/ttodo
+tests/checks/**/t*
+!tests/checks/**/t*.nim
 
 nimble.develop
 nimble.paths

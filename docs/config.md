@@ -4,7 +4,7 @@
 
 The config file is a Nim program. It imports Lint, imports the linters you want, and calls [runLint] with a block describing the run:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :hide-lines-starting-with: #ANCHOR
 
@@ -13,7 +13,7 @@ Compiling this file produces your lint executable.
 .. important::
   To make `compiler/ast` importable in your linter and the Lint config, you have to add the Nim compiler source path to the compiler config:
 
-  .. include:: ../tests/linter.nims
+  .. include:: ../tests/fixtures/example/linter.nims
     :code:
     :hide-lines-starting-with: #ANCHOR
 
@@ -23,7 +23,7 @@ Compiling this file produces your lint executable.
 
 The top of the block configures global settings for the run:
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: globalConfig
   :end-before: #ANCHOR_END: globalConfig
@@ -42,7 +42,7 @@ The top of the block configures global settings for the run:
 
 A `step` selects checks from the imported linters. Steps run in declaration order. Ordinary checks receive the original source and parsed AST; semantic checks additionally receive the typed AST.
 
-.. include:: ../tests/linter.nim
+.. include:: ../tests/fixtures/example/linter.nim
   :code:
   :start-after: #ANCHOR: stepConfig
   :end-before: #ANCHOR_END: stepConfig
@@ -118,4 +118,4 @@ The CLI uses this same evaluator; formatting and `quit` live in its adapter.
 
 Lint ships with some stock checks that you enable by importing them and adding them in your config. Import `lint/checks` for all of them, or a single module such as `lint/checks/header` for just one. See [Stock Checks](./stock_checks.html) for the available checks and their settings.
 
-You can also import custom check modules from your repository or from a Nimble package. The repository's `tests/linters/namelinter.nim` is an example to start from. See [Writing Custom Checks](./writing_checks.html) for the details.
+You can also import custom check modules from your repository or from a Nimble package. The repository's `tests/fixtures/example/linters/namelinter.nim` is an example to start from. See [Writing Custom Checks](./writing_checks.html) for the details.

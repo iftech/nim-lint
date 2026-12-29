@@ -1,51 +1,54 @@
-import std/[assertions, os, osproc, strutils, tempfiles, json]
+import std/[assertions, os, osproc, strutils, json]
 
-const testsDir = currentSourcePath().parentDir
-let directory = createTempDir("lint-cli-", "", testsDir)
+const
+  repoRoot = currentSourcePath().parentDir.parentDir
+  fixtureDir = currentSourcePath().parentDir / "fixtures/cli"
+  exeExt = when defined(windows): ".exe" else: ""
+
+let
+  configFixture = fixtureDir / "config.nim"
+  projectDir = fixtureDir / "project"
+  cleanDir = fixtureDir / "clean"
+  quitDir = fixtureDir / "termination-quit"
+  optionDir = fixtureDir / "termination-option"
+  binaryPath = getTempDir() / ("nim-lint-texitcodes-config" & exeExt)
+  reportPath = getTempDir() / "nim-lint-texitcodes-report.jsonl"
+
+if fileExists(binaryPath):
+  removeFile(binaryPath)
+if fileExists(reportPath):
+  removeFile(reportPath)
+
 try:
-  writeFile(directory / "input.nim", "var counter = 0\n")
-  writeFile(directory / "input.nims", "discard\n")
-  writeFile(directory / "config.nim", """import lint
-import lint/checks/header
-import lint/checks/patterns
-import lint/checks/globals
-import compiler/ast
-type Settings = object
-proc semantic(source: string, ast, typed: PNode, settings: Settings): seq[Finding] = @[]
-let typed = initCheck(semantic)
-runLint:
-  sources = ["input.nim"]
-  step "Stock":
-    check header:
-      severity = hint
-    check patterns:
-      severity = hint
-    check globals:
-      severity = error
-  step "Semantic":
-    semCheck typed:
-      severity = hint
-""")
-  let (build, code) = execCmdEx("nim c --hints:off config.nim", workingDir = directory)
+  let (build, code) = execCmdEx(
+    "nim c --hints:off --out:" & quoteShell(binaryPath) & " " &
+      quoteShell(configFixture),
+    workingDir = repoRoot,
+  )
   doAssert code == 0, build
-  proc run(args: string): tuple[output: string, exitCode: int] =
-    execCmdEx(quoteShell(directory / "config") & " " & args, workingDir = directory)
+  proc run(workingDir, args: string): tuple[output: string, exitCode: int] =
+    execCmdEx(quoteShell(binaryPath) & " " & args, workingDir = workingDir)
 
   block adapters:
-    let (output, exitCode) = run("--github-annotations --report:report.jsonl")
+    let (output, exitCode) = run(
+      projectDir, "--github-annotations --report:" & quoteShell(reportPath)
+    )
     doAssert exitCode == 1 and "::error " in output
-    let records = readFile(directory / "report.jsonl").strip().splitLines()
+    let records = readFile(reportPath).strip().splitLines()
     doAssert parseJson(records[0])["check"].getStr == "globals"
     doAssert parseJson(records[^1])["exitCode"].getInt == exitCode
-    doAssert run("--help").exitCode == 0
-    doAssert run("--unknown").exitCode == 1
-    writeFile(directory / "input.nim", "discard\n")
-    doAssert run("").exitCode == 0
+    doAssert run(projectDir, "--help").exitCode == 0
+    doAssert run(projectDir, "--unknown").exitCode == 1
+    doAssert run(cleanDir, "").exitCode == 0
 
   block compiler_termination:
-    for script in ["quit(1)\n", "switch(\"errorMax\", \"1\")\nswitch(\"invalidSemanticOption\", \"\")\n"]:
-      writeFile(directory / "input.nims", script)
-      doAssert run("--semantic --report:report.jsonl").exitCode == 1
-      doAssert readFile(directory / "report.jsonl") == ""
+    for workingDir in [quitDir, optionDir]:
+      doAssert run(
+        workingDir, "--semantic --report:" & quoteShell(reportPath)
+      ).exitCode == 1
+      doAssert readFile(reportPath) == ""
 finally:
-  removeDir(directory)
+  if fileExists(binaryPath):
+    removeFile(binaryPath)
+  if fileExists(reportPath):
+    removeFile(reportPath)
