@@ -36,3 +36,5 @@ nimbledeps
 
 # Action build cache
 .lint-cache/
+!tests/checks/fixtures/
+!tests/checks/fixtures/**
