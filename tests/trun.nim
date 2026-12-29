@@ -1,4 +1,4 @@
-import std/[assertions, os, sequtils]
+import std/[assertions, os, sequtils, strutils]
 import compiler/ast
 import lint
 import lint/evaluation
@@ -43,7 +43,7 @@ block config_and_attribution:
   doAssert outcome.report.checksRun == 1 and outcome.report.checksSkipped == 1
   let found = outcome.report.fileReports[0].stepReports[0].findings
   doAssert found.len == 1
-  doAssert found[0].file == inputFixture and found[0].stepLabel == "Policy"
+  doAssert sameFile(found[0].file, inputFixture) and found[0].stepLabel == "Policy"
   doAssert found[0].checkName == "marker" and found[0].severity == Severity.error
   doAssert found[0].finding.line == 1
 
@@ -84,10 +84,13 @@ block selection_and_ignores:
   config.sources = @[
     inputFixture, outsideFixture, ignoredFixture, ignoredTxtFixture
   ]
-  config.ignoredPatterns = @[ignoredFixture, outsideFixture]
-  config.steps[0].ignoredPatterns = @[inputFixture]
+  config.ignoredPatterns = @[
+    ignoredFixture.replace('\\', '/'), outsideFixture.replace('\\', '/')
+  ]
+  config.steps[0].ignoredPatterns = @[inputFixture.replace('\\', '/')]
   let outcome = evaluate(config)
-  doAssert outcome.report.fileReports.mapIt(it.file) == @[inputFixture]
+  doAssert outcome.report.fileReports.len == 1
+  doAssert sameFile(outcome.report.fileReports[0].file, inputFixture)
   doAssert outcome.report.checksRun == 1 and outcome.report.checksSkipped == 5
   doAssert outcome.exitMode == ExitMode.emClean
   doAssert evaluate(
@@ -111,19 +114,18 @@ block failures_and_incremental_results:
         severity = error
   crashConfig.sources = @[parseErrorFixture, cleanFixture]
   proc crashAndObserve(): RunResult =
-    let expectedParseError = parseErrorFixture
     var completed: seq[string]
     result = evaluate(crashConfig, onEvent = proc(event: RunEvent) {.gcsafe.} =
       if event.kind == RunEventKind.fileCompleted:
         completed.add(event.file)
       elif event.kind == RunEventKind.checkFailed:
-        doAssert completed == @[expectedParseError]
+        doAssert completed.len == 1
     )
-    doAssert completed == @[expectedParseError]
+    doAssert completed.len == 1 and sameFile(completed[0], parseErrorFixture)
   let crashed = crashAndObserve()
   doAssert not crashed.complete and crashed.exitMode == ExitMode.emCheckError
-  doAssert crashed.events.filterIt(it.kind == RunEventKind.fileCompleted).mapIt(
-    it.file
-  ) == @[parseErrorFixture]
+  let completedEvents =
+    crashed.events.filterIt(it.kind == RunEventKind.fileCompleted).mapIt(it.file)
+  doAssert completedEvents.len == 1 and sameFile(completedEvents[0], parseErrorFixture)
   doAssert crashed.report.fileReports.len == 1
   doAssert crashed.events[^1].kind == RunEventKind.checkFailed
