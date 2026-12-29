@@ -1,27 +1,52 @@
 markupTitle	Stock Checks	stock_checks.html	Stock Checks		0
 heading	header	stock_checks.html#header	 header		0
+heading	Config sample	stock_checks.html#header-config-sample	  Config sample		0
+heading	Fixture example	stock_checks.html#header-fixture-example	  Fixture example		0
 heading	Settings	stock_checks.html#header-settings	  Settings		0
+heading	Matching behavior	stock_checks.html#header-matching-behavior	  Matching behavior		0
 heading	patterns	stock_checks.html#patterns	 patterns		0
+heading	Config sample	stock_checks.html#patterns-config-sample	  Config sample		0
+heading	Fixture example	stock_checks.html#patterns-fixture-example	  Fixture example		0
 heading	Settings	stock_checks.html#patterns-settings	  Settings		0
 heading	Matching behavior	stock_checks.html#patterns-matching-behavior	  Matching behavior		0
 heading	globals	stock_checks.html#globals	 globals		0
+heading	Config sample	stock_checks.html#globals-config-sample	  Config sample		0
+heading	Fixture example	stock_checks.html#globals-fixture-example	  Fixture example		0
 heading	Settings	stock_checks.html#globals-settings	  Settings		0
 heading	Reported declarations	stock_checks.html#globals-reported-declarations	  Reported declarations		0
 heading	todo	stock_checks.html#todo	 todo		0
-heading	Matching behavior	stock_checks.html#todo-matching-behavior	  Matching behavior		0
+heading	Config sample	stock_checks.html#todo-config-sample	  Config sample		0
+heading	Fixture example	stock_checks.html#todo-fixture-example	  Fixture example		0
 heading	Settings	stock_checks.html#todo-settings	  Settings		0
+heading	Matching behavior	stock_checks.html#todo-matching-behavior	  Matching behavior		0
 heading	result	stock_checks.html#result	 result		0
-heading	Matching behavior	stock_checks.html#result-matching-behavior	  Matching behavior		0
+heading	Config sample	stock_checks.html#result-config-sample	  Config sample		0
+heading	Fixture example	stock_checks.html#result-fixture-example	  Fixture example		0
 heading	Settings	stock_checks.html#result-settings	  Settings		0
+heading	Matching behavior	stock_checks.html#result-matching-behavior	  Matching behavior		0
 heading	silentExceptions	stock_checks.html#silentexceptions	 silentExceptions		0
-heading	Matching behavior	stock_checks.html#silentexceptions-matching-behavior	  Matching behavior		0
+heading	Config sample	stock_checks.html#silentexceptions-config-sample	  Config sample		0
+heading	Fixture example	stock_checks.html#silentexceptions-fixture-example	  Fixture example		0
 heading	Settings	stock_checks.html#silentexceptions-settings	  Settings		0
+heading	Matching behavior	stock_checks.html#silentexceptions-matching-behavior	  Matching behavior		0
 heading	chronicles	stock_checks.html#chronicles	 chronicles		0
 heading	messages	stock_checks.html#chronicles-messages	  messages		0
+heading	Config sample	stock_checks.html#messages-config-sample	   Config sample		0
+heading	Fixture example	stock_checks.html#messages-fixture-example	   Fixture example		0
 heading	Settings	stock_checks.html#messages-settings	   Settings		0
+heading	Matching behavior	stock_checks.html#messages-matching-behavior	   Matching behavior		0
 heading	fields	stock_checks.html#chronicles-fields	  fields		0
+heading	Config sample	stock_checks.html#fields-config-sample	   Config sample		0
+heading	Fixture example	stock_checks.html#fields-fixture-example	   Fixture example		0
 heading	Settings	stock_checks.html#fields-settings	   Settings		0
+heading	Matching behavior	stock_checks.html#fields-matching-behavior	   Matching behavior		0
 heading	payloads	stock_checks.html#chronicles-payloads	  payloads		0
+heading	Config sample	stock_checks.html#payloads-config-sample	   Config sample		0
+heading	Fixture example	stock_checks.html#payloads-fixture-example	   Fixture example		0
 heading	Settings	stock_checks.html#payloads-settings	   Settings		0
+heading	Matching behavior	stock_checks.html#payloads-matching-behavior	   Matching behavior		0
 heading	bounds	stock_checks.html#chronicles-bounds	  bounds		0
+heading	Config sample	stock_checks.html#bounds-config-sample	   Config sample		0
+heading	Fixture example	stock_checks.html#bounds-fixture-example	   Fixture example		0
 heading	Settings	stock_checks.html#bounds-settings	   Settings		0
+heading	Matching behavior	stock_checks.html#bounds-matching-behavior	   Matching behavior		0
