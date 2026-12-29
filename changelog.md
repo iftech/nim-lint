@@ -12,6 +12,7 @@
 - `[+]` Stock checks: Add `silentExceptions` to report `discard` statements in `except` blocks.
 - `[+]` Skill: Add instruction on how to write tests for new checks.
 - `[+]` Skill: Require fixtures to serve as documentation and define check-agnostic and check-specific test and fixture layouts.
+- `[d]` Docs: Add fixture examples with findings, settings references, and behavior notes to the stock checks guide.
 - `[t][r]` Rewrite tests around committed fixtures and public evaluation, remove `checksupport`, and separate check-specific tests from framework tests.
 
 ## 1.3.6 (December 24, 2026)
