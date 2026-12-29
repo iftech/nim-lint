@@ -135,10 +135,4 @@ are not suppressed by line ranges or `#nolint` and do not alone change the exit 
 If no tree is available, the runner warns about unavailable checks. Some fatal
 compiler failures can still terminate the process. A green run is not proof that
 analysis was complete: inspect diagnostics when trying the generated linter.
-Do not add semantic fixtures or recovery tests for framework behavior. A new
-stock semantic check still needs a minimal test through `lintConfig` and
-`evaluate` with semantic analysis enabled; project-specific tests remain optional
-unless requested. Cover only the check's own logic, not common logic such as custom
-finding messages or settings plumbing. Tests must not create temporary directories
-or write Nim source files at runtime; place any needed fixture under `tests/` and
-reference it directly.
+Do not add semantic fixtures or recovery tests for framework behavior. A new stock semantic check still needs a minimal test through `lintConfig` and `evaluate` with semantic analysis enabled; project-specific tests remain optional unless requested. Cover only the check's own logic, not common logic such as custom finding messages or settings plumbing. **Never create temporary files or directories, and never write source files at runtime with `writeFile` or similar.** If a test needs source input, it must be a fixture file referenced directly; never write fixture source to a temporary file. Place check-specific test cases at `tests/checks/t<checkName>.nim` or `tests/checks/<checkName>/t<casename>.nim`, and their fixtures at `tests/checks/fixtures/<checkName>.nim` or under `tests/checks/fixtures/<checkName>/<fixturename>.nim`. Put compiler configuration such as `*.nims` beside the fixture it configures. Fixtures must also serve as documentation: comment each example with its expected outcome and why.

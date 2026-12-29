@@ -106,10 +106,4 @@ does not replace the parser's diagnostics. Findings point to the original source
 not a transformed string. The runner handles `#nolint` suppression and line-range
 filtering. Explicit CLI targets narrow configured sources and respect global and step-level ignored patterns.
 
-Compile and try the linter against existing project sources. Do not add tests or
-fixtures for these framework behaviors. Tests for a project-specific rule are
-optional and user-requested. When contributing a new stock check to Lint itself,
-add a minimal test that exercises it through `lintConfig` and `evaluate`. Cover
-only the check's own logic, not common logic such as custom finding messages or
-settings plumbing. Do not create temporary directories or write Nim source files
-at runtime; place any needed fixture under `tests/` and reference it directly.
+Compile and try the linter against existing project sources. Do not add tests or fixtures for these framework behaviors. Tests for a project-specific rule are optional and user-requested. When contributing a new stock check to Lint itself, add a minimal test that exercises it through `lintConfig` and `evaluate`. Cover only the check's own logic, not common logic such as custom finding messages or settings plumbing. **Never create temporary files or directories, and never write source files at runtime with `writeFile` or similar.** If a test needs source input, it must be a fixture file referenced directly; never write fixture source to a temporary file. Place check-specific test cases at `tests/checks/t<checkName>.nim` or `tests/checks/<checkName>/t<casename>.nim`, and their fixtures at `tests/checks/fixtures/<checkName>.nim` or under `tests/checks/fixtures/<checkName>/<fixturename>.nim`. Fixtures must also serve as documentation: comment each example with its expected outcome and why.

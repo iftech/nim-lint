@@ -88,14 +88,19 @@ dependency: do not add test suites, test configs, fixtures, or framework
 validation checks by default. Tests for a project-specific rule are optional and
 added only when the user asks.
 
-When adding a new stock check to the Lint library itself, a test for the check is
-necessary, but keep it minimal and focused on the rule's behavior. Exercise the
-check through the public `lintConfig` and `evaluate` APIs rather than calling the
-callback alone. Do not test common framework logic such as custom finding
-messages or settings plumbing; cover only the check's own logic. Tests must not
-create temporary directories or write Nim source files at runtime; if a test needs
-a fixture, place it under `tests/` and reference it directly. Do not add tests for
-Lint framework behavior or unrelated fixtures.
+When adding a new stock check to the Lint library itself, a test for the check is necessary, but keep it minimal and focused on the rule's behavior. Exercise the check through the public `lintConfig` and `evaluate` APIs rather than calling the callback alone. Do not test common framework logic such as custom finding messages or settings plumbing; cover only the check's own logic. Do not add tests for Lint framework behavior or unrelated fixtures.
+
+**Tests must never create temporary files or directories, and must never write source files at runtime with `writeFile` or similar.** If a test needs source input, it must be a real fixture file under `tests/fixtures/` or `tests/checks/fixtures/` as appropriate, referenced directly by the test; never construct fixture source as a string and write it to a temporary file.
+
+Test layout is separated between check-agnostic tests of Lint itself and check-specific tests:
+
+- Check-agnostic tests live at `tests/t<testName>.nim`.
+- Check-agnostic fixtures live under `tests/fixtures/`.
+- Check-specific tests live at `tests/checks/t<checkName>.nim`, or at `tests/checks/<checkName>/t<casename>.nim` when the check needs several case files.
+- Check-specific fixtures live at `tests/checks/fixtures/<checkName>.nim`, or under `tests/checks/fixtures/<checkName>/<fixturename>.nim` when the check needs several fixtures.
+- `<checkName>` is the check's exported identifier. For namespaced checks such as `chronicles.messages`, use the final segment (`messages`).
+- Do not share one fixture between checks or put check fixtures under `tests/fixtures/`. Put compiler configuration such as `*.nims` beside the fixture it configures.
+- Fixture files are documentation as well as test inputs. Give every example a short comment stating its expected outcome (`Finding:` or `No finding:`) and why, and include the fixture in the stock-check documentation. Tests must read fixture files from these paths rather than duplicating only inline sources.
 
 Use the project's Nim installation for both build and run:
 
